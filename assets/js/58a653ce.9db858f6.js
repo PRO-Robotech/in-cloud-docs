@@ -1,0 +1,7 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdocumentation)?globalThis.webpackChunkdocumentation:globalThis.webpackChunkdocumentation=[]).push([[8745],{79470(e,s,t){t.r(s),t.d(s,{assets:()=>h,contentTitle:()=>d,default:()=>p,frontMatter:()=>u,metadata:()=>n,toc:()=>b});const n=JSON.parse('{"id":"tech-docs/kubernetes/setup-environments/allMasterTabs","title":"allMasterTabs","description":"{dedent`","source":"@site/docs/tech-docs/kubernetes/setup-environments/allMasterTabs.mdx","sourceDirName":"tech-docs/kubernetes/setup-environments","slug":"/tech-docs/kubernetes/setup-environments/allMasterTabs","permalink":"/tech-docs/kubernetes/setup-environments/allMasterTabs","draft":false,"unlisted":false,"tags":[],"version":"current","frontMatter":{}}');var a=t(74848),r=t(28453),o=t(9792),c=t(59804),l=t(84146),i=t(57390);const u={},d=void 0,h={},b=[];function m(e){return(0,a.jsxs)(c.A,{children:[(0,a.jsx)(o.A,{value:"master-1",children:(0,a.jsx)(i.A,{language:"bash",children:l.A`
+        export HOST_NAME=master-1
+      `})}),(0,a.jsx)(o.A,{value:"master-2",children:(0,a.jsx)(i.A,{language:"bash",children:l.A`
+        export HOST_NAME=master-2
+      `})}),(0,a.jsx)(o.A,{value:"master-3",children:(0,a.jsx)(i.A,{language:"bash",children:l.A`
+        export HOST_NAME=master-3
+      `})})]})}function p(e={}){const{wrapper:s}={...(0,r.R)(),...e.components};return s?(0,a.jsx)(s,{...e,children:(0,a.jsx)(m,{...e})}):m()}}}]);
