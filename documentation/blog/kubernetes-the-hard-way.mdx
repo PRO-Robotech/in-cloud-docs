@@ -736,7 +736,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 #### Сеть подов и маршрутизация Services
 
-В этой конфигурации `kube-controller-manager` не выделяет узлам Pod CIDR (`--allocate-node-cidrs=false`). Поэтому Cilium сам раздаёт каждому узлу блок `/24` из пула `10.244.0.0/16`. Проверьте, что этот примерный диапазон свободен и не пересекается с сетями узлов, VPN и диапазоном Services `29.64.0.0/16`. На каждом узле проверьте [требования Cilium к ядру](https://docs.cilium.io/en/stable/operations/system_requirements/). Для VXLAN разрешите `8472/UDP` между узлами.
+В этой конфигурации `kube-controller-manager` не выделяет узлам Pod CIDR (`--allocate-node-cidrs=false`). В режиме Multi-Pool оператор Cilium выделяет узлам блоки `/24` по мере необходимости. В примере `default` (`10.244.0.0/16`) используется для CoreDNS и остальных подов без выбора пула, а `dns-test` (`10.245.0.0/16`) — для проверки из отдельного пула. Проверьте, что оба диапазона свободны и не пересекаются с сетями узлов, VPN и диапазоном Services `29.64.0.0/16`. На каждом узле проверьте [требования Cilium к ядру](https://docs.cilium.io/en/stable/operations/system_requirements/). Для VXLAN разрешите `8472/UDP` между узлами.
 
 При запуске Cilium ещё не настроил маршрутизацию до Service `default/kubernetes`. Задайте прямой адрес API через балансировщик, указанный выше в статье. Имя должно разрешаться средствами ОС на каждой ноде, включая будущие воркеры, и входить в SAN сертификата kube-apiserver. В примере `api.my-first-cluster.example.com` замените на фактическое имя API вашего стенда.
 
@@ -749,20 +749,30 @@ getent ahostsv4 "$API_HOST"
 kubectl --server="https://$API_HOST:$API_PORT" get --raw=/readyz
 ```
 
-Сохраните `cilium-values.yaml`. `kubeProxyReplacement: true` включает обработку Service IP в Cilium. `dnsPolicy: Default` у агента и оператора позволяет им использовать DNS узла до появления CoreDNS.
+Сохраните `cilium-values.yaml`. Оператор создаст оба объекта `CiliumPodIPPool` из `autoCreateCiliumPodIPPools`. `kubeProxyReplacement: true` включает обработку Service IP, а `bpf.masquerade: true` — eBPF-маскарадинг для трафика подов. `dnsPolicy: Default` у агента и оператора позволяет им использовать DNS узла до появления CoreDNS. Для уже работающего кластера с Cluster Pool используйте [отдельную процедуру миграции](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool-to-multi-pool/).
 
 ```yaml
 kubeProxyReplacement: true
 dnsPolicy: Default
 ipam:
-  mode: cluster-pool
+  mode: multi-pool
   operator:
-    clusterPoolIPv4PodCIDRList:
-      - 10.244.0.0/16
-    clusterPoolIPv4MaskSize: 24
+    autoCreateCiliumPodIPPools:
+      default:
+        ipv4:
+          cidrs:
+            - 10.244.0.0/16
+          maskSize: 24
+      dns-test:
+        ipv4:
+          cidrs:
+            - 10.245.0.0/16
+          maskSize: 24
 routingMode: tunnel
 tunnelProtocol: vxlan
 enableIPv4Masquerade: true
+bpf:
+  masquerade: true
 operator:
   replicas: 1
   dnsPolicy: Default
@@ -782,11 +792,12 @@ helm upgrade --install cilium cilium \
 kubectl -n kube-system rollout status deployment/cilium-operator --timeout=5m
 kubectl -n kube-system rollout status daemonset/cilium --timeout=5m
 kubectl -n kube-system exec daemonset/cilium -c cilium-agent -- cilium-dbg status
-kubectl get ciliumnodes -o 'custom-columns=NODE:.metadata.name,POD-CIDRS:.spec.ipam.podCIDRs'
+kubectl get ciliumpodippools
+kubectl get ciliumnodes -o 'custom-columns=NODE:.metadata.name,POOL:.spec.ipam.pools.allocated[*].pool,POD-CIDRS:.spec.ipam.pools.allocated[*].cidrs[*]'
 kubectl get nodes
 ```
 
-В `cilium-dbg status` проверьте, что включён `KubeProxyReplacement`. У каждой ноды в `CiliumNode` должен появиться свой Pod CIDR, а в `kubectl get nodes` — статус `Ready`. При ошибке запуска пода проверьте события Pod и наличие CNI-конфигурации в `/etc/cni/net.d` и бинарников `cilium-cni` и `loopback` в `/opt/cni/bin`. [Cilium без kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) · [Cluster Pool IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool/)
+В `cilium-dbg status` проверьте, что включён `KubeProxyReplacement`. Должны появиться пулы `default` и `dns-test`, выделенные узлам CIDR из `default` и статус узлов `Ready`. Блок из `dns-test` появится на узле, где запустится проверочный под. При ошибке запуска пода проверьте его события, CNI-конфигурацию в `/etc/cni/net.d` и бинарники `cilium-cni` и `loopback` в `/opt/cni/bin`. [Cilium без kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) · [Multi-Pool IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)
 
 #### CoreDNS
 
@@ -851,7 +862,7 @@ kubectl -n kube-system get endpointslice -l kubernetes.io/service-name=kube-dns 
 
 #### Проверка из пода
 
-Запустите обычный под с `ClusterFirst`. Временный toleration позволяет выполнить проверку и на стенде без воркеров.
+Запустите обычный под с `ClusterFirst` из пула `dns-test`. Аннотация `require-pool-match` исключает выдачу адреса из `default`, если выбранный пул недоступен. Временный toleration позволяет выполнить проверку и на стенде без воркеров.
 
 ```bash
 kubectl apply -f - <<'EOF'
@@ -860,6 +871,9 @@ kind: Pod
 metadata:
   name: dns-check
   namespace: default
+  annotations:
+    ipam.cilium.io/ip-pool: dns-test
+    ipam.cilium.io/require-pool-match: "true"
 spec:
   dnsPolicy: ClusterFirst
   restartPolicy: Never
@@ -873,6 +887,7 @@ spec:
 EOF
 
 kubectl -n default wait --for=condition=Ready pod/dns-check --timeout=2m
+kubectl -n default get pod dns-check -o wide
 kubectl -n default exec dns-check -- cat /etc/resolv.conf
 kubectl -n default exec dns-check -- nslookup kubernetes.default.svc.cluster.local.
 kubectl -n default exec dns-check -- dig +tcp +short kubernetes.default.svc.cluster.local.
@@ -880,7 +895,7 @@ kubectl -n default exec dns-check -- nslookup example.org.
 kubectl -n default delete pod dns-check
 ```
 
-В `/etc/resolv.conf` ожидаем `nameserver 29.64.0.10`. Запросы к `kubernetes.default.svc.cluster.local.` по UDP и TCP должны вернуть `29.64.0.1`. Запрос к `example.org.` проверяет пересылку внешних запросов, если у стенда есть доступ к upstream DNS. После подключения воркеров повторите проверку с рабочей ноды. [Диагностика DNS в Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)
+В `kubectl get pod` ожидаем IP из `10.245.0.0/16`, а у пода CoreDNS — IP из `10.244.0.0/16`. В `/etc/resolv.conf` ожидаем `nameserver 29.64.0.10`. Запросы к `kubernetes.default.svc.cluster.local.` по UDP и TCP должны вернуть `29.64.0.1`. Запрос к `example.org.` проверяет пересылку внешних запросов, если у стенда есть доступ к upstream DNS. После подключения воркеров повторите проверку с рабочей ноды. [Диагностика DNS в Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)
 
 При переносе этих релизов под управление GitOps закрепите версии и values. Сравните шаблоны подов (`spec.template`) и данные ConfigMap текущего и первого GitOps-рендера. Например, изменение Corefile меняет аннотацию `checksum/config` на шаблоне CoreDNS и запускает rollout. В кластере с несколькими рабочими узлами разнесите реплики DNS по разным хостам и проверьте разрешение имён в процессе обновления.
 
