@@ -23,6 +23,9 @@ export const KUBELET_CONFIG_DATA: TCustomValueItems = {
           cacheAuthorizedTTL: 0s
           cacheUnauthorizedTTL: 0s
       cgroupDriver: systemd
+      clusterDNS:
+        - ${CUSTOM_VALUE.kubernetesDNSAddress.value}
+      clusterDomain: ${CUSTOM_VALUE.kubernetesClusterDomain.value}
       containerLogMaxSize: "50Mi"
       containerRuntimeEndpoint: "${CUSTOM_VALUE.criEndpoint.value}"
       cpuManagerReconcilePeriod: 0s
@@ -66,7 +69,6 @@ export const KUBELET_CONFIG_DATA: TCustomValueItems = {
       volumeStatsAggPeriod: 0s
       featureGates:
         RotateKubeletServerCertificate: true
-        APIPriorityAndFairness:         true
       tlsCipherSuites:
         - "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
         - "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"

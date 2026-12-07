@@ -1,6 +1,6 @@
 ---
 title: 'Kubernetes The Hard Way'
-description: 'Step-by-step manual deployment of a Kubernetes cluster without kubeadm: certificates, static pods, kubeconfig, and full control plane setup.'
+description: 'Manual Kubernetes deployment without kubeadm, including the control plane, certificates, kubeconfig, Cilium networking, and CoreDNS.'
 date: 2025-03-23
 slug: kubernetes-the-hard-way
 authors: [dlputilin]
@@ -66,9 +66,8 @@ import { AaaBug } from '@site/src/components/AaaBug'
     </p>
 
     <p>
-      All configuration provided below exactly replicates the behavior of
-      <code>kubeadm</code>. As a result, the final cluster is hard to distinguish — whether
-      it was assembled using <code>kubeadm</code> or manually.
+      The base control-plane setup follows the steps performed by <code>kubeadm</code>.
+      After the API is up, we configure Cilium Pod networking and CoreDNS separately.
     </p>
 
   </div>
@@ -248,7 +247,10 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
     <a href="#27-labeling-and-tainting-nodes">27. Labeling and Tainting Nodes</a>
   </li>
   <li>
-    <a href="#28-adding-worker-nodes">28. Adding Worker Nodes</a>
+    <a href="#pod-network-and-dns">28. Pod Networking and CoreDNS</a>
+  </li>
+  <li>
+    <a href="#28-adding-worker-nodes">29. Adding Worker Nodes</a>
   </li>
 </ul>
 
@@ -728,10 +730,165 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
 
 ---
 
-### 28. Adding Worker Nodes
+### 28. Pod Networking and CoreDNS {#pod-network-and-dns}
 
-> Control plane setup is complete. The cluster is running but has no worker nodes for executing workloads.
-> The next step is expanding the cluster with Worker nodes.
+After labeling and tainting the nodes, install Cilium and CoreDNS. This lets DNS run on the control plane before any workers join. These commands assume a fresh IPv4 lab without an existing CNI or `kube-proxy`. Run them on the first control-plane node with `kubectl`, Helm 3, and access to `super-admin.conf`. This kubeconfig connects to the API at `127.0.0.1:6443`.
+
+#### Pod Networking and Service Routing
+
+In this guide, `kube-controller-manager` does not allocate node Pod CIDRs (`--allocate-node-cidrs=false`). Cilium instead assigns each node a `/24` from the `10.244.0.0/16` example pool. Check that the pool does not overlap your node networks, VPNs, or the Service range `29.64.0.0/16`. Check the [Cilium kernel requirements](https://docs.cilium.io/en/stable/operations/system_requirements/) on every node and allow `8472/UDP` between nodes for VXLAN.
+
+At bootstrap, Cilium has yet to program routes for the `default/kubernetes` Service. Point Cilium at the API load balancer endpoint described earlier in this guide. Every node, including future workers, must be able to resolve this name using host DNS, and the name must appear in the API server certificate's SANs. Replace `api.my-first-cluster.example.com` with your lab's API hostname.
+
+```bash
+export KUBECONFIG=/etc/kubernetes/super-admin.conf
+API_HOST=api.my-first-cluster.example.com
+API_PORT=6443
+
+getent ahostsv4 "$API_HOST"
+kubectl --server="https://$API_HOST:$API_PORT" get --raw=/readyz
+```
+
+Save the following as `cilium-values.yaml`. `kubeProxyReplacement: true` enables Cilium's Service IP handling. `dnsPolicy: Default` lets the agent and operator use the node resolver before CoreDNS exists.
+
+```yaml
+kubeProxyReplacement: true
+dnsPolicy: Default
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList:
+      - 10.244.0.0/16
+    clusterPoolIPv4MaskSize: 24
+routingMode: tunnel
+tunnelProtocol: vxlan
+enableIPv4Masquerade: true
+operator:
+  replicas: 1
+  dnsPolicy: Default
+envoy:
+  enabled: false
+```
+
+The checks that use `kubectl exec` require a kubelet serving certificate. Run `kubectl get csr`. If a `kubernetes.io/kubelet-serving` request is pending, check that its requester is `system:node:<node-name>` and its DNS and IP SANs match the node. Run `kubectl certificate approve CSR_NAME` for the verified request and wait for the certificate to be issued. [Kubelet serving certificates](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/#enabling-signed-kubelet-serving-certificates)
+
+```bash
+helm upgrade --install cilium cilium \
+  --repo https://helm.cilium.io/ --version 1.20.4 \
+  --namespace kube-system -f cilium-values.yaml \
+  --set-string k8sServiceHost="$API_HOST" \
+  --set-string k8sServicePort="$API_PORT"
+
+kubectl -n kube-system rollout status deployment/cilium-operator --timeout=5m
+kubectl -n kube-system rollout status daemonset/cilium --timeout=5m
+kubectl -n kube-system exec daemonset/cilium -c cilium-agent -- cilium-dbg status
+kubectl get ciliumnodes -o 'custom-columns=NODE:.metadata.name,POD-CIDRS:.spec.ipam.podCIDRs'
+kubectl get nodes
+```
+
+In `cilium-dbg status`, check that `KubeProxyReplacement` is enabled. Each `CiliumNode` should have a Pod CIDR, and each node should report `Ready`. If a Pod fails to start, check its events, the CNI configuration in `/etc/cni/net.d`, and the `cilium-cni` and `loopback` binaries in `/opt/cni/bin`. [Kubernetes without kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) · [Cluster Pool IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool/)
+
+#### CoreDNS
+
+The kubelet configuration in this guide uses `29.64.0.10` as its DNS server and `cluster.local` as its cluster domain. Match these settings in the `kube-dns` Service and the `kubernetes` zone in the Corefile, respectively. CoreDNS reads Service and endpoint data through the API, so install it after checking Cilium.
+
+If you followed an earlier version of this guide, [upload the kubelet configuration](#25-uploading-configuration-to-the-cluster) again before `kubeadm join` so the new nodes receive these settings from `kubelet-config`.
+
+Save the following as `coredns-values.yaml`. `dnsPolicy: Default` lets CoreDNS forward external queries to the node resolver. The kubelet configuration in this guide uses `/run/systemd/resolve/resolv.conf`. The toleration allows DNS to run on a node tainted with `control-plane:NoSchedule`, while the taint still applies to other workloads. Start with one replica. With `maxUnavailable: 0`, the controller waits for the replacement to become ready before removing the old replica. `pods verified` checks that the Pod exists before answering a DNS query for its IP-based record.
+
+```yaml
+fullnameOverride: coredns
+replicaCount: 1
+priorityClassName: system-cluster-critical
+deployment:
+  dnsPolicy: Default
+service:
+  name: kube-dns
+  clusterIP: 29.64.0.10
+rollingUpdate:
+  maxUnavailable: 0
+  maxSurge: 1
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+servers:
+  - zones:
+      - zone: .
+        use_tcp: true
+    port: 53
+    plugins:
+      - name: errors
+      - name: health
+        configBlock: lameduck 5s
+      - name: ready
+      - name: kubernetes
+        parameters: cluster.local in-addr.arpa ip6.arpa
+        configBlock: |-
+          pods verified
+          fallthrough in-addr.arpa ip6.arpa
+          ttl 30
+      - name: forward
+        parameters: . /etc/resolv.conf
+      - name: cache
+        parameters: "30"
+      - name: loop
+      - name: reload
+      - name: loadbalance
+```
+
+```bash
+helm upgrade --install coredns coredns \
+  --repo https://coredns.github.io/helm --version 1.50.4 \
+  --namespace kube-system -f coredns-values.yaml
+
+kubectl -n kube-system rollout status deployment/coredns --timeout=5m
+kubectl -n kube-system get service kube-dns
+kubectl -n kube-system get endpointslice -l kubernetes.io/service-name=kube-dns -o wide
+```
+
+Expect `kube-dns` to expose `29.64.0.10` on port `53` over UDP and TCP. Its EndpointSlice should contain a ready CoreDNS Pod address.
+
+#### Verify DNS from a Pod
+
+Start a Pod with `ClusterFirst` DNS. A temporary toleration lets the test run on a lab that has no workers yet.
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dns-check
+  namespace: default
+spec:
+  dnsPolicy: ClusterFirst
+  restartPolicy: Never
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+  containers:
+    - name: dns
+      image: registry.k8s.io/e2e-test-images/agnhost:2.39
+EOF
+
+kubectl -n default wait --for=condition=Ready pod/dns-check --timeout=2m
+kubectl -n default exec dns-check -- cat /etc/resolv.conf
+kubectl -n default exec dns-check -- nslookup kubernetes.default.svc.cluster.local.
+kubectl -n default exec dns-check -- dig +tcp +short kubernetes.default.svc.cluster.local.
+kubectl -n default exec dns-check -- nslookup example.org.
+kubectl -n default delete pod dns-check
+```
+
+Expect `nameserver 29.64.0.10` in `/etc/resolv.conf`. The UDP and TCP queries for `kubernetes.default.svc.cluster.local.` should return `29.64.0.1`. The `example.org.` query checks forwarding if the lab can reach its upstream DNS. After joining the workers, repeat the check from a worker node. [Kubernetes DNS debugging](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)
+
+When handing these releases over to GitOps, pin the chart versions and values. Compare Pod templates (`spec.template`) and ConfigMap contents between the current release and the first GitOps render. For example, changing the Corefile changes the `checksum/config` annotation on the CoreDNS Pod template and triggers a rollout. When the cluster has multiple workers, spread DNS replicas across hosts and verify resolution during an update.
+
+---
+
+### 29. Adding Worker Nodes {#28-adding-worker-nodes}
+
+> After Cilium and CoreDNS are running, add worker nodes. The Cilium DaemonSet automatically starts an agent on each new Linux node.
 >
 > A detailed step-by-step guide for adding Worker nodes is available in a separate article:
 > **[Kubernetes THW: Workers](/blog/kubernetes-the-hard-way-workers)**
