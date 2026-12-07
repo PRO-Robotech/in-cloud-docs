@@ -13,11 +13,6 @@ import dedent from 'ts-dedent'
 import { PORTS } from '@site/src/constants/kubernetes/ports'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
-import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-import {
-  INFRA_CONTROL_PLANE_PREPARATION,
-  METRICS_PROXY_RBAC,
-} from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
 import {
   AllInstallComponent,
@@ -618,16 +613,6 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 <AllSetupComponent />
 
-<span id="профиль-статических-подов-kubeadm" />
-
-#### Настройка статических подов {#infra-static-pod-profile}
-
-В обеих ветках у статических подов одинаковые аргументы, ресурсы, пробы и настройки безопасности. Hard Way записывает эти параметры в манифесты. Для kubeadm установите патчи API, controller-manager, scheduler и etcd на каждом управляющем узле. Controller-manager выдаёт сертификаты по CSR на срок до 30 суток.
-
-При обновлении с предыдущей редакции перенесите старые `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml` и `kube-scheduler+strategic.yaml` за пределы `/etc/kubernetes/patches`. Kubeadm применяет все патчи из этого каталога.
-
-<CodeBlock language="bash">{INFRA_CONTROL_PLANE_PATCHES}</CodeBlock>
-
 ---
 
 ### 10. Проверка готовности компонентов
@@ -684,12 +669,6 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 <AllExaminationComponent />
 
-#### Подготовка управляющего узла {#infra-bootstrap-files}
-
-На каждом управляющем узле выполните команды с правами root после [выпуска сертификатов для метрик](#metrics-proxy-certificates) и до запуска kubelet. Команды настраивают Pod Security и аудит, создают kubeconfig для прокси метрик и выставляют права на файлы статических подов.
-
-<CodeBlock language="bash">{INFRA_CONTROL_PLANE_PREPARATION}</CodeBlock>
-
 ---
 
 ### 19. Создание static pod-ов управляющего контура
@@ -700,11 +679,15 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 ### 20\*. Создание всех static pod-ов управляющего контура
 
+Сначала [подготовьте файлы статических подов](#infra-bootstrap-files) и [установите патчи kubeadm](#infra-static-pod-profile) из шага 19.
+
 <AllStaticPodsCPComponent />
 
 ---
 
 ### 21. Создание static pod-ов ETCD кластера
+
+Для etcd используются те же [файлы статических подов](#infra-bootstrap-files). В режиме kubeadm применяется [патч etcd](#infra-static-pod-profile) из шага 19.
 
 При присоединении дополнительного управляющего узла команда `kubeadm join` из шага 22 сама запускает kubelet, присоединяет etcd и ждёт завершения TLS bootstrap.
 
@@ -765,7 +748,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 <details id="инициализация-узла-и-доступ-к-метрикам">
   <summary>Подготовка к установке сети</summary>
 
-На стенде без cloud-controller-manager kubelet задаёт стабильный `provider-id` из `machine-id`. После регистрации узла снимите taint инициализации внешнего провайдера. Когда API поднимется, примените RBAC для прокси метрик. Права выдаются пользователю `system:kube-rbac-proxy` из CN клиентского [сертификата kube-rbac-proxy](#metrics-proxy-certificates), на который ссылается `/etc/kubernetes/rbac-proxy.conf`.
+На стенде без cloud-controller-manager kubelet задаёт стабильный `provider-id` из `machine-id`. После регистрации узла снимите taint инициализации внешнего провайдера.
 
 <CodeBlock language="bash">
   {dedent`
@@ -775,9 +758,6 @@ import { AaaBug } from '@site/src/components/AaaBug'
         kubectl taint node "$node" node.cloudprovider.kubernetes.io/uninitialized:NoSchedule-
       fi
     done
-    kubectl apply -f - <<'EOF'
-    ${METRICS_PROXY_RBAC}
-    EOF
   `}
 </CodeBlock>
 

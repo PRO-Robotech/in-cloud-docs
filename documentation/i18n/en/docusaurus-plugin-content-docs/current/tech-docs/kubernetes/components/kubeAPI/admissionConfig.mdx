@@ -1,0 +1,7 @@
+import CodeBlock from '@theme/CodeBlock'
+import { ADMISSION_CONFIG_SETUP } from '@site/docs/tech-docs/kubernetes/components/kubeAPI/admissionConfig.mdx'
+
+> kube-apiserver loads the Pod Security configuration at startup. The `restricted` profile checks Pods in every namespace except `kube-system`.
+
+<h3>Preparing the Pod Security configuration</h3>
+<CodeBlock language="bash">{ADMISSION_CONFIG_SETUP}</CodeBlock>

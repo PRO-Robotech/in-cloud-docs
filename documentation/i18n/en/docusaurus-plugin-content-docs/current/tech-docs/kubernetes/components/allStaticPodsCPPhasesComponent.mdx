@@ -1,8 +1,41 @@
 import AllStaticPodsCPInitComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/allStaticPodsCPInitComponent.mdx'
 import AllStaticPodsCPJoinComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/allStaticPodsCPJoinComponent.mdx'
+import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+import { STATIC_POD_HOST_FILES } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
+import CodeBlock from '@theme/CodeBlock'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
+
+<details id="infra-bootstrap-files" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Prepare files for static Pods</p>
+      <p className="obligatory-note-orange">● Required</p>
+    </div>
+  </summary>
+
+  Run the commands as root on each control-plane node after [configuring kube-apiserver policies](/blog/kubernetes-the-hard-way#api-server-policies) and [issuing the metrics certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates). Run them before creating the manifests or starting the kubelet. The commands create `/etc/kubernetes/rbac-proxy.conf` and set permissions on static Pod files.
+
+  <CodeBlock language="bash">{STATIC_POD_HOST_FILES}</CodeBlock>
+
+  Once kube-apiserver is ready, [grant the metrics proxy its RBAC permissions](/blog/kubernetes-the-hard-way#metrics-proxy-rbac).
+</details>
+
+<details id="infra-static-pod-profile" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary id="kubeadm-static-pod-profile" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Static Pod patches for kubeadm</p>
+      <p className="obligatory-note-orange">● Required for kubeadm</p>
+    </div>
+  </summary>
+
+  Install the patches as root on each control-plane node before running the kubeadm phases that create static Pods or the full `kubeadm init` and `kubeadm join` commands. For the Hard Way, use the manifests in the component tabs below.
+
+  If you are updating from the previous revision, move `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml`, and `kube-scheduler+strategic.yaml` out of `/etc/kubernetes/patches`. Kubeadm applies all patches in this directory.
+
+  <CodeBlock language="bash">{INFRA_CONTROL_PLANE_PATCHES}</CodeBlock>
+</details>
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

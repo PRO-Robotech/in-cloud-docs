@@ -13,11 +13,6 @@ import dedent from 'ts-dedent'
 import { PORTS } from '@site/src/constants/kubernetes/ports'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
-import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-import {
-  INFRA_CONTROL_PLANE_PREPARATION,
-  METRICS_PROXY_RBAC,
-} from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
 import {
   AllInstallComponent,
@@ -618,16 +613,6 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
 
 <AllSetupComponent />
 
-<span id="kubeadm-static-pod-profile" />
-
-#### Configure static Pods {#infra-static-pod-profile}
-
-Both paths use the same static Pod arguments, resources, probes, and security settings. The Hard Way writes those settings into the manifests. For kubeadm, install the patches for the API server, controller-manager, scheduler, and etcd on each control-plane node. The controller-manager issues certificates from CSRs for up to 30 days.
-
-When updating an existing node from the previous revision, move `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml`, and `kube-scheduler+strategic.yaml` out of `/etc/kubernetes/patches`. Kubernetes applies every kubeadm patch in that directory.
-
-<CodeBlock language="bash">{INFRA_CONTROL_PLANE_PATCHES}</CodeBlock>
-
 ---
 
 ### 10. Verifying Component Readiness
@@ -684,12 +669,6 @@ After running the kubeadm phase, [issue the metrics TLS certificates](#metrics-p
 
 <AllExaminationComponent />
 
-#### Prepare the control-plane node {#infra-bootstrap-files}
-
-Run these commands as root on each control-plane node after [issuing the metrics TLS certificates](#metrics-proxy-certificates) and before starting the kubelet. The commands configure Pod Security admission and auditing, create the metrics proxy kubeconfig, and set file permissions for static Pods.
-
-<CodeBlock language="bash">{INFRA_CONTROL_PLANE_PREPARATION}</CodeBlock>
-
 ---
 
 ### 19. Creating Control Plane Static Pods
@@ -700,11 +679,15 @@ Run these commands as root on each control-plane node after [issuing the metrics
 
 ### 20\*. Creating All Control Plane Static Pods
 
+First, [prepare the static Pod files](#infra-bootstrap-files) and [install the kubeadm patches](#infra-static-pod-profile) from step 19.
+
 <AllStaticPodsCPComponent />
 
 ---
 
 ### 21. Creating ETCD Cluster Static Pods
+
+etcd uses the same [static Pod files](#infra-bootstrap-files). In kubeadm mode, use the [etcd patch](#infra-static-pod-profile) from step 19.
 
 When adding another control-plane node, the `kubeadm join` command in step 22 starts the kubelet, joins etcd, and waits for TLS bootstrap.
 
@@ -765,7 +748,7 @@ When adding another control-plane node, the `kubeadm join` command in step 22 st
 <details id="initialize-the-node-and-authorize-metrics-access">
   <summary>Prepare for network installation</summary>
 
-In this lab without a cloud-controller-manager, the kubelet sets a stable `provider-id` from `machine-id`. After the node registers, remove the external provider's initialization taint. Apply RBAC for the metrics proxies once the API is up. These permissions apply to `system:kube-rbac-proxy`, the common name of the [client certificate](#metrics-proxy-certificates) configured in `/etc/kubernetes/rbac-proxy.conf`.
+In this lab without a cloud-controller-manager, the kubelet sets a stable `provider-id` from `machine-id`. After the node registers, remove the external provider's initialization taint.
 
 <CodeBlock language="bash">
   {dedent`
@@ -775,9 +758,6 @@ In this lab without a cloud-controller-manager, the kubelet sets a stable `provi
         kubectl taint node "$node" node.cloudprovider.kubernetes.io/uninitialized:NoSchedule-
       fi
     done
-    kubectl apply -f - <<'EOF'
-    ${METRICS_PROXY_RBAC}
-    EOF
   `}
 </CodeBlock>
 

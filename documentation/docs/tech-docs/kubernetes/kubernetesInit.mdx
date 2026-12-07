@@ -29,9 +29,12 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 - [Создание токенов для подключения и ролевой модели](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).
 
 
-Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
+Перед запуском `kubeadm init` подготовьте управляющий узел.
 
-Сгенерируйте Kubernetes CA командой `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`. Затем [выпустите TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) и [подготовьте управляющий узел](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+1. [Настройте kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) и [создайте политики kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies).
+2. Сгенерируйте Kubernetes CA командой `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`.
+3. [Выпустите TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) и [подготовьте файлы статических подов](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+4. [Установите патчи статических подов](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
 
 <CodeBlock language="bash">
   {dedent`

@@ -33,9 +33,12 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
   Обратите внимание: для расширения ноды используется заранее подготовленный конфигурационный файл ```kubeadm``` с предуказанным токеном. В промышленной эксплуатации рекомендуется генерировать уникальный токен для каждого узла с ограниченным временем жизни для повышения безопасности.
 :::
 
-Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
+Перед запуском `kubeadm join` подготовьте управляющий узел.
 
-Получите CA командой `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`. Затем [выпустите TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) и [подготовьте управляющий узел](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+1. [Настройте kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) и [создайте политики kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies).
+2. Получите Kubernetes CA командой `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`.
+3. [Выпустите TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) и [подготовьте файлы статических подов](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+4. [Установите патчи статических подов](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
 
 <CodeBlock language="bash">
   {dedent`

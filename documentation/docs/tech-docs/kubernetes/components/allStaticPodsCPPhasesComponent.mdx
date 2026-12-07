@@ -1,8 +1,41 @@
 import AllStaticPodsCPInitComponent from '@site/docs/tech-docs/kubernetes/components/allStaticPodsCPInitComponent.mdx'
 import AllStaticPodsCPJoinComponent from '@site/docs/tech-docs/kubernetes/components/allStaticPodsCPJoinComponent.mdx'
+import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+import { STATIC_POD_HOST_FILES } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
+import CodeBlock from '@theme/CodeBlock'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
+
+<details id="infra-bootstrap-files" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Подготовка файлов для статических подов</p>
+      <p className="obligatory-note-orange">● Обязателен к применению</p>
+    </div>
+  </summary>
+
+  На каждом управляющем узле выполните команды с правами root после [настройки политик kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies) и [выпуска сертификатов для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates). Выполните их до создания манифестов и запуска kubelet. Команды создают `/etc/kubernetes/rbac-proxy.conf` и настраивают права доступа к файлам статических подов.
+
+  <CodeBlock language="bash">{STATIC_POD_HOST_FILES}</CodeBlock>
+
+  Когда kube-apiserver будет готов, [выдайте права прокси метрик](/blog/kubernetes-the-hard-way#metrics-proxy-rbac).
+</details>
+
+<details id="infra-static-pod-profile" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary id="профиль-статических-подов-kubeadm" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Патчи статических подов для kubeadm</p>
+      <p className="obligatory-note-orange">● Обязателен для kubeadm</p>
+    </div>
+  </summary>
+
+  На каждом управляющем узле установите патчи с правами root до запуска фаз kubeadm, которые создают статические поды, или полных команд `kubeadm init` и `kubeadm join`. Для Hard Way используйте манифесты во вкладках компонентов ниже.
+
+  При обновлении с предыдущей редакции перенесите `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml` и `kube-scheduler+strategic.yaml` за пределы `/etc/kubernetes/patches`. Kubeadm применяет все патчи из этого каталога.
+
+  <CodeBlock language="bash">{INFRA_CONTROL_PLANE_PATCHES}</CodeBlock>
+</details>
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

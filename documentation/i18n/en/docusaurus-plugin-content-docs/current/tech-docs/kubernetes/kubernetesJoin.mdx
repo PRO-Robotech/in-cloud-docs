@@ -33,9 +33,12 @@ This command includes the following sections:
   Note: a pre-prepared ```kubeadm``` configuration file with a pre-specified token is used for node expansion. In production environments, it is recommended to generate a unique token for each node with a limited lifetime for enhanced security.
 :::
 
-Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
+Prepare the control-plane node before running `kubeadm join`.
 
-Download the CA with `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`. Then [issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) and [prepare the control-plane node](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+1. [Set up the kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) and [create the kube-apiserver policies](/blog/kubernetes-the-hard-way#api-server-policies).
+2. Download the Kubernetes CA with `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`.
+3. [Issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) and [prepare the static Pod files](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+4. [Install the static Pod patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
 
 <CodeBlock language="bash">
   {dedent`

@@ -1,6 +1,5 @@
 import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from './customValue'
-import { YANDEX_KUBERNETES_AUDIT_POLICY } from './kubernetesAudit'
 
 export const METRICS_PROXY_RBAC = dedent`
   apiVersion: rbac.authorization.k8s.io/v1
@@ -114,9 +113,16 @@ export const METRICS_CERTIFICATE_SCRIPTS = {
   'rbac-proxy-client': metricsCertificate('rbac-proxy-client', 'system:kube-rbac-proxy'),
 }
 
-export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
+export const STATIC_POD_HOST_FILES = dedent`
   (
     ${CONTROL_PLANE_SETUP}
+
+    for file in "$kube_dir/admission/admission-config.yaml" "${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}"; do
+      if [[ ! -s $file ]]; then
+        printf 'Missing or empty %s. Configure the kube-apiserver policies in step 9.\\n' "$file" >&2
+        exit 1
+      fi
+    done
 
     for file in "$pki"/{controller-manager-server,scheduler-server,rbac-proxy-server,rbac-proxy-client}.{crt,key}; do
       if [[ ! -s $file ]]; then
@@ -124,35 +130,6 @@ export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
         exit 1
       fi
     done
-
-    install -d -m 0755 "$kube_dir/admission"
-
-    cat > "$tmp/admission-config.yaml" <<'EOF'
-  apiVersion: apiserver.config.k8s.io/v1
-  kind: AdmissionConfiguration
-  plugins:
-    - name: PodSecurity
-      configuration:
-        apiVersion: pod-security.admission.config.k8s.io/v1
-        kind: PodSecurityConfiguration
-        defaults:
-          enforce: restricted
-          enforce-version: latest
-          audit: restricted
-          audit-version: latest
-          warn: restricted
-          warn-version: latest
-        exemptions:
-          usernames: []
-          runtimeClasses: []
-          namespaces: [kube-system]
-  EOF
-    install -m 0644 "$tmp/admission-config.yaml" "$kube_dir/admission/admission-config.yaml"
-
-    cat > "$tmp/audit-policy.yaml" <<'EOF'
-  ${YANDEX_KUBERNETES_AUDIT_POLICY.data.value}
-  EOF
-    install -m 0644 "$tmp/audit-policy.yaml" "$kube_dir/audit-policy.yaml"
 
     cat > "$tmp/rbac-proxy.conf" <<'EOF'
   apiVersion: v1

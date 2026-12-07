@@ -29,9 +29,12 @@ This command incorporates the following sections:
 - [Creating tokens for joining and role model](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).
 
 
-Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
+Prepare the control-plane node before running `kubeadm init`.
 
-Generate the Kubernetes CA with `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`. Then [issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) and [prepare the control-plane node](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+1. [Set up the kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) and [create the kube-apiserver policies](/blog/kubernetes-the-hard-way#api-server-policies).
+2. Generate the Kubernetes CA with `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`.
+3. [Issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) and [prepare the static Pod files](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+4. [Install the static Pod patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
 
 <CodeBlock language="bash">
   {dedent`

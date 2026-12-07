@@ -16,12 +16,20 @@ import KubeadmCheckComponent from '@site/i18n/en/docusaurus-plugin-content-docs/
 import KubeadmLifecycleSettingsComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeadm/lifecycleSettingsComponentCP.mdx'
 
 import KubernetesAPIAuditPolicy from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeAPI/auditPolicy.mdx'
+import KubernetesAPIAdmissionConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeAPI/admissionConfig.mdx'
 
 
+import Link from '@docusaurus/Link'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
 > This section describes the setup and configuration of Kubernetes components that ensure proper cluster operation.
+
+<Link id="api-server-policies" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+
+<p>
+  Follow the instructions in the <strong>Kubernetes Audit</strong> and <strong>Pod Security</strong> tabs on each control-plane node.
+</p>
 
 <Tabs groupId="component">
   <TabItem value="containerd">
@@ -78,10 +86,21 @@ import Tabs from '@theme/Tabs'
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Configuration of Kubernetes Audit</p>
-          <p className="obligatory-note-green">● Optional</p>
+          <p className="obligatory-note-orange">● Required</p>
         </div>
       </summary>
       <KubernetesAPIAuditPolicy />
+    </details>
+  </TabItem>
+  <TabItem value="Pod Security">
+    <details>
+      <summary>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <p style={{ marginBottom: 0 }}>Configuration of Pod Security</p>
+          <p className="obligatory-note-orange">● Required</p>
+        </div>
+      </summary>
+      <KubernetesAPIAdmissionConfig />
     </details>
   </TabItem>
 </Tabs>
