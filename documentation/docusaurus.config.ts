@@ -2,13 +2,15 @@ import { themes as prismThemes } from 'prism-react-renderer'
 import type { Config } from '@docusaurus/types'
 import type * as Preset from '@docusaurus/preset-classic'
 
+const baseUrl = process.env.BASEURL || '/infrastructure/in-cloud-docs/'
+
 const config: Config = {
   title: process.env.TITLE || 'in-cloud',
   favicon: 'img/favicon.ico',
 
   // Set the production url of your site here
   url: process.env.URL || 'http://localhost',
-  baseUrl: process.env.BASEURL || '/infrastructure/in-cloud-docs/',
+  baseUrl,
 
   onBrokenLinks: 'warn',
   onBrokenAnchors: 'warn',
@@ -77,7 +79,6 @@ const config: Config = {
 
   plugins: [
     require.resolve('./plugins/webpack'),
-    require.resolve('./plugins/medusa'),
     'docusaurus-plugin-astroturf',
     [
       'docusaurus2-dotenv-2',
@@ -105,7 +106,7 @@ const config: Config = {
   themeConfig: {
     navbar: {
       logo: {
-        src: 'img/logo.png',
+        src: 'img/paws2.svg',
       },
       title: 'In Cloud',
       items: [
@@ -142,7 +143,7 @@ const config: Config = {
 
   scripts: [
     {
-      src: '/js/observer.js',
+      src: `${baseUrl}js/observer.js`,
       async: false,
     },
   ],
