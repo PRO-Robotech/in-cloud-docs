@@ -30,7 +30,7 @@ const certificates: {
   },
   {
     name: 'rbac-proxy-server',
-    label: 'RBAC proxy server',
+    label: 'kube-rbac-proxy server',
     purpose: {
       ru: 'Серверный сертификат kube-rbac-proxy на порту метрик.',
       en: 'The kube-rbac-proxy server certificate for its metrics port.',
@@ -38,7 +38,7 @@ const certificates: {
   },
   {
     name: 'rbac-proxy-client',
-    label: 'RBAC proxy client',
+    label: 'kube-rbac-proxy client',
     purpose: {
       ru: (
         <>

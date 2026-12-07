@@ -315,14 +315,14 @@ function strategicPatch(component: Component): string {
   })
 }
 
-export const INFRA_CONTROL_PLANE_PATCHES = [
-  `install -d -m 0755 ${INFRA_PATCH_DIRECTORY}`,
-  ...(['kube-apiserver', 'kube-controller-manager', 'kube-scheduler', 'etcd'] as const).map(component => dedent`
+export function formatKubeadmPatchCommand(component: Component): string {
+  return dedent`
+    install -d -m 0755 ${INFRA_PATCH_DIRECTORY}
     cat <<'EOF' > ${INFRA_PATCH_DIRECTORY}/${component}0+strategic.yaml
     ${strategicPatch(component)}
     EOF
-  `),
-].join('\n\n')
+  `
+}
 
 function probe(host: string, path: string, scheme: 'HTTP' | 'HTTPS', failureThreshold: number) {
   return {
