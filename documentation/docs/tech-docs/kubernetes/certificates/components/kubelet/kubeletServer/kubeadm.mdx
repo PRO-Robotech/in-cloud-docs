@@ -1,76 +1,36 @@
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 
-:::warning Обратите внимание
-`kubeadm` не управляет серверным сертификатом, используемым компонентом `kubelet`.
-
-При запуске systemd-юнита `kubelet` происходит инициализация запроса на выпуск сертификата.
-Для завершения процесса требуется ручное подтверждение с помощью команды:
-`kubectl certificate approve $CERT_NAME`.
-
-<h4>RotateKubeletServerCertificate</h4>
-Для автоматической ротации сертификатов `kubelet` требуется произвести дополнительные настройки:
-:::
-
-<h4>Конфигурация Kube-Apiserver</h4>
-
-- [Static Pod](/tech-docs/kubernetes/components/kubeAPI/setup.mdx)
+В этом стенде kubelet запрашивает подписанный серверный сертификат через Kubernetes API. Параметр `serverTLSBootstrap` уже включён в фактически используемом файле `config-custom.yaml`. В Kubernetes 1.34 возможность `RotateKubeletServerCertificate` включена по умолчанию. [Настройка kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings)
 
 <CodeBlock language="yaml">
   {dedent`
-    spec:
-      containers:
-      - command:
-        - --feature-gates=RotateKubeletServerCertificate=true
+    serverTLSBootstrap: true
   `}
 </CodeBlock>
 
-- [Kubeadm Configs](/tech-docs/kubernetes/components/kubeadm/lifecycleSettings.mdx)
+После регистрации узла найдите его запрос со статусом `Pending` и подписантом `kubernetes.io/kubelet-serving`. Укажите имя запроса и имя узла и сверьте отправителя `system:node:<имя-узла>` и запрошенные DNS-имена и IP-адреса в SAN с адресами этого узла. Если адреса назначает Cloud Controller Manager, дождитесь их появления в объекте `Node`.
 
-<CodeBlock language="yaml">
+<CodeBlock language="bash">
   {dedent`
-    apiServer:
-      extraArgs:
-        feature-gates: "RotateKubeletServerCertificate=true"
+    CSR_KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr
+
+    CSR_NAME='csr-xxxxx'
+    NODE_NAME='worker-1'
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME" -o wide
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME" -o jsonpath='{.spec.request}' |
+      base64 -d | openssl req -noout -text
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get node "$NODE_NAME" -o jsonpath='{.status.addresses}'
   `}
 </CodeBlock>
 
-<h4>Конфигурация Kube-Controller-Manager</h4>
+Одобрите проверенный запрос и дождитесь выдачи сертификата. При ротации kubelet создаст новый запрос. Встроенный механизм одобрения kubeadm оставляет серверные запросы на ручное одобрение. [Серверные сертификаты kubelet](https://v1-34.docs.kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/#enabling-signed-kubelet-serving-certificates)
 
-- [Static Pod](/tech-docs/kubernetes/components/controllerManager/setup.mdx)
-
-<CodeBlock language="yaml">
+<CodeBlock language="bash">
   {dedent`
-    spec:
-      containers:
-      - command:
-        - --feature-gates=RotateKubeletServerCertificate=true
+    kubectl --kubeconfig="$CSR_KUBECONFIG" certificate approve "$CSR_NAME"
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME"
   `}
 </CodeBlock>
-
-- [Kubeadm Configs](/tech-docs/kubernetes/components/kubeadm/lifecycleSettings.mdx)
-
-<CodeBlock language="yaml">
-  {dedent`
-    controllerManager:
-      extraArgs:
-        feature-gates: "RotateKubeletServerCertificate=true"
-  `}
-</CodeBlock>
-
-<h4>Конфигурация Kubelet</h4>
-
-- [Kubelet Custom Config](/tech-docs/kubernetes/components/kubelet/lifecycleSettings.mdx)
-
-<CodeBlock language="yaml">
-  {dedent`
-    rotateCertificates: true
-    featureGates:
-      RotateKubeletServerCertificate: true
-  `}
-</CodeBlock>
-
-:::danger Важно для облачных сред!
-  Если вы используете Cloud Controller Manager (CCM), сертификат не будет выдан до тех пор,
-  пока `CCM` не назначит для `Node` адрес в поле `INTERNAL_IP`.
-:::

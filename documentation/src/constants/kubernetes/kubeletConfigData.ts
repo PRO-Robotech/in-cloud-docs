@@ -27,7 +27,7 @@ export const KUBELET_CONFIG_DATA: TCustomValueItems = {
         - ${CUSTOM_VALUE.kubernetesDNSAddress.value}
       clusterDomain: ${CUSTOM_VALUE.kubernetesClusterDomain.value}
       containerLogMaxSize: "50Mi"
-      containerRuntimeEndpoint: "${CUSTOM_VALUE.criEndpoint.value}"
+      containerRuntimeEndpoint: "unix://${CUSTOM_VALUE.criEndpoint.value}"
       cpuManagerReconcilePeriod: 0s
       evictionPressureTransitionPeriod: 5s
       fileCheckFrequency: 0s

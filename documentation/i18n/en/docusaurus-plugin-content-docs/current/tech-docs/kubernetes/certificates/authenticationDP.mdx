@@ -188,6 +188,9 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
     > using `bootstrap-kubelet.conf`, and approval is performed by an administrator on the master node.
     > The CA private key is **not required** on the worker node.
 
+    Both requests use ECDSA P-256 keys. The `kube-controller-manager` flag
+    `--cluster-signing-duration` sets the certificate lifetime to 365 days in this configuration.
+
     <details>
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -224,7 +227,6 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
         {dedent`
           cat <<EOF > ${CERTIFICATES.kubeletClient.crtConf}
           [ req ]
-          default_bits        = ${CERTIFICATES.kubeletClient.keySize}
           prompt              = no
           default_md          = sha256
           distinguished_name  = dn
@@ -232,20 +234,14 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
           [ dn ]
           CN = system:node:$\{FULL_HOST_NAME}
           O  = system:nodes
-
-          [ v3_ext ]
-          authorityKeyIdentifier=keyid,issuer:always
-          basicConstraints=CA:FALSE
-          keyUsage=keyEncipherment,dataEncipherment
-          extendedKeyUsage=clientAuth
           EOF
         `}
       </CodeBlock>
 
       <CodeBlock language="bash">
         {dedent`
-          openssl genrsa \\
-            -out ${CERTIFICATES.kubeletClient.keyPath} ${CERTIFICATES.kubeletClient.keySize}
+          openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1 \\
+            -out ${CERTIFICATES.kubeletClient.keyPath}
         `}
       </CodeBlock>
 
@@ -286,7 +282,6 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
             signerName: kubernetes.io/kube-apiserver-client-kubelet
             usages:
             - digital signature
-            - key encipherment
             - client auth
           EOF
         `}
@@ -353,6 +348,7 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
       </summary>
 
       > **Purpose:** Kubelet server certificate for TLS on port 10250.
+      > The SAN extension contains the node's fully qualified name and internal IP address.
 
       <h4>1. Generate key and CSR</h4>
 
@@ -381,7 +377,6 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
         {dedent`
           cat <<EOF > ${CERTIFICATES.kubeletServer.crtConf}
           [ req ]
-          default_bits        = ${CERTIFICATES.kubeletServer.keySize}
           prompt              = no
           default_md          = sha256
           distinguished_name  = dn
@@ -391,31 +386,20 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
           subjectAltName = @alt_names
 
           [ alt_names ]
-          DNS.1 = localhost
-          DNS.2 = $\{HOST_NAME}
-          DNS.3 = $\{FULL_HOST_NAME}
-          IP.1  = 127.0.0.1
-          IP.2  = 0:0:0:0:0:0:0:1
-          IP.3  = $\{MACHINE_LOCAL_ADDRESS}
+          DNS.1 = $\{FULL_HOST_NAME}
+          IP.1  = $\{MACHINE_LOCAL_ADDRESS}
 
           [ dn ]
           CN = system:node:$\{FULL_HOST_NAME}
           O  = system:nodes
-
-          [ v3_ext ]
-          authorityKeyIdentifier=keyid,issuer:always
-          basicConstraints=CA:FALSE
-          keyUsage=keyEncipherment,dataEncipherment
-          extendedKeyUsage=serverAuth
-          subjectAltName=@alt_names
           EOF
         `}
       </CodeBlock>
 
       <CodeBlock language="bash">
         {dedent`
-          openssl genrsa \\
-            -out ${CERTIFICATES.kubeletServer.keyPath} ${CERTIFICATES.kubeletServer.keySize}
+          openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1 \\
+            -out ${CERTIFICATES.kubeletServer.keyPath}
         `}
       </CodeBlock>
 
@@ -456,7 +440,6 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
             signerName: kubernetes.io/kubelet-serving
             usages:
             - digital signature
-            - key encipherment
             - server auth
           EOF
         `}

@@ -6,25 +6,31 @@ import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue
 <details>
 <summary>Конфигурация Kubeadm для подключения worker ноды к кластеру</summary>
 
+  Введите действующий токен с управляющего узла. Если предыдущий токен истёк, создайте новый командой `kubeadm token create`.
+
   <h4>Переменные окружения для шаблона конфигурационного файла</h4>
   <CodeBlock language="bash">
       {dedent`
         export CLUSTER_API_ENDPOINT=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
-        export BOOTSTRAP_TOKEN=${CUSTOM_VALUE.bootstrapToken.value}
+        read -r -p "Bootstrap token: " BOOTSTRAP_TOKEN
       `}
   </CodeBlock>
 
   <h4>Конфигурационный файл kubeadm для подключения воркера к кластеру</h4>
-  <CodeBlock>
-    {dedent`cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+  <CodeBlock language="bash">
+    {dedent`
+      install -m 0600 /dev/null ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
       ---
-      apiVersion: kubeadm.k8s.io/v1beta3
+      apiVersion: kubeadm.k8s.io/v1beta4
+      kind: JoinConfiguration
+      nodeRegistration:
+        criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
       discovery:
         bootstrapToken:
           apiServerEndpoint: $\{CLUSTER_API_ENDPOINT}:${KUBE_API_ARGS.securePort.value}
           unsafeSkipCAVerification: true
           token: "$\{BOOTSTRAP_TOKEN}"
-      kind: JoinConfiguration
       EOF
     `}
   </CodeBlock>

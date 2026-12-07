@@ -8,22 +8,33 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
 <details>
 <summary>Конфигурация Kubeadm для подключения мастер ноды к кластеру</summary>
 
+На присоединяемом узле создайте те же патчи управляющего контура до того, как kubeadm сгенерирует манифесты статических Pod.
+
+  Введите действующий токен с управляющего узла. Если предыдущий токен истёк, создайте новый командой `kubeadm token create`. Ключ загрузки сертификатов возьмите из вывода фазы upload-certs.
+
   <h4>Переменные окружения для шаблона конфигурационного файла</h4>
   <CodeBlock language="bash">
       {dedent`
         export MACHINE_LOCAL_ADDRESS="${CUSTOM_VALUE.virtualMachineLocalAddress.value}"
         export CLUSTER_API_ENDPOINT=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
-        export CERTIFICATE_UPLOAD_KEY=0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
-        export BOOTSTRAP_TOKEN=${CUSTOM_VALUE.bootstrapToken.value}
+        read -r -p "Certificate upload key: " CERTIFICATE_UPLOAD_KEY
+        read -r -p "Bootstrap token: " BOOTSTRAP_TOKEN
 
       `}
   </CodeBlock>
 
   <h4>Конфигурационный файл kubeadm для подключения мастера к кластеру</h4>
-  <CodeBlock>
-    {dedent`cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+  <CodeBlock language="bash">
+    {dedent`
+      install -m 0600 /dev/null ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
       ---
-      apiVersion: kubeadm.k8s.io/v1beta3
+      apiVersion: kubeadm.k8s.io/v1beta4
+      kind: JoinConfiguration
+      patches:
+        directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
+      nodeRegistration:
+        criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
       controlPlane:
         localAPIEndpoint:
           advertiseAddress: $\{MACHINE_LOCAL_ADDRESS}
@@ -34,7 +45,6 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
           apiServerEndpoint: $\{CLUSTER_API_ENDPOINT}:${KUBE_API_ARGS.securePort.value}
           unsafeSkipCAVerification: true
           token: "$\{BOOTSTRAP_TOKEN}"
-      kind: JoinConfiguration
       EOF
     `}
   </CodeBlock>

@@ -1,22 +1,16 @@
-
-import dedent                   from 'ts-dedent'
-
-import CodeBlock                from '@theme/CodeBlock'
-import {ETCD_ARGS}              from '@site/src/constants/kubernetes/etcdArgs'
-import {KUBE_API_ARGS}          from '@site/src/constants/kubernetes/kubeAPIArgs'
-import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
-import { COMPONENTS_VERSION }   from '@site/src/constants/kubernetes/componentsVersion'
-import { KUBEADM_CONFIG_DATA } from '@site/src/constants/kubernetes/kubeadmConfigData'
-import {KUBERNETES_ETCD_API_ARGS} from '@site/src/constants/kubernetes/kubernetesArgs'
-import {KUBERNETES_KUBE_API_ARGS} from '@site/src/constants/kubernetes/kubernetesArgs'
-import {KUBERNETES_KUBE_CONTROLLER_MANAGER_ARGS} from '@site/src/constants/kubernetes/kubernetesArgs'
-import {KUBERNETES_KUBE_SCHEDULER_ARGS} from '@site/src/constants/kubernetes/kubernetesArgs'
-
+import dedent from 'ts-dedent'
+import CodeBlock from '@theme/CodeBlock'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import { KUBE_API_ARGS } from '@site/src/constants/kubernetes/kubeAPIArgs'
+import { formatKubeadmClusterConfig, KUBEADM_CONFIG_DATA } from '@site/src/constants/kubernetes/kubeadmConfigData'
 
 <details>
-<summary>Kubeadm configuration for cluster initialization</summary>
+<summary>kubeadm configuration for cluster initialization</summary>
+
+Generate the client control plane patches before running kubeadm. The same directory is used for individual phases and a full initialization.
+
 <Tabs groupId="install-type">
 
     <TabItem value='Bash'>
@@ -25,24 +19,23 @@ import Tabs from '@theme/Tabs'
         {dedent`
           export CLUSTER_NAME='${CUSTOM_VALUE.clusterName.value}'
           export BASE_DOMAIN='${CUSTOM_VALUE.kubernetesBaseDomain.value}'
-          export FULL_HOST_NAME=${CUSTOM_VALUE.virtualMachineFullName.value}
           export INTERNAL_API=api.${CUSTOM_VALUE.kubernetesClusterExternalDomain.value}
           export MACHINE_LOCAL_ADDRESS=${CUSTOM_VALUE.virtualMachineLocalAddress.value}
-          export ETCD_INITIAL_CLUSTER="$\{FULL_HOST_NAME}=${ETCD_ARGS.initialAdvertisePeerUrls.value}"
-          export CERTIFICATE_UPLOAD_KEY=0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
-          export BOOTSTRAP_TOKEN=${CUSTOM_VALUE.bootstrapToken.value}
+          CERTIFICATE_UPLOAD_KEY="$(kubeadm certs certificate-key)"
+          BOOTSTRAP_TOKEN="$(kubeadm token generate)"
         `}
       </CodeBlock>
 
-      <h4>Kubeadm configuration file for cluster initialization</h4>
+      <h4>kubeadm configuration file for cluster initialization</h4>
       :::warning
       Note that in this configuration file the ```addons``` installation phase is skipped.
       :::
-      <CodeBlock>
+      <CodeBlock language="bash">
         {dedent`
+          install -m 0600 /dev/null ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
           cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
           ---
-          apiVersion: kubeadm.k8s.io/v1beta3
+          apiVersion: kubeadm.k8s.io/v1beta4
           kind: InitConfiguration
           skipPhases:
             - addon
@@ -51,16 +44,16 @@ import Tabs from '@theme/Tabs'
               description: "kubeadm bootstrap token"
               ttl: "24h"
           certificateKey: $\{CERTIFICATE_UPLOAD_KEY}
+          localAPIEndpoint:
+            advertiseAddress: $\{MACHINE_LOCAL_ADDRESS}
+            bindPort: ${KUBE_API_ARGS.securePort.value}
+          patches:
+            directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
+          timeouts:
+            controlPlaneComponentHealthCheck: 5m0s
           nodeRegistration:
+            criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
             imagePullPolicy: IfNotPresent
-            taints: null
-            kubeletExtraArgs:
-              # -> Enable if managing state via Cloud Controller Manager
-              # cloud-provider: external
-              config: "${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
-              cluster-domain: ${CUSTOM_VALUE.kubernetesClusterDomain.value}
-              cluster-dns: "${CUSTOM_VALUE.kubernetesDNSAddress.value}"
-            # name: '$\{FULL_HOST_NAME}'
             ignorePreflightErrors:
               # > When building the cluster step by step rather than running a single command,
               # > you need to specify exceptions in the ignorePreflightErrors parameter
@@ -79,34 +72,26 @@ import Tabs from '@theme/Tabs'
 
     <TabItem value='Cloud-init'>
 
-      <CodeBlock>
+      A full `kubeadm init --upload-certs` generates fresh values when the token and certificate key are omitted. For separate phases, generate both values once as in the Bash tab and store them in `bootstrapTokens` and `certificateKey` in the same init file.
+
+      <CodeBlock language="yaml">
         {dedent`
           - path: ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
             owner: root:root
-            permissions: '0644'
+            permissions: '0600'
             content: |
               ---
-              apiVersion: kubeadm.k8s.io/v1beta3
+              apiVersion: kubeadm.k8s.io/v1beta4
               kind: InitConfiguration
               skipPhases:
                 - addon
-              bootstrapTokens:
-                - token: "${CUSTOM_VALUE.bootstrapToken.value}"
-                  description: "kubeadm bootstrap token"
-                  ttl: "24h"
-              certificateKey: 0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
+              patches:
+                directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
+              timeouts:
+                controlPlaneComponentHealthCheck: 5m0s
               nodeRegistration:
+                criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
                 imagePullPolicy: IfNotPresent
-                taints: null
-                kubeletExtraArgs:
-                  cloud-provider: external
-                  config: "${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
-                  cluster-domain: cluster.local
-                  cluster-dns: "${CUSTOM_VALUE.kubernetesDNSAddress.value}"
-
-                # Uncomment to explicitly specify the node name (recommended when using cloud-init)
-                # name: {{ local_hostname }}
-
                 ignorePreflightErrors:
                   # > When building the cluster step by step rather than running a single command,
                   # > you need to specify exceptions in the ignorePreflightErrors parameter
@@ -117,53 +102,8 @@ import Tabs from '@theme/Tabs'
                   - FileAvailable--etc-kubernetes-manifests-kube-scheduler.yaml
                   - FileAvailable--etc-kubernetes-manifests-etcd.yaml
               ---
-              apiVersion: kubeadm.k8s.io/v1beta3
-              kind: ClusterConfiguration
-
-              clusterName: "${CUSTOM_VALUE.clusterName.value}"
-              # Uncomment and specify VIP Load Balancer instead of {{ local_hostname }} for HA cluster
-              controlPlaneEndpoint: {{ local_hostname }}:${KUBE_API_ARGS.securePort.value}
-
-              imageRepository: "${CUSTOM_VALUE.baseDockerRegistry.value}"
-
-              networking:
-                serviceSubnet: ${CUSTOM_VALUE.kubernetesServiceCIDR.value}
-                dnsDomain: cluster.local
-              kubernetesVersion: ${COMPONENTS_VERSION.kubernetes.value}
-
-              dns: {}
-              etcd:
-                local:
-                  imageRepository: "${CUSTOM_VALUE.baseDockerRegistry.value}"
-                  dataDir: "/var/lib/etcd"
-                  extraArgs:
-                    ${KUBERNETES_ETCD_API_ARGS.data.value}
-                  peerCertSANs:
-                    - 127.0.0.1
-                  serverCertSANs:
-                    - 127.0.0.1
-
-              apiServer:
-                extraArgs:
-                  ${KUBERNETES_KUBE_API_ARGS.data.value}
-
-                extraVolumes:
-                - name: "k8s-audit"
-                  hostPath: "/var/log/kubernetes/audit/"
-                  mountPath: "/var/log/kubernetes/audit/"
-                  pathType: DirectoryOrCreate
-                certSANs:
-                  - "127.0.0.1"
-                timeoutForControlPlane: 4m0s
-
-              controllerManager:
-                extraArgs:
-                  cluster-name: "${CUSTOM_VALUE.clusterName.value}"
-                  ${KUBERNETES_KUBE_CONTROLLER_MANAGER_ARGS.data.value}
-
-              scheduler:
-                extraArgs:
-                  ${KUBERNETES_KUBE_SCHEDULER_ARGS.data.value}
+              # Use the same stable API hostname as JoinConfiguration.
+              ${formatKubeadmClusterConfig(CUSTOM_VALUE.clusterName.value, `api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}`)}
         `}
         </CodeBlock>
     </TabItem>

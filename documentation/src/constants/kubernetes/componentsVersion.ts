@@ -19,4 +19,10 @@ export const COMPONENTS_VERSION: TComponentsVersionItems = {
   crictl: {
     value: 'v1.33.0',
   },
+  ciliumChart: {
+    value: '1.20.4',
+  },
+  coreDnsChart: {
+    value: '1.50.4',
+  },
 }

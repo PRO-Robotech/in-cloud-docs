@@ -7,9 +7,13 @@ authors: [dlputilin]
 tags: [Kubernetes, Hard-Way]
 ---
 
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+
 import { PORTS } from '@site/src/constants/kubernetes/ports'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
+import { CLIENT_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/clientControlPlaneArgs'
 
 import {
   AllInstallComponent,
@@ -610,6 +614,12 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 <AllSetupComponent />
 
+#### Профиль статических подов kubeadm
+
+Для генерации через kubeadm подготовьте патчи на каждом управляющем узле. Профиль `client-cp-control-plane` из `kaas-helm-charts` задаёт параметры API, controller-manager и scheduler, запросы ресурсов и тайминги startup-проб. Kubeadm использует локальные порты и пути PKI, а etcd разворачивается отдельным статическим подом. В обоих вариантах этого стенда срок подписания CSR составляет 365 суток.
+
+<CodeBlock language="bash">{CLIENT_CONTROL_PLANE_PATCHES}</CodeBlock>
+
 ---
 
 ### 10. Проверка готовности компонентов
@@ -732,7 +742,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 ### 28. Сеть подов и CoreDNS {#pod-network-and-dns}
 
-После маркировки узлов установим Cilium и CoreDNS. Так DNS сможет работать на управляющем контуре ещё до добавления воркеров. Команды рассчитаны на свежий IPv4-стенд без установленного CNI и `kube-proxy`. Выполняйте их на первой ноде управляющего контура с `kubectl`, Helm 3 и доступом к `super-admin.conf`. Этот kubeconfig подключается к API через `127.0.0.1:6443`.
+После маркировки узлов установим Cilium и CoreDNS. Так DNS сможет работать на управляющем контуре ещё до добавления воркеров. Команды рассчитаны на свежий IPv4-стенд без установленного CNI и `kube-proxy`. Выполняйте их на первой ноде управляющего контура с `kubectl`, Helm 3 и доступом к `super-admin.conf`.
 
 #### Сеть подов и маршрутизация Services
 
@@ -740,62 +750,68 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 При запуске Cilium ещё не настроил маршрутизацию до Service `default/kubernetes`. Задайте прямой адрес API через балансировщик, указанный выше в статье. Имя должно разрешаться средствами ОС на каждой ноде, включая будущие воркеры, и входить в SAN сертификата kube-apiserver. В примере `api.my-first-cluster.example.com` замените на фактическое имя API вашего стенда.
 
-```bash
-export KUBECONFIG=/etc/kubernetes/super-admin.conf
-API_HOST=api.my-first-cluster.example.com
-API_PORT=6443
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    API_HOST=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    API_PORT=${PORTS.kubeAPIServer.portNumber}
 
-getent ahostsv4 "$API_HOST"
-kubectl --server="https://$API_HOST:$API_PORT" get --raw=/readyz
-```
+    getent ahostsv4 "$API_HOST"
+    kubectl --server="https://$API_HOST:$API_PORT" get --raw=/readyz
+  `}
+</CodeBlock>
 
 Сохраните `cilium-values.yaml`. Оператор создаст оба объекта `CiliumPodIPPool` из `autoCreateCiliumPodIPPools`. `kubeProxyReplacement: true` включает обработку Service IP, а `bpf.masquerade: true` — eBPF-маскарадинг для трафика подов. `dnsPolicy: Default` у агента и оператора позволяет им использовать DNS узла до появления CoreDNS. Для уже работающего кластера с Cluster Pool используйте [отдельную процедуру миграции](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool-to-multi-pool/).
 
-```yaml
-kubeProxyReplacement: true
-dnsPolicy: Default
-ipam:
-  mode: multi-pool
-  operator:
-    autoCreateCiliumPodIPPools:
-      default:
-        ipv4:
-          cidrs:
-            - 10.244.0.0/16
-          maskSize: 24
-      dns-test:
-        ipv4:
-          cidrs:
-            - 10.245.0.0/16
-          maskSize: 24
-routingMode: tunnel
-tunnelProtocol: vxlan
-enableIPv4Masquerade: true
-bpf:
-  masquerade: true
-operator:
-  replicas: 1
-  dnsPolicy: Default
-envoy:
-  enabled: false
-```
+<CodeBlock language="yaml">
+  {dedent`
+    kubeProxyReplacement: true
+    dnsPolicy: Default
+    ipam:
+      mode: multi-pool
+      operator:
+        autoCreateCiliumPodIPPools:
+          default:
+            ipv4:
+              cidrs:
+                - 10.244.0.0/16
+              maskSize: 24
+          dns-test:
+            ipv4:
+              cidrs:
+                - 10.245.0.0/16
+              maskSize: 24
+    routingMode: tunnel
+    tunnelProtocol: vxlan
+    enableIPv4Masquerade: true
+    bpf:
+      masquerade: true
+    operator:
+      replicas: 1
+      dnsPolicy: Default
+    envoy:
+      enabled: false
+  `}
+</CodeBlock>
 
 Для проверок через `kubectl exec` узлу нужен серверный сертификат kubelet. Посмотрите `kubectl get csr`. Если запрос `kubernetes.io/kubelet-serving` ожидает одобрения, сверьте отправителя `system:node:<имя-узла>` и DNS-имена и IP в SAN с данными этой ноды. Одобрите только проверенный запрос командой `kubectl certificate approve ИМЯ_CSR` и дождитесь выдачи сертификата. [Серверные сертификаты kubelet](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/#enabling-signed-kubelet-serving-certificates)
 
-```bash
-helm upgrade --install cilium cilium \
-  --repo https://helm.cilium.io/ --version 1.20.4 \
-  --namespace kube-system -f cilium-values.yaml \
-  --set-string k8sServiceHost="$API_HOST" \
-  --set-string k8sServicePort="$API_PORT"
+<CodeBlock language="bash">
+  {dedent`
+    helm upgrade --install cilium cilium \\
+      --repo https://helm.cilium.io/ --version ${COMPONENTS_VERSION.ciliumChart.value} \\
+      --namespace kube-system -f cilium-values.yaml \\
+      --set-string k8sServiceHost="$API_HOST" \\
+      --set-string k8sServicePort="$API_PORT"
 
-kubectl -n kube-system rollout status deployment/cilium-operator --timeout=5m
-kubectl -n kube-system rollout status daemonset/cilium --timeout=5m
-kubectl -n kube-system exec daemonset/cilium -c cilium-agent -- cilium-dbg status
-kubectl get ciliumpodippools
-kubectl get ciliumnodes -o 'custom-columns=NODE:.metadata.name,POOL:.spec.ipam.pools.allocated[*].pool,POD-CIDRS:.spec.ipam.pools.allocated[*].cidrs[*]'
-kubectl get nodes
-```
+    kubectl -n kube-system rollout status deployment/cilium-operator --timeout=5m
+    kubectl -n kube-system rollout status daemonset/cilium --timeout=5m
+    kubectl -n kube-system exec daemonset/cilium -c cilium-agent -- cilium-dbg status
+    kubectl get ciliumpodippools
+    kubectl get ciliumnodes -o 'custom-columns=NODE:.metadata.name,POOL:.spec.ipam.pools.allocated[*].pool,POD-CIDRS:.spec.ipam.pools.allocated[*].cidrs[*]'
+    kubectl get nodes
+  `}
+</CodeBlock>
 
 В `cilium-dbg status` проверьте, что включён `KubeProxyReplacement`. Должны появиться пулы `default` и `dns-test`, выделенные узлам CIDR из `default` и статус узлов `Ready`. Блок из `dns-test` появится на узле, где запустится проверочный под. При ошибке запуска пода проверьте его события, CNI-конфигурацию в `/etc/cni/net.d` и бинарники `cilium-cni` и `loopback` в `/opt/cni/bin`. [Cilium без kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) · [Multi-Pool IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)
 
@@ -807,56 +823,60 @@ kubectl get nodes
 
 Сохраните `coredns-values.yaml`. `dnsPolicy: Default` позволяет CoreDNS пересылать внешние запросы резолверу ноды. В конфигурации kubelet из статьи это `/run/systemd/resolve/resolv.conf`. Toleration допускает DNS на узел с `control-plane:NoSchedule`, сохраняя taint для остальных нагрузок. Для первичной установки задаём одну реплику. При rolling update контроллер с `maxUnavailable: 0` дождётся готовности новой реплики перед удалением старой. `pods verified` включает проверку существования пода для DNS-записей с его IP.
 
-```yaml
-fullnameOverride: coredns
-replicaCount: 1
-priorityClassName: system-cluster-critical
-deployment:
-  dnsPolicy: Default
-service:
-  name: kube-dns
-  clusterIP: 29.64.0.10
-rollingUpdate:
-  maxUnavailable: 0
-  maxSurge: 1
-tolerations:
-  - key: node-role.kubernetes.io/control-plane
-    operator: Exists
-    effect: NoSchedule
-servers:
-  - zones:
-      - zone: .
-        use_tcp: true
-    port: 53
-    plugins:
-      - name: errors
-      - name: health
-        configBlock: lameduck 5s
-      - name: ready
-      - name: kubernetes
-        parameters: cluster.local in-addr.arpa ip6.arpa
-        configBlock: |-
-          pods verified
-          fallthrough in-addr.arpa ip6.arpa
-          ttl 30
-      - name: forward
-        parameters: . /etc/resolv.conf
-      - name: cache
-        parameters: "30"
-      - name: loop
-      - name: reload
-      - name: loadbalance
-```
+<CodeBlock language="yaml">
+  {dedent`
+    fullnameOverride: coredns
+    replicaCount: 1
+    priorityClassName: system-cluster-critical
+    deployment:
+      dnsPolicy: Default
+    service:
+      name: kube-dns
+      clusterIP: 29.64.0.10
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+    servers:
+      - zones:
+          - zone: .
+            use_tcp: true
+        port: 53
+        plugins:
+          - name: errors
+          - name: health
+            configBlock: lameduck 5s
+          - name: ready
+          - name: kubernetes
+            parameters: cluster.local in-addr.arpa ip6.arpa
+            configBlock: |-
+              pods verified
+              fallthrough in-addr.arpa ip6.arpa
+              ttl 30
+          - name: forward
+            parameters: . /etc/resolv.conf
+          - name: cache
+            parameters: "30"
+          - name: loop
+          - name: reload
+          - name: loadbalance
+  `}
+</CodeBlock>
 
-```bash
-helm upgrade --install coredns coredns \
-  --repo https://coredns.github.io/helm --version 1.50.4 \
-  --namespace kube-system -f coredns-values.yaml
+<CodeBlock language="bash">
+  {dedent`
+    helm upgrade --install coredns coredns \\
+      --repo https://coredns.github.io/helm --version ${COMPONENTS_VERSION.coreDnsChart.value} \\
+      --namespace kube-system -f coredns-values.yaml
 
-kubectl -n kube-system rollout status deployment/coredns --timeout=5m
-kubectl -n kube-system get service kube-dns
-kubectl -n kube-system get endpointslice -l kubernetes.io/service-name=kube-dns -o wide
-```
+    kubectl -n kube-system rollout status deployment/coredns --timeout=5m
+    kubectl -n kube-system get service kube-dns
+    kubectl -n kube-system get endpointslice -l kubernetes.io/service-name=kube-dns -o wide
+  `}
+</CodeBlock>
 
 У `kube-dns` ожидаем `29.64.0.10` и порт `53` по UDP и TCP. В EndpointSlice должен появиться адрес готового пода CoreDNS.
 
@@ -864,36 +884,38 @@ kubectl -n kube-system get endpointslice -l kubernetes.io/service-name=kube-dns 
 
 Запустите обычный под с `ClusterFirst` из пула `dns-test`. Аннотация `require-pool-match` исключает выдачу адреса из `default`, если выбранный пул недоступен. Временный toleration позволяет выполнить проверку и на стенде без воркеров.
 
-```bash
-kubectl apply -f - <<'EOF'
-apiVersion: v1
-kind: Pod
-metadata:
-  name: dns-check
-  namespace: default
-  annotations:
-    ipam.cilium.io/ip-pool: dns-test
-    ipam.cilium.io/require-pool-match: "true"
-spec:
-  dnsPolicy: ClusterFirst
-  restartPolicy: Never
-  tolerations:
-    - key: node-role.kubernetes.io/control-plane
-      operator: Exists
-      effect: NoSchedule
-  containers:
-    - name: dns
-      image: registry.k8s.io/e2e-test-images/agnhost:2.39
-EOF
+<CodeBlock language="bash">
+  {dedent`
+    kubectl apply -f - <<'EOF'
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: dns-check
+      namespace: default
+      annotations:
+        ipam.cilium.io/ip-pool: dns-test
+        ipam.cilium.io/require-pool-match: "true"
+    spec:
+      dnsPolicy: ClusterFirst
+      restartPolicy: Never
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: dns
+          image: ${CUSTOM_VALUE.baseDockerRegistry.value}/e2e-test-images/agnhost:2.39
+    EOF
 
-kubectl -n default wait --for=condition=Ready pod/dns-check --timeout=2m
-kubectl -n default get pod dns-check -o wide
-kubectl -n default exec dns-check -- cat /etc/resolv.conf
-kubectl -n default exec dns-check -- nslookup kubernetes.default.svc.cluster.local.
-kubectl -n default exec dns-check -- dig +tcp +short kubernetes.default.svc.cluster.local.
-kubectl -n default exec dns-check -- nslookup example.org.
-kubectl -n default delete pod dns-check
-```
+    kubectl -n default wait --for=condition=Ready pod/dns-check --timeout=2m
+    kubectl -n default get pod dns-check -o wide
+    kubectl -n default exec dns-check -- cat /etc/resolv.conf
+    kubectl -n default exec dns-check -- nslookup kubernetes.default.svc.cluster.local.
+    kubectl -n default exec dns-check -- dig +tcp +short kubernetes.default.svc.cluster.local.
+    kubectl -n default exec dns-check -- nslookup example.org.
+    kubectl -n default delete pod dns-check
+  `}
+</CodeBlock>
 
 В `kubectl get pod` ожидаем IP из `10.245.0.0/16`, а у пода CoreDNS — IP из `10.244.0.0/16`. В `/etc/resolv.conf` ожидаем `nameserver 29.64.0.10`. Запросы к `kubernetes.default.svc.cluster.local.` по UDP и TCP должны вернуть `29.64.0.1`. Запрос к `example.org.` проверяет пересылку внешних запросов, если у стенда есть доступ к upstream DNS. После подключения воркеров повторите проверку с рабочей ноды. [Диагностика DNS в Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)
 

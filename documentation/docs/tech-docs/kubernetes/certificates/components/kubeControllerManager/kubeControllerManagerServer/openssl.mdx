@@ -46,8 +46,8 @@ import dedent           from 'ts-dedent'
 
     [ v3_ext ]
     authorityKeyIdentifier=keyid,issuer:always
-    basicConstraints=CA:FALSE
-    keyUsage=keyEncipherment,dataEncipherment
+    basicConstraints=critical,CA:FALSE
+    keyUsage=critical,digitalSignature,keyEncipherment
     extendedKeyUsage=serverAuth
     subjectAltName=@alt_names
     EOF

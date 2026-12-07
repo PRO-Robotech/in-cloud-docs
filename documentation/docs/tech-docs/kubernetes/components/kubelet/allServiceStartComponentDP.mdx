@@ -10,6 +10,7 @@ import Tabs from '@theme/Tabs'
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 > На этом шаге нода получает все, что нужно для старта `kubelet`, и регистрируется в кластере.
 > В ручном сценарии собираем конфиг и поднимаем сервис сами, а в варианте с `kubeadm` достаточно одной команды.
@@ -48,6 +49,7 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
       :::warning Обратите внимание
       Перед запуском команды должен быть готов конфиг из раздела
       [Настройка ПО (DP)](/tech-docs/kubernetes/components/all-setup-dp).
+      До присоединения примените drop-in kubelet и создайте файл `config-custom.yaml`.
       :::
 
       <CodeBlock language="bash">
@@ -78,6 +80,8 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
         `}
       </CodeBlock>
       :::
+
+      <VerifyCustomConfig />
 
     </TabItem>
   </Tabs>

@@ -8,6 +8,10 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
 
 > The dropin configuration `10-kubeadm.conf` separates parameters into three levels: `bootstrap-kubeconfig` is used during initial node registration in the cluster (before obtaining a permanent `kubelet.conf`), `kubeadm-flags.env` contains flags that `kubeadm init` / `kubeadm join` generate dynamically during initialization, and `extra-args.env` allows specifying additional arguments (e.g., `--cloud-provider=external` when using Cloud Controller Manager).
 
+Install the drop-ins below and create `config-custom.yaml` on every node **before** `kubeadm init`, `kubeadm join` or their standalone `kubelet-start` phase. The systemd override changes only the configuration path. Kubeadm still manages `config.yaml`, `kubeadm-flags.env` and both kubeconfig paths. The override in `/etc/systemd/system` remains in effect after a restart or reboot. Do not pass an additional `--config` in the local extra arguments.
+
+Set the same CRI socket in `config-custom.yaml` and `nodeRegistration.criSocket`. Kubeadm may put the node-local socket only in its generated configuration, so the custom file must also specify it.
+
 <Tabs groupId="install-type">
 
   <TabItem value='Bash'>
@@ -54,6 +58,17 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
       `}
     </CodeBlock>
 
+    <h4>Select the local kubelet configuration</h4>
+    <CodeBlock language="bash">
+      {dedent`
+        mkdir -p /etc/systemd/system/kubelet.service.d
+        cat <<'EOF' > /etc/systemd/system/kubelet.service.d/20-custom-config.conf
+        [Service]
+        Environment="KUBELET_CONFIG_ARGS=--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
+        EOF
+      `}
+    </CodeBlock>
+
     <Tabs groupId="ccm">
 
       <TabItem value="Default">
@@ -82,6 +97,7 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
     <h3>Add Systemd Unit to autostart</h3>
     <CodeBlock language="bash">
       {dedent`
+        systemctl daemon-reload
         systemctl enable kubelet
       `}
     </CodeBlock>
@@ -137,6 +153,19 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
       `}
     </CodeBlock>
 
+    <h4>Select the local kubelet configuration</h4>
+    <CodeBlock language="yaml">
+      {dedent`
+        # write_files:
+        - path: /etc/systemd/system/kubelet.service.d/20-custom-config.conf
+          owner: root:root
+          permissions: '0644'
+          content: |
+            [Service]
+            Environment="KUBELET_CONFIG_ARGS=--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
+      `}
+    </CodeBlock>
+
     <h4>Systemd Unit Download</h4>
     <CodeBlock language="yaml">
       {dedent`
@@ -145,7 +174,8 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
           owner: root:root
           permissions: '0644'
           content: |
-            KUBELET_EXTRA_ARGS="--cloud-provider=external"
+            # Set --cloud-provider=external only when using a cloud controller manager.
+            KUBELET_EXTRA_ARGS=""
       `}
     </CodeBlock>
 
@@ -165,9 +195,10 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
     :::
 
     <h3>Add Systemd Unit to autostart</h3>
-    <CodeBlock language="bash">
+    <CodeBlock language="yaml">
       {dedent`
         # runcmd:
+        - systemctl daemon-reload
         - systemctl enable kubelet
       `}
     </CodeBlock>
@@ -176,3 +207,5 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
   </TabItem>
 
 </Tabs>
+
+On an already initialized or joined node, create the custom file before applying the override, then run `systemctl daemon-reload` and `systemctl restart kubelet`. Do not rerun `kubeadm init` or `kubeadm join` to change this path.

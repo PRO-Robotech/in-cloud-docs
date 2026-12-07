@@ -27,6 +27,7 @@ import dedent           from 'ts-dedent'
       [v3_ca]
       keyUsage = critical, keyCertSign, keyEncipherment, digitalSignature
       basicConstraints = critical,CA:TRUE
+      subjectAltName = DNS:${CERTIFICATES.frontProxyCA.cname}
       EOF
     `}
 </CodeBlock>

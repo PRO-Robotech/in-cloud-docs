@@ -44,7 +44,6 @@ import CodeBlock                  from '@theme/CodeBlock'
       - command:
         - kube-controller-manager
         - --allocate-node-cidrs=${KUBE_CONTROLLER_MANAGER_ARGS.allocateNodeCidrs.value}
-        - --allow-untagged-cloud=${KUBE_CONTROLLER_MANAGER_ARGS.allowUntaggedCloud.value}
         - --attach-detach-reconcile-sync-period=${KUBE_CONTROLLER_MANAGER_ARGS.attachDetachReconcileSyncPeriod.value}
         - --authentication-kubeconfig=${KUBE_CONTROLLER_MANAGER_ARGS.authenticationKubeconfig.value}
         - --authentication-skip-lookup=${KUBE_CONTROLLER_MANAGER_ARGS.authenticationSkipLookup.value}
@@ -58,7 +57,6 @@ import CodeBlock                  from '@theme/CodeBlock'
         - --cidr-allocator-type=${KUBE_CONTROLLER_MANAGER_ARGS.cidrAllocatorType.value}
         - --client-ca-file=${KUBE_CONTROLLER_MANAGER_ARGS.clientCaFile.value}
         - --cluster-name=${KUBE_CONTROLLER_MANAGER_ARGS.clusterName.value}
-        - --cloud-provider-gce-lb-src-cidrs=${KUBE_CONTROLLER_MANAGER_ARGS.cloudProviderGceLbSrcCidrs.value}
         - --cluster-signing-cert-file=${KUBE_CONTROLLER_MANAGER_ARGS.clusterSigningCertFile.value}
         - --cluster-signing-duration=${KUBE_CONTROLLER_MANAGER_ARGS.clusterSigningDuration.value}
         - --cluster-signing-key-file=${KUBE_CONTROLLER_MANAGER_ARGS.clusterSigningKeyFile.value}
@@ -95,12 +93,10 @@ import CodeBlock                  from '@theme/CodeBlock'
         - --flex-volume-plugin-dir=${KUBE_CONTROLLER_MANAGER_ARGS.flexVolumePluginDir.value}
         - --help=${KUBE_CONTROLLER_MANAGER_ARGS.help.value}
         - --horizontal-pod-autoscaler-cpu-initialization-period=${KUBE_CONTROLLER_MANAGER_ARGS.horizontalPodAutoscalerCpuInitializationPeriod.value}
-        - --horizontal-pod-autoscaler-downscale-delay=${KUBE_CONTROLLER_MANAGER_ARGS.horizontalPodAutoscalerDownscaleDelay.value}
         - --horizontal-pod-autoscaler-downscale-stabilization=${KUBE_CONTROLLER_MANAGER_ARGS.horizontalPodAutoscalerDownscaleStabilization.value}
         - --horizontal-pod-autoscaler-initial-readiness-delay=${KUBE_CONTROLLER_MANAGER_ARGS.horizontalPodAutoscalerInitialReadinessDelay.value}
         - --horizontal-pod-autoscaler-sync-period=${KUBE_CONTROLLER_MANAGER_ARGS.horizontalPodAutoscalerSyncPeriod.value}
         - --horizontal-pod-autoscaler-tolerance=${KUBE_CONTROLLER_MANAGER_ARGS.horizontalPodAutoscalerTolerance.value}
-        - --horizontal-pod-autoscaler-upscale-delay=${KUBE_CONTROLLER_MANAGER_ARGS.horizontalPodAutoscalerUpscaleDelay.value}
         - --http2-max-streams-per-connection=${KUBE_CONTROLLER_MANAGER_ARGS.http2MaxStreamsPerConnection.value}
         - --kube-api-burst=${KUBE_CONTROLLER_MANAGER_ARGS.kubeApiBurst.value}
         - --kube-api-content-type=${KUBE_CONTROLLER_MANAGER_ARGS.kubeApiContentType.value}
@@ -134,7 +130,6 @@ import CodeBlock                  from '@theme/CodeBlock'
         - --node-monitor-grace-period=${KUBE_CONTROLLER_MANAGER_ARGS.nodeMonitorGracePeriod.value}
         - --node-monitor-period=${KUBE_CONTROLLER_MANAGER_ARGS.nodeMonitorPeriod.value}
         - --node-startup-grace-period=${KUBE_CONTROLLER_MANAGER_ARGS.nodeStartupGracePeriod.value}
-        - --node-sync-period=${KUBE_CONTROLLER_MANAGER_ARGS.nodeSyncPeriod.value}
         - --permit-address-sharing=${KUBE_CONTROLLER_MANAGER_ARGS.permitAddressSharing.value}
         - --permit-port-sharing=${KUBE_CONTROLLER_MANAGER_ARGS.permitPortSharing.value}
         - --profiling=${KUBE_CONTROLLER_MANAGER_ARGS.profiling.value}
@@ -158,7 +153,6 @@ import CodeBlock                  from '@theme/CodeBlock'
         - --use-service-account-credentials=${KUBE_CONTROLLER_MANAGER_ARGS.useServiceAccountCredentials.value}
         - --v=${KUBE_CONTROLLER_MANAGER_ARGS.v.value}
         - --version=${KUBE_CONTROLLER_MANAGER_ARGS.version.value}
-        - --volume-host-allow-local-loopback=${KUBE_CONTROLLER_MANAGER_ARGS.volumeHostAllowLocalLoopback.value}
         # ЕСЛИ НУЖНО ПОДКЛЮЧИТЬ CLOUD-CONTROLLER-MANAGER
         # ТРЕБУЕТСЯ РАСКОМЕНТИРОВАТЬ
         # ->

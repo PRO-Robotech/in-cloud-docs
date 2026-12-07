@@ -7,6 +7,7 @@ import Tabs     from '@theme/Tabs'
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 # 5.2.3.2. Expansion
 
@@ -32,11 +33,12 @@ This command includes the following sections:
   Note: a pre-prepared ```kubeadm``` configuration file with a pre-specified token is used for node expansion. In production environments, it is recommended to generate a unique token for each node with a limited lifetime for enhanced security.
 :::
 
+Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#kubeadm-static-pod-profile) referenced by the kubeadm configuration.
+
 <CodeBlock language="bash">
   {dedent`
     kubeadm join \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml \\
-      --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
   `}
 </CodeBlock>
 
@@ -109,3 +111,5 @@ This command includes the following sections:
   `}
 </CodeBlock>
 :::
+
+<VerifyCustomConfig />

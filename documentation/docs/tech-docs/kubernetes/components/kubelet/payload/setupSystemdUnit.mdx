@@ -8,6 +8,10 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
 
 > Dropin-конфигурация `10-kubeadm.conf` разделяет параметры на три уровня: `bootstrap-kubeconfig` используется при первичной регистрации узла в кластере (до получения постоянного `kubelet.conf`), `kubeadm-flags.env` содержит флаги, которые `kubeadm init` / `kubeadm join` генерируют динамически при инициализации, а `extra-args.env` позволяет задать дополнительные аргументы (например, `--cloud-provider=external` при использовании Cloud Controller Manager).
 
+Установите эти drop-in файлы и создайте `config-custom.yaml` на каждом узле **до** `kubeadm init`, `kubeadm join` или отдельной фазы `kubelet-start`. Переопределение systemd меняет только путь к конфигурации. Файлами `config.yaml`, `kubeadm-flags.env` и обоими путями kubeconfig по-прежнему управляет kubeadm. Переопределение в `/etc/systemd/system` сохраняется после перезапуска и перезагрузки узла. Не добавляйте второй аргумент `--config` в локальные параметры.
+
+Укажите один и тот же сокет CRI в `config-custom.yaml` и `nodeRegistration.criSocket`. Kubeadm может записать сокет узла только в свой сгенерированный конфиг, поэтому он также должен быть указан в пользовательском файле.
+
 <Tabs groupId="install-type">
 
   <TabItem value='Bash'>
@@ -54,6 +58,17 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
       `}
     </CodeBlock>
 
+    <h4>Подключить локальную конфигурацию kubelet</h4>
+    <CodeBlock language="bash">
+      {dedent`
+        mkdir -p /etc/systemd/system/kubelet.service.d
+        cat <<'EOF' > /etc/systemd/system/kubelet.service.d/20-custom-config.conf
+        [Service]
+        Environment="KUBELET_CONFIG_ARGS=--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
+        EOF
+      `}
+    </CodeBlock>
+
     <Tabs groupId="ccm">
 
       <TabItem value="Default">
@@ -82,6 +97,7 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
     <h3>Добавить в автозагрузку Systemd Unit</h3>
     <CodeBlock language="bash">
       {dedent`
+        systemctl daemon-reload
         systemctl enable kubelet
       `}
     </CodeBlock>
@@ -137,6 +153,19 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
       `}
     </CodeBlock>
 
+    <h4>Подключить локальную конфигурацию kubelet</h4>
+    <CodeBlock language="yaml">
+      {dedent`
+        # write_files:
+        - path: /etc/systemd/system/kubelet.service.d/20-custom-config.conf
+          owner: root:root
+          permissions: '0644'
+          content: |
+            [Service]
+            Environment="KUBELET_CONFIG_ARGS=--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
+      `}
+    </CodeBlock>
+
     <h4>Systemd Unit Download</h4>
     <CodeBlock language="yaml">
       {dedent`
@@ -145,7 +174,8 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
           owner: root:root
           permissions: '0644'
           content: |
-            KUBELET_EXTRA_ARGS="--cloud-provider=external"
+            # Set --cloud-provider=external only when using a cloud controller manager.
+            KUBELET_EXTRA_ARGS=""
       `}
     </CodeBlock>
 
@@ -165,9 +195,10 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
     :::
 
     <h3>Добавить в автозагрузку Systemd Unit</h3>
-    <CodeBlock language="bash">
+    <CodeBlock language="yaml">
       {dedent`
         # runcmd:
+        - systemctl daemon-reload
         - systemctl enable kubelet
       `}
     </CodeBlock>
@@ -176,3 +207,5 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
   </TabItem>
 
 </Tabs>
+
+На уже инициализированном или присоединённом узле сначала создайте пользовательский файл, затем примените переопределение командами `systemctl daemon-reload` и `systemctl restart kubelet`. Повторно запускать `kubeadm init` или `kubeadm join` для смены этого пути не нужно.

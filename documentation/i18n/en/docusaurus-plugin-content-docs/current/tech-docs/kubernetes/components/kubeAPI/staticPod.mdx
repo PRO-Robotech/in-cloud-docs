@@ -51,8 +51,7 @@ import dedent                 from 'ts-dedent'
         - --aggregator-reject-forwarding-redirect=${KUBE_API_ARGS.aggregatorRejectForwardingRedirect.value}
         - --allow-privileged=${KUBE_API_ARGS.allowPrivileged.value}
         - --anonymous-auth=${KUBE_API_ARGS.anonymousAuth.value}
-        - --api-audiences=${KUBE_API_ARGS.apiAudiences.value}
-        - --apiserver-count=${KUBE_API_ARGS.apiserverCount.value}
+        - --api-audiences=${KUBE_API_ARGS.serviceAccountIssuer.value}
         - --audit-log-batch-buffer-size=${KUBE_API_ARGS.auditLogBatchBufferSize.value}
         - --audit-log-batch-max-size=${KUBE_API_ARGS.auditLogBatchMaxSize.value}
         - --audit-log-batch-max-wait=${KUBE_API_ARGS.auditLogBatchMaxWait.value}
@@ -70,7 +69,6 @@ import dedent                 from 'ts-dedent'
         - --audit-log-truncate-max-event-size=${KUBE_API_ARGS.auditLogTruncateMaxEventSize.value}
         - --audit-log-version=${KUBE_API_ARGS.auditLogVersion.value}
         - --audit-webhook-batch-buffer-size=${KUBE_API_ARGS.auditWebhookBatchBufferSize.value}
-        - --audit-webhook-batch-initial-backoff=${KUBE_API_ARGS.auditWebhookBatchInitialBackoff.value}
         - --audit-webhook-batch-max-size=${KUBE_API_ARGS.auditWebhookBatchMaxSize.value}
         - --audit-webhook-batch-max-wait=${KUBE_API_ARGS.auditWebhookBatchMaxWait.value}
         - --audit-webhook-batch-throttle-burst=${KUBE_API_ARGS.auditWebhookBatchThrottleBurst.value}
@@ -95,12 +93,9 @@ import dedent                 from 'ts-dedent'
         - --client-ca-file=${KUBE_API_ARGS.clientCaFile.value}
         # -> Enable if managing state via Cloud Controller Manager
         # - --cloud-provider=${KUBE_API_ARGS.cloudProvider.value}
-        - --cloud-provider-gce-l7lb-src-cidrs=${KUBE_API_ARGS.cloudProviderGceL7lbSrcCidrs.value}
-        - --cloud-provider-gce-lb-src-cidrs=${KUBE_API_ARGS.cloudProviderGceLbSrcCidrs.value}
         - --contention-profiling=${KUBE_API_ARGS.contentionProfiling.value}
         - --default-not-ready-toleration-seconds=${KUBE_API_ARGS.defaultNotReadyTolerationSeconds.value}
         - --default-unreachable-toleration-seconds=${KUBE_API_ARGS.defaultUnreachableTolerationSeconds.value}
-        - --default-watch-cache-size=${KUBE_API_ARGS.defaultWatchCacheSize.value}
         - --delete-collection-workers=${KUBE_API_ARGS.deleteCollectionWorkers.value}
         - --enable-admission-plugins=${KUBE_API_ARGS.enableAdmissionPlugins.value}
         - --enable-aggregator-routing=${KUBE_API_ARGS.enableAggregatorRouting.value}
@@ -127,9 +122,7 @@ import dedent                 from 'ts-dedent'
         - --http2-max-streams-per-connection=${KUBE_API_ARGS.http2MaxStreamsPerConnection.value}
         - --kubelet-client-certificate=${KUBE_API_ARGS.kubeletClientCertificate.value}
         - --kubelet-client-key=${KUBE_API_ARGS.kubeletClientKey.value}
-        - --kubelet-port=${KUBE_API_ARGS.kubeletPort.value}
         - --kubelet-preferred-address-types=${KUBE_API_ARGS.kubeletPreferredAddressTypes.value}
-        - --kubelet-read-only-port=${KUBE_API_ARGS.kubeletReadOnlyPort.value}
         - --kubelet-timeout=${KUBE_API_ARGS.kubeletTimeout.value}
         - --kubernetes-service-node-port=${KUBE_API_ARGS.kubernetesServiceNodePort.value}
         - --lease-reuse-duration-seconds=${KUBE_API_ARGS.leaseReuseDurationSeconds.value}
@@ -188,7 +181,7 @@ import dedent                 from 'ts-dedent'
         # - --encryption-provider-config=${KUBE_API_ARGS.encryptionProviderConfig.value}
         # - --etcd-servers-overrides=${KUBE_API_ARGS.etcdServersOverrides.value}
         # - --external-hostname=${KUBE_API_ARGS.externalHostname.value}
-        # - --kubelet-certificate-authority=${KUBE_API_ARGS.kubeletCertificateAuthority.value}
+        - --kubelet-certificate-authority=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/ca.crt
         # - --oidc-ca-file=${KUBE_API_ARGS.oidcCaFile.value}
         # - --oidc-client-id=${KUBE_API_ARGS.oidcClientId.value}
         # - --oidc-groups-claim=${KUBE_API_ARGS.oidcGroupsClaim.value}

@@ -5,6 +5,7 @@ id: k8s-init
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 
 # 5.2.3.1. Инициализация
@@ -28,6 +29,8 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 - [Создание токенов для подключения и ролевой модели](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).
 
 
+Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#профиль-статических-подов-kubeadm), на которые ссылается конфигурация kubeadm.
+
 <CodeBlock language="bash">
   {dedent`
     kubeadm init \\
@@ -39,7 +42,7 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 :::note Вывод команды
 <CodeBlock language="bash">
     {dedent`
-      [init] Using Kubernetes version: v1.30.4
+      [init] Using Kubernetes version: v1.34.5
       [preflight] Running pre-flight checks
       [preflight] Pulling images required for setting up a Kubernetes cluster
       [preflight] This might take a minute or two, depending on the speed of your internet connection
@@ -81,10 +84,10 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
       [upload-config] Storing the configuration used in ConfigMap "kubeadm-config" in the "kube-system" Namespace
       [kubelet] Creating a ConfigMap "kubelet-config" in namespace kube-system with the configuration for the kubelets in the cluster
       [upload-certs] Storing the ./certificates in Secret "kubeadm-certs" in the "kube-system" Namespace
-      [upload-certs] Using certificate key: 0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
+      [upload-certs] Using certificate key: <certificate-key>
       [mark-control-plane] Marking the node master-1.my-first-cluster.example.com as control-plane by adding the labels: [node-role.kubernetes.io/control-plane node.kubernetes.io/exclude-from-external-load-balancers]
       [mark-control-plane] Marking the node master-1.my-first-cluster.example.com as control-plane by adding the taints [node-role.kubernetes.io/control-plane:NoSchedule]
-      [bootstrap-token] Using token: ${CUSTOM_VALUE.bootstrapToken.value}
+      [bootstrap-token] Using token: <bootstrap-token>
       [bootstrap-token] Configuring bootstrap tokens, cluster-info ConfigMap, RBAC Roles
       [bootstrap-token] Configured RBAC rules to allow Node Bootstrap tokens to get nodes
       [bootstrap-token] Configured RBAC rules to allow Node Bootstrap tokens to post CSRs in order for nodes to get long term certificate credentials
@@ -123,3 +126,5 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
     `}
 </CodeBlock>
 :::
+
+<VerifyCustomConfig />

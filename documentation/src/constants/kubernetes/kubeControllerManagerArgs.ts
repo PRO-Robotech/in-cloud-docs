@@ -32,7 +32,7 @@ export const KUBE_CONTROLLER_MANAGER_ARGS: TCustomValueItems = {
   cloudProvider: { value: 'external' },
   cloudProviderGceLbSrcCidrs: { value: '130.211.0.0/22,209.85.152.0/22,209.85.204.0/22,35.191.0.0/16' },
   clusterCidr: { value: '' },
-  clusterSigningDuration: { value: '720h0m0s' },
+  clusterSigningDuration: { value: '8760h0m0s' },
   clusterSigningKubeApiserverClientCertFile: { value: '' },
   clusterSigningKubeApiserverClientKeyFile: { value: '' },
   clusterSigningKubeletClientCertFile: { value: '' },

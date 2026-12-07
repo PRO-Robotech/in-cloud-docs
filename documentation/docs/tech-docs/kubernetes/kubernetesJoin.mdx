@@ -7,6 +7,7 @@ import Tabs     from '@theme/Tabs'
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 # 5.2.3.2. Расширение
 
@@ -32,11 +33,12 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
   Обратите внимание: для расширения ноды используется заранее подготовленный конфигурационный файл ```kubeadm``` с предуказанным токеном. В промышленной эксплуатации рекомендуется генерировать уникальный токен для каждого узла с ограниченным временем жизни для повышения безопасности.
 :::
 
+Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#профиль-статических-подов-kubeadm), на которые ссылается конфигурация kubeadm.
+
 <CodeBlock language="bash">
   {dedent`
     kubeadm join \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml \\
-      --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
   `}
 </CodeBlock>
 
@@ -109,3 +111,5 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
   `}
 </CodeBlock>
 :::
+
+<VerifyCustomConfig />

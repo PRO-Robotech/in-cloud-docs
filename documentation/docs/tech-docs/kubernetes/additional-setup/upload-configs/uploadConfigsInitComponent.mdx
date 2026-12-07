@@ -7,11 +7,12 @@ import dedent from 'ts-dedent'
 import { KUBEADM_CONFIG_DATA } from '@site/src/constants/kubernetes/kubeadmConfigData'
 import { KUBELET_CONFIG_DATA } from '@site/src/constants/kubernetes/kubeletConfigData'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
-import { ETCD_ARGS } from '@site/src/constants/kubernetes/etcdArgs'
 
 :::warning Обратите внимание
 В этом разделе описана инструкция по загрузке актуальной конфигурации `Kubeadm` и `Kubelet` в управляющий контур Kubernetes в виде ресурса `ConfigMap`. Этот подход упрощает управление изменениями в конфигурации узлов Kubernetes, охватывая как рабочие (`worker`), так и управляющие (`master`) узлы.
 :::
+
+В ConfigMap сохраняется та же конфигурация `ClusterConfiguration` `v1beta4`, что и в шаблоне инициализации. ConfigMap `kubelet-config` задаёт общие настройки для kubeadm. Он не заменяет файл `config-custom.yaml`, который выбирает локальный drop-in systemd.
 
 <Tabs groupId="install-type">
 
@@ -21,10 +22,7 @@ import { ETCD_ARGS } from '@site/src/constants/kubernetes/etcdArgs'
       {dedent`
         export CLUSTER_NAME='${CUSTOM_VALUE.clusterName.value}'
         export BASE_DOMAIN='${CUSTOM_VALUE.kubernetesBaseDomain.value}'
-        export FULL_HOST_NAME=${CUSTOM_VALUE.virtualMachineFullName.value}
         export INTERNAL_API=api.${CUSTOM_VALUE.kubernetesClusterExternalDomain.value}
-        export MACHINE_LOCAL_ADDRESS=${CUSTOM_VALUE.virtualMachineLocalAddress.value}
-        export ETCD_INITIAL_CLUSTER="$\{FULL_HOST_NAME}=${ETCD_ARGS.initialAdvertisePeerUrls.value}"
         export AUTH_EXTRA_GROUPS="system:bootstrappers:kubeadm:default-node-token"
       `}
     </CodeBlock>
@@ -34,7 +32,7 @@ import { ETCD_ARGS } from '@site/src/constants/kubernetes/etcdArgs'
 
       > Данный блок необходим, чтобы разрешить нодам читать ConfigMap `kubeadm-config` в пространстве имен `kube-system`:
 
-      <CodeBlock>
+      <CodeBlock language="bash">
         {dedent`
           kubectl \\
             --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf \\
@@ -77,7 +75,7 @@ import { ETCD_ARGS } from '@site/src/constants/kubernetes/etcdArgs'
 
       > Данный блок необходим, чтобы при выполнении `kubeadm join` узел получил актуальный `ClusterConfiguration` от управляющего кластера и корректно присоединился к control-plane.
 
-      <CodeBlock>
+      <CodeBlock language="bash">
         {dedent`
           kubectl \\
             --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf \\
@@ -102,7 +100,7 @@ import { ETCD_ARGS } from '@site/src/constants/kubernetes/etcdArgs'
 
       > Данный блок необходим, чтобы разрешить нодам читать ConfigMap `kubelet-config` в пространстве имен `kube-system`:
 
-      <CodeBlock>
+      <CodeBlock language="bash">
         {dedent`
           kubectl \\
             --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf \\
@@ -145,7 +143,7 @@ import { ETCD_ARGS } from '@site/src/constants/kubernetes/etcdArgs'
 
       > Данный блок необходим, чтобы при выполнении `kubeadm join` узел получил актуальный `kubelet-config` от управляющего кластера и корректно присоединился к control-plane.
 
-      <CodeBlock>
+      <CodeBlock language="bash">
         {dedent`
           kubectl \\
             --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf \\
