@@ -38,51 +38,27 @@ export const METRICS_PROXY_RBAC = dedent`
       name: system:kube-rbac-proxy
 `
 
-export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
+const CONTROL_PLANE_SETUP = dedent`
+  set -euo pipefail
+  umask 077
+
+  kube_dir=/etc/kubernetes
+  pki=$kube_dir/pki
+  if [[ ! -s $pki/ca.crt || ! -s $pki/ca.key ]]; then
+    echo 'Create or download the Kubernetes CA in step 12 before continuing.' >&2
+    exit 1
+  fi
+
+  exec 9>/run/lock/kthw-infra-preparation.lock
+  flock 9
+  tmp=$(mktemp -d)
+  trap 'rm -rf -- "$tmp"' EXIT
+`
+
+export const METRICS_CERTIFICATES = dedent`
   (
-    set -euo pipefail
-    umask 077
-
-    kube_dir=/etc/kubernetes
-    pki=$kube_dir/pki
+    ${CONTROL_PLANE_SETUP}
     cluster_name=\${CLUSTER_NAME:-${CUSTOM_VALUE.clusterName.value}}
-    if [[ ! -s $pki/ca.crt || ! -s $pki/ca.key ]]; then
-      echo 'Create or download the Kubernetes CA before preparing this control-plane node.' >&2
-      exit 1
-    fi
-
-    exec 9>/run/lock/kthw-infra-preparation.lock
-    flock 9
-    tmp=$(mktemp -d)
-    trap 'rm -rf -- "$tmp"' EXIT
-    install -d -m 0755 "$kube_dir/admission"
-
-    cat > "$tmp/admission-config.yaml" <<'EOF'
-  apiVersion: apiserver.config.k8s.io/v1
-  kind: AdmissionConfiguration
-  plugins:
-    - name: PodSecurity
-      configuration:
-        apiVersion: pod-security.admission.config.k8s.io/v1
-        kind: PodSecurityConfiguration
-        defaults:
-          enforce: restricted
-          enforce-version: latest
-          audit: restricted
-          audit-version: latest
-          warn: restricted
-          warn-version: latest
-        exemptions:
-          usernames: []
-          runtimeClasses: []
-          namespaces: [kube-system]
-  EOF
-    install -m 0644 "$tmp/admission-config.yaml" "$kube_dir/admission/admission-config.yaml"
-
-    cat > "$tmp/audit-policy.yaml" <<'EOF'
-  ${YANDEX_KUBERNETES_AUDIT_POLICY.data.value}
-  EOF
-    install -m 0644 "$tmp/audit-policy.yaml" "$kube_dir/audit-policy.yaml"
 
     issue_certificate() {
       local name=$1 subject=$2 ca=$3 purpose=$4 extensions=$5
@@ -122,6 +98,48 @@ export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
       "$(server_extensions "$(component_sans rbac-proxy)")" -verify_hostname "$cluster_name-rbac-proxy" -verify_ip 127.0.0.1
     issue_certificate "$pki/rbac-proxy-client" system:kube-rbac-proxy "$pki/ca" sslclient \\
       "$(printf '%s\\n' 'keyUsage = critical, digitalSignature, keyEncipherment' 'extendedKeyUsage = clientAuth')"
+  )
+`
+
+export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
+  (
+    ${CONTROL_PLANE_SETUP}
+
+    for file in "$pki"/{controller-manager-server,scheduler-server,rbac-proxy-server,rbac-proxy-client}.{crt,key}; do
+      if [[ ! -s $file ]]; then
+        printf 'Missing or empty %s. Run step 13 to issue metrics TLS certificates.\\n' "$file" >&2
+        exit 1
+      fi
+    done
+
+    install -d -m 0755 "$kube_dir/admission"
+
+    cat > "$tmp/admission-config.yaml" <<'EOF'
+  apiVersion: apiserver.config.k8s.io/v1
+  kind: AdmissionConfiguration
+  plugins:
+    - name: PodSecurity
+      configuration:
+        apiVersion: pod-security.admission.config.k8s.io/v1
+        kind: PodSecurityConfiguration
+        defaults:
+          enforce: restricted
+          enforce-version: latest
+          audit: restricted
+          audit-version: latest
+          warn: restricted
+          warn-version: latest
+        exemptions:
+          usernames: []
+          runtimeClasses: []
+          namespaces: [kube-system]
+  EOF
+    install -m 0644 "$tmp/admission-config.yaml" "$kube_dir/admission/admission-config.yaml"
+
+    cat > "$tmp/audit-policy.yaml" <<'EOF'
+  ${YANDEX_KUBERNETES_AUDIT_POLICY.data.value}
+  EOF
+    install -m 0644 "$tmp/audit-policy.yaml" "$kube_dir/audit-policy.yaml"
 
     cat > "$tmp/rbac-proxy.conf" <<'EOF'
   apiVersion: v1

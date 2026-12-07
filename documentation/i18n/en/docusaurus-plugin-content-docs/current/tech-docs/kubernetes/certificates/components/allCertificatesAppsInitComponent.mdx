@@ -6,8 +6,6 @@ import KubeAPIServerMain from '@site/i18n/en/docusaurus-plugin-content-docs/curr
 import ETCDClientETCDMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/components/etcdClient/main.mdx'
 import ETCDServerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/components/etcdServer/main.mdx'
 import ETCDPeerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/components/etcdPeer/main.mdx'
-import ControllerServerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/main.mdx'
-import SchedulerServerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/main.mdx'
 
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
@@ -91,26 +89,6 @@ import Tabs from '@theme/Tabs'
         </div>
       </summary>
       <ETCDPeerMain />
-    </details>
-  </TabItem>
-  <TabItem value="Controller server">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Controller server</p>
-        </div>
-      </summary>
-      <ControllerServerMain />
-    </details>
-  </TabItem>
-  <TabItem value="Scheduler server">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Scheduler server</p>
-        </div>
-      </summary>
-      <SchedulerServerMain />
     </details>
   </TabItem>
 </Tabs>

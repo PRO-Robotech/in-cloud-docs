@@ -31,7 +31,7 @@ This command incorporates the following sections:
 
 Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
 
-Generate the Kubernetes CA with `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`, then [prepare the control-plane node](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+Generate the Kubernetes CA with `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`. Then [issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) and [prepare the control-plane node](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
 
 <CodeBlock language="bash">
   {dedent`

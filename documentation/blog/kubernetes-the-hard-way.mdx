@@ -14,7 +14,10 @@ import { PORTS } from '@site/src/constants/kubernetes/ports'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
 import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-import { INFRA_CONTROL_PLANE_PREPARATION, METRICS_PROXY_RBAC } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
+import {
+  INFRA_CONTROL_PLANE_PREPARATION,
+  METRICS_PROXY_RBAC,
+} from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
 import {
   AllInstallComponent,
@@ -661,6 +664,8 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 <AllCertificatesComponent />
 
+После выполнения фазы kubeadm [выпустите TLS-сертификаты для метрик](#metrics-proxy-certificates) по шагу 13.
+
 ---
 
 ### 16. Создание конфигураций kubeconfig
@@ -681,7 +686,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 #### Подготовка управляющего узла {#infra-bootstrap-files}
 
-На каждом управляющем узле выполните команды с правами root после получения `ca.crt` и `ca.key` и до запуска kubelet. Они настраивают Pod Security, TLS для метрик и прокси, а также права на файлы статических подов.
+На каждом управляющем узле выполните команды с правами root после [выпуска сертификатов для метрик](#metrics-proxy-certificates) и до запуска kubelet. Команды настраивают Pod Security и аудит, создают kubeconfig для прокси метрик и выставляют права на файлы статических подов.
 
 <CodeBlock language="bash">{INFRA_CONTROL_PLANE_PREPARATION}</CodeBlock>
 
@@ -760,7 +765,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 <details id="инициализация-узла-и-доступ-к-метрикам">
   <summary>Подготовка к установке сети</summary>
 
-На стенде без cloud-controller-manager kubelet задаёт стабильный `provider-id` из `machine-id`. После регистрации узла снимите taint инициализации внешнего провайдера. Когда API поднимется, примените RBAC для прокси метрик.
+На стенде без cloud-controller-manager kubelet задаёт стабильный `provider-id` из `machine-id`. После регистрации узла снимите taint инициализации внешнего провайдера. Когда API поднимется, примените RBAC для прокси метрик. Права выдаются пользователю `system:kube-rbac-proxy` из CN клиентского [сертификата kube-rbac-proxy](#metrics-proxy-certificates), на который ссылается `/etc/kubernetes/rbac-proxy.conf`.
 
 <CodeBlock language="bash">
   {dedent`
