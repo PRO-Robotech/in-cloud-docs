@@ -35,7 +35,7 @@ This command includes the following sections:
 
 Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
 
-Download the CA with `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`, then [prepare the infra profile](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+Download the CA with `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`, then [prepare the control-plane node](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
 
 <CodeBlock language="bash">
   {dedent`

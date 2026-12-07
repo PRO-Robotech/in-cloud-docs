@@ -35,7 +35,7 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 
 Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
 
-Получите CA командой `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`, затем выполните [подготовку профиля infra](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
+Получите CA командой `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`, затем [подготовьте управляющий узел](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
 
 <CodeBlock language="bash">
   {dedent`

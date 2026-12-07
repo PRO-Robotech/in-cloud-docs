@@ -2,8 +2,6 @@ import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from './customValue'
 import { YANDEX_KUBERNETES_AUDIT_POLICY } from './kubernetesAudit'
 
-export const INFRA_OIDC_ISSUER = 'https://127.0.0.1:5554'
-
 export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
   (
     set -euo pipefail
@@ -11,8 +9,6 @@ export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
 
     kube_dir=/etc/kubernetes
     pki=$kube_dir/pki
-    oidc_dir=$kube_dir/oidc
-    oidc_issuer=${INFRA_OIDC_ISSUER}
     cluster_name=\${CLUSTER_NAME:-${CUSTOM_VALUE.clusterName.value}}
     if [[ ! -s $pki/ca.crt || ! -s $pki/ca.key ]]; then
       echo 'Create or download the Kubernetes CA before preparing this control-plane node.' >&2
@@ -24,7 +20,6 @@ export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
     tmp=$(mktemp -d)
     trap 'rm -rf -- "$tmp"' EXIT
     install -d -m 0755 "$kube_dir/admission"
-    install -d -o root -g 65534 -m 0750 "$oidc_dir"
 
     cat > "$tmp/admission-config.yaml" <<'EOF'
   apiVersion: apiserver.config.k8s.io/v1
@@ -152,95 +147,6 @@ export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
   EOF
     install -m 0644 "$tmp/infra-metrics-rbac.yaml" "$kube_dir/infra-metrics-rbac.yaml"
 
-    if [[ ! -s $pki/ca-oidc.crt || ! -s $pki/ca-oidc.key ]]; then
-      openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -sha256 \\
-        -subj '/CN=Kubernetes lab OIDC CA' \\
-        -addext 'basicConstraints=critical,CA:true,pathlen:0' \\
-        -addext 'keyUsage=critical,keyCertSign,cRLSign' \\
-        -keyout "$tmp/oidc-ca.key" -out "$tmp/oidc-ca.crt" 2>/dev/null
-      install -m 0600 "$tmp/oidc-ca.key" "$pki/ca-oidc.key"
-      install -m 0644 "$tmp/oidc-ca.crt" "$pki/ca-oidc.crt"
-    fi
-    issue_certificate "$oidc_dir/tls" 'Kubernetes lab OIDC' "$pki/ca-oidc" sslserver \\
-      "$(printf '%s\\n' 'keyUsage = critical, digitalSignature, keyEncipherment' \\
-        'extendedKeyUsage = serverAuth' 'subjectAltName = IP:127.0.0.1')" -verify_ip 127.0.0.1
-    chown root:65534 "$oidc_dir/tls.key"
-    chmod 0640 "$oidc_dir/tls.key"
-
-    # Publish a public key for discovery. The temporary signing key is not installed.
-    if [[ ! -s $oidc_dir/jwks.json ]]; then
-      openssl genrsa -out "$tmp/oidc-signing.key" 2048
-      modulus=$(openssl rsa -in "$tmp/oidc-signing.key" -noout -modulus)
-      python3 - "$modulus" > "$tmp/jwks.json" <<'PY'
-  import base64
-  import json
-  import sys
-
-  modulus = bytes.fromhex(sys.argv[1].split("=", 1)[1])
-  key = base64.urlsafe_b64encode(modulus).decode().rstrip("=")
-  print(json.dumps({"keys": [{"kty": "RSA", "use": "sig", "alg": "RS256",
-                             "kid": "kthw-lab", "n": key, "e": "AQAB"}]}))
-  PY
-      install -m 0644 "$tmp/jwks.json" "$oidc_dir/jwks.json"
-    fi
-
-    cat > "$tmp/server.py" <<'PY'
-  import json
-  import ssl
-  from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-  from pathlib import Path
-
-  issuer = "${INFRA_OIDC_ISSUER}"
-  files = Path("/etc/kubernetes/oidc")
-  discovery = json.dumps({
-      "issuer": issuer,
-      "jwks_uri": issuer + "/jwks",
-      "id_token_signing_alg_values_supported": ["RS256"],
-  }).encode()
-  responses = {
-      "/.well-known/openid-configuration": discovery,
-      "/jwks": (files / "jwks.json").read_bytes(),
-  }
-
-  class DiscoveryHandler(BaseHTTPRequestHandler):
-      def do_GET(self):
-          body = responses.get(self.path)
-          if body is None:
-              self.send_error(404)
-              return
-          self.send_response(200)
-          self.send_header("Content-Type", "application/json")
-          self.send_header("Content-Length", str(len(body)))
-          self.end_headers()
-          self.wfile.write(body)
-
-  with ThreadingHTTPServer(("127.0.0.1", 5554), DiscoveryHandler) as server:
-      tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-      tls.minimum_version = ssl.TLSVersion.TLSv1_2
-      tls.load_cert_chain(files / "tls.crt", files / "tls.key")
-      server.socket = tls.wrap_socket(server.socket, server_side=True)
-      server.serve_forever()
-  PY
-    install -m 0644 "$tmp/server.py" "$oidc_dir/server.py"
-
-    cat > "$tmp/kthw-oidc-discovery.service" <<'EOF'
-  [Unit]
-  Description=Kubernetes lab OIDC discovery
-  Before=kubelet.service
-
-  [Service]
-  ExecStart=/usr/bin/python3 /etc/kubernetes/oidc/server.py
-  User=65534
-  Group=65534
-  NoNewPrivileges=yes
-  ProtectSystem=strict
-  Restart=on-failure
-
-  [Install]
-  WantedBy=multi-user.target
-  EOF
-    install -m 0644 "$tmp/kthw-oidc-discovery.service" /etc/systemd/system/kthw-oidc-discovery.service
-
     cat > "$tmp/cp-rootless.sh" <<'EOF'
   #!/bin/sh
   set -eu
@@ -288,25 +194,5 @@ export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
     "$kube_dir/cp-rootless.sh"
 
     systemctl daemon-reload
-    systemctl enable kthw-oidc-discovery.service
-    systemctl restart kthw-oidc-discovery.service
-    curl --noproxy '*' --cacert "$pki/ca-oidc.crt" --fail --silent --show-error \\
-      --retry 8 --retry-connrefused --retry-delay 1 --max-time 3 \\
-      "$oidc_issuer/.well-known/openid-configuration" -o "$tmp/discovery.json"
-    curl --noproxy '*' --cacert "$pki/ca-oidc.crt" --fail --silent --show-error \\
-      --max-time 3 "$oidc_issuer/jwks" -o "$tmp/jwks-response.json"
-    python3 - "$tmp" "$oidc_issuer" <<'PY'
-  import json
-  from pathlib import Path
-  import sys
-
-  responses = Path(sys.argv[1])
-  issuer = sys.argv[2]
-  discovery = json.loads((responses / "discovery.json").read_text())
-  if discovery.get("issuer") != issuer or discovery.get("jwks_uri") != issuer + "/jwks":
-      raise SystemExit("The local OIDC discovery document returned an unexpected issuer or JWKS URI.")
-  if not json.loads((responses / "jwks-response.json").read_text()).get("keys"):
-      raise SystemExit("The local OIDC endpoint returned an empty JWKS.")
-  PY
   )
 `

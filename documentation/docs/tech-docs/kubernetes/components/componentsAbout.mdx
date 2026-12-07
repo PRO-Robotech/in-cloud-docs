@@ -2,9 +2,6 @@
 id: components
 ---
 
-import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
-import { INFRA_RBAC_PROXY_IMAGE } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-
 import KubeAPIAbout                 from '@site/docs/tech-docs/kubernetes/components/kubeAPI/about.mdx'
 import KubeControllerManagerAbout   from '@site/docs/tech-docs/kubernetes/components/controllerManager/about.mdx'
 import KubeSchedulerAbout           from '@site/docs/tech-docs/kubernetes/components/scheduler/about.mdx'
@@ -18,11 +15,6 @@ import ETCDAbout                    from '@site/docs/tech-docs/etcd/components/e
 import ETCDbrctlAbout               from '@site/docs/tech-docs/etcd/components/etcdbrctl/about.mdx'
 
 # 4. Компоненты
-
-
-Компоненты Kubernetes в статье используют версию <code>{COMPONENTS_VERSION.kubernetes.value}</code>. На управляющих узлах kubelet запускает `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` и etcd как статические поды. `containerd` и `runc` запускают контейнеры, `crictl` проверяет CRI, а `kubectl` работает с Kubernetes API. `kubeadm` используется в автоматизированной ветке.
-
-Версии стенда включают etcd <code>{COMPONENTS_VERSION.etcd.value}</code>, `etcdctl` <code>{COMPONENTS_VERSION.etcdctl.value}</code>, `containerd` <code>{COMPONENTS_VERSION.containerd.value}</code>, `runc` <code>{COMPONENTS_VERSION.runc.value}</code> и `crictl` <code>{COMPONENTS_VERSION.crictl.value}</code>.
 
 ## 4.1.Kubernetes
 
@@ -63,15 +55,45 @@ import ETCDbrctlAbout               from '@site/docs/tech-docs/etcd/components/e
 
 ### Cilium
 
-Cilium обеспечивает связность подов и обработку Kubernetes Services на eBPF. В примере статьи используется Helm chart <code>{COMPONENTS_VERSION.ciliumChart.value}</code>, замена kube-proxy и Multi-Pool IPAM.
+**Cilium** подключает поды к сети Kubernetes и применяет сетевые политики. Он также может выполнять функции `kube-proxy` и распределять трафик сервисов Kubernetes по их конечным точкам.
+
+#### Как работает
+
+- При создании или удалении пода контейнерный рантайм вызывает плагин `cilium-cni`. Плагин обращается к агенту Cilium на том же узле, чтобы настроить или удалить сетевое подключение пода.
+- Агент отслеживает изменения ресурсов через Kubernetes API и управляет программами eBPF, которые обрабатывают трафик в ядре Linux.
+
+#### Где запускается
+
+Агент `cilium-agent` обычно запускается как DaemonSet на узлах, где Cilium управляет сетью. Оператор `cilium-operator` запускается отдельным Deployment и выполняет задачи уровня кластера. В некоторых режимах управления IP-адресами (IPAM) он выделяет узлам диапазоны адресов для подов.
 
 ### CoreDNS
 
-CoreDNS обслуживает DNS-зону `cluster.local` и пересылает остальные запросы резолверу ноды. В примере установлен Helm chart <code>{COMPONENTS_VERSION.coreDnsChart.value}</code>, сервис `kube-dns` доступен по `29.64.0.10`.
+**CoreDNS** — DNS-сервер кластера, через который приложения находят сервисы по именам.
 
-## 4.7. Компоненты профиля infra ClusterClass
+#### Как работает
 
-- **kube-rbac-proxy** (образ <code>{INFRA_RBAC_PROXY_IMAGE}</code>) проверяет права доступа к метрикам etcd, kube-controller-manager и kube-scheduler. Kubelet запускает прокси в тех же статических подах.
-- **Локальный OIDC-узел стенда** отдаёт discovery и JWKS по HTTPS. Он воспроизводит настройки OIDC kube-apiserver на ВМ. В инфраструктурном кластере адрес и CA берутся из параметров ClusterClass.
+- Плагин `kubernetes` отслеживает Service и EndpointSlice через Kubernetes API и формирует DNS-записи для зоны кластера. Для сервиса с кластерным IP он возвращает этот адрес, а для headless-сервиса — адреса его конечных точек.
+- Запросы к внешним доменам CoreDNS обычно пересылает DNS-серверам, указанным в его конфигурации.
 
-Сеть, DNS и статические поды настроены в [пошаговом руководстве](/blog/kubernetes-the-hard-way#pod-network-and-dns).
+#### Где запускается
+
+CoreDNS обычно работает как Deployment в пространстве имён `kube-system`. Поды с кластерными настройками DNS обращаются к нему через Service `kube-dns`. Адрес DNS-сервера и домены поиска kubelet задаёт при настройке пода.
+
+Настройка сети подов и DNS описана в [пошаговом руководстве](/blog/kubernetes-the-hard-way#pod-network-and-dns).
+
+<span id="47-компоненты-профиля-infra-clusterclass" />
+
+## 4.7. Доступ к метрикам
+
+### kube-rbac-proxy
+
+**kube-rbac-proxy** — HTTP-прокси, который ограничивает доступ к метрикам компонентов. Например, через него можно защитить метрики etcd, `kube-controller-manager` и `kube-scheduler`.
+
+#### Как работает
+
+- Прокси принимает запрос по HTTPS и определяет, кто его отправил. Токен он проверяет через Kubernetes API с помощью `TokenReview`, а клиентский TLS-сертификат — по настроенному центру сертификации.
+- Прокси запрашивает решение об авторизации через `SubjectAccessReview` в Kubernetes API и передаёт запрос обработчику метрик, если клиенту разрешён доступ.
+
+#### Где запускается
+
+Прокси обычно запускается как дополнительный контейнер (sidecar) в том же поде, что и компонент. Обработчик метрик может принимать соединения через loopback-интерфейс пода, а система мониторинга обращается к прокси.

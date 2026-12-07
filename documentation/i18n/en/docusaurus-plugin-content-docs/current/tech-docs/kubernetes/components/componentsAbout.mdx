@@ -2,9 +2,6 @@
 id: components
 ---
 
-import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
-import { INFRA_RBAC_PROXY_IMAGE } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-
 import KubeAPIAbout                 from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeAPI/about.mdx'
 import KubeControllerManagerAbout   from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/controllerManager/about.mdx'
 import KubeSchedulerAbout           from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/scheduler/about.mdx'
@@ -18,11 +15,6 @@ import ETCDAbout                    from '@site/i18n/en/docusaurus-plugin-conten
 import ETCDbrctlAbout               from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/components/etcdbrctl/about.mdx'
 
 # 4. Components
-
-
-The tutorial uses Kubernetes <code>{COMPONENTS_VERSION.kubernetes.value}</code>. On control-plane nodes, the kubelet runs `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and etcd as static Pods. `containerd` and `runc` run containers, `crictl` inspects the CRI, and `kubectl` accesses the Kubernetes API. The automated path uses `kubeadm`.
-
-Lab versions include etcd <code>{COMPONENTS_VERSION.etcd.value}</code>, `etcdctl` <code>{COMPONENTS_VERSION.etcdctl.value}</code>, `containerd` <code>{COMPONENTS_VERSION.containerd.value}</code>, `runc` <code>{COMPONENTS_VERSION.runc.value}</code>, and `crictl` <code>{COMPONENTS_VERSION.crictl.value}</code>.
 
 ## 4.1.Kubernetes
 
@@ -63,15 +55,45 @@ Lab versions include etcd <code>{COMPONENTS_VERSION.etcd.value}</code>, `etcdctl
 
 ### Cilium
 
-Cilium connects Pods and implements Kubernetes Services using eBPF. The tutorial uses Helm chart <code>{COMPONENTS_VERSION.ciliumChart.value}</code>, kube-proxy replacement, and Multi-Pool IPAM.
+**Cilium** connects Pods to the Kubernetes network and enforces network policies. It can also take over from `kube-proxy` and load-balance traffic for Kubernetes Services across their endpoints.
+
+#### How it works
+
+- When a Pod is created or deleted, the container runtime invokes the `cilium-cni` plugin. The plugin calls the Cilium agent on the same node to set up or remove the Pod's network connection.
+- The agent watches resources through the Kubernetes API and manages the eBPF programs that process traffic in the Linux kernel.
+
+#### Where it runs
+
+The `cilium-agent` usually runs as a DaemonSet on the nodes where Cilium manages networking. The `cilium-operator` runs as a separate Deployment and handles cluster-wide tasks. In some IP address management (IPAM) modes, it allocates Pod IP ranges to nodes.
 
 ### CoreDNS
 
-CoreDNS serves the `cluster.local` zone and forwards other queries to the node resolver. The example uses Helm chart <code>{COMPONENTS_VERSION.coreDnsChart.value}</code> and the `kube-dns` Service IP `29.64.0.10`.
+**CoreDNS** is the cluster DNS server that lets applications find Services by name.
 
-## 4.7. Infra ClusterClass profile components
+#### How it works
 
-- **kube-rbac-proxy** (<code>{INFRA_RBAC_PROXY_IMAGE}</code>) authorizes access to etcd, kube-controller-manager, and kube-scheduler metrics. The kubelet runs each proxy alongside its component in the corresponding static Pod.
-- **The lab OIDC endpoint** serves discovery and JWKS over HTTPS. It provides the API server's OIDC inputs on the VMs. The infrastructure cluster gets its issuer URL and CA from the ClusterClass parameters.
+- The `kubernetes` plugin watches Services and EndpointSlices through the Kubernetes API and builds DNS records for the cluster zone. It resolves a Service with a cluster IP to that address and a headless Service to the addresses of its endpoints.
+- CoreDNS usually forwards queries for external domains to the DNS resolvers specified in its configuration.
 
-See the [step-by-step guide](/blog/kubernetes-the-hard-way#pod-network-and-dns) for networking, DNS, and static Pod setup.
+#### Where it runs
+
+CoreDNS usually runs as a Deployment in the `kube-system` namespace. Pods configured to use cluster DNS reach it through the `kube-dns` Service. The kubelet supplies the DNS server address and search domains when it configures the Pod.
+
+See the [step-by-step guide](/blog/kubernetes-the-hard-way#pod-network-and-dns) for Pod network and DNS setup.
+
+<span id="47-infra-clusterclass-profile-components" />
+
+## 4.7. Metrics access
+
+### kube-rbac-proxy
+
+**kube-rbac-proxy** is an HTTP proxy that restricts access to component metrics. It can protect metrics from etcd, `kube-controller-manager`, and `kube-scheduler`.
+
+#### How it works
+
+- The proxy accepts an HTTPS request and authenticates the client. It validates a bearer token through a Kubernetes API `TokenReview` or verifies a client TLS certificate against a configured certificate authority.
+- The proxy asks the Kubernetes API to authorize the request with a `SubjectAccessReview` and forwards the request to the metrics endpoint if access is granted.
+
+#### Where it runs
+
+The proxy usually runs as a sidecar in the same Pod as the component. The metrics endpoint can listen on the Pod's loopback interface while the monitoring system connects to the proxy.

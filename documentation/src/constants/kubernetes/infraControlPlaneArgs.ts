@@ -5,7 +5,6 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { PORTS } from '@site/src/constants/kubernetes/ports'
 
 export const INFRA_POD_SUBNET = '10.244.0.0/16'
-export const INFRA_OIDC_ISSUER = 'https://127.0.0.1:5554'
 export const INFRA_RBAC_PROXY_IMAGE = 'quay.io/brancz/kube-rbac-proxy:v0.21.0'
 export const INFRA_PATCH_DIRECTORY = `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches`
 
@@ -21,7 +20,6 @@ const controllerPort = PORTS.kubeControllerManager.portNumber
 const schedulerPort = PORTS.kubeScheduler.portNumber
 const controllerConfig = `${kubernetes}/controller-manager.conf`
 const schedulerConfig = `${kubernetes}/scheduler.conf`
-const oidcCA = `${pki}/ca-oidc.crt`
 const auditDir = '/var/log/kubernetes/audit/'
 const admissionDir = `${kubernetes}/admission`
 const etcdDataDir = '/var/lib/etcd'
@@ -30,7 +28,6 @@ type Component = 'kube-apiserver' | 'kube-controller-manager' | 'kube-scheduler'
 type Args = Record<string, string>
 
 export interface InfraClusterOptions {
-  oidcIssuer?: string
   podSubnet?: string
 }
 
@@ -58,7 +55,6 @@ export const INFRA_EXTRA_VOLUMES = {
   'kube-apiserver': [
     volume('k8s-audit-policy', CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value, 'File', true),
     volume('k8s-audit', auditDir, 'DirectoryOrCreate'),
-    volume('k8s-ca-oidc-crt', oidcCA, 'File', true),
     volume('k8s-admission', admissionDir, 'Directory', true),
   ],
   'kube-controller-manager': [
@@ -81,7 +77,7 @@ export const INFRA_ETCD = {
 
 export function infraExtraArgs(
   clusterName: string,
-  { oidcIssuer = INFRA_OIDC_ISSUER, podSubnet = INFRA_POD_SUBNET }: InfraClusterOptions = {},
+  { podSubnet = INFRA_POD_SUBNET }: InfraClusterOptions = {},
 ): Record<Component, Args> {
   return {
     'kube-apiserver': {
@@ -114,10 +110,6 @@ export function infraExtraArgs(
       'kubelet-client-certificate': `${pki}/apiserver-kubelet-client.crt`,
       'kubelet-client-key': `${pki}/apiserver-kubelet-client.key`,
       'logging-format': 'json',
-      'oidc-ca-file': oidcCA,
-      'oidc-client-id': 'kubernetes',
-      'oidc-issuer-url': oidcIssuer,
-      'oidc-username-claim': 'email',
       profiling: 'false',
       'proxy-client-cert-file': `${pki}/front-proxy-client.crt`,
       'proxy-client-key-file': `${pki}/front-proxy-client.key`,
