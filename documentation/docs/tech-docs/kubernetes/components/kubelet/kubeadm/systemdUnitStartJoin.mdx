@@ -3,35 +3,13 @@ import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
-> Данная команда запускает сервис Kubelet в рамках выделенной фазы утилиты Kubeadm.
+В локальном режиме Kubernetes 1.34 выполните полное присоединение управляющего узла. Kubeadm запускает kubelet, добавляет локальный etcd, ждёт TLS Bootstrap через API-сервер нового узла и затем маркирует его как управляющий. Две промежуточные фазы выполняются внутри полной команды. Сначала подготовьте [юнит и конфигурацию kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) и конфигурацию присоединения управляющего узла.
 
-:::warning Обратите внимание
-Данный раздел зависит от следующих разделов:
-- [Kubeadm Configs](/tech-docs/kubernetes/components/kubeadm/lifecycleSettings.mdx).
-- [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings).
-:::
-
-<h4>Запуск kubelet</h4>
 <CodeBlock language="bash">
   {dedent`
-    kubeadm join phase kubelet-start \\
+    kubeadm join \\
       --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
   `}
 </CodeBlock>
-
-:::note Вывод команды
-<CodeBlock language="bash">
-  {dedent`
-    [preflight] Reading configuration from the cluster...
-    [preflight] FYI: You can look at this config file with 'kubectl -n kube-system get cm kubeadm-config -o yaml'
-    [kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/config.yaml"
-    [kubelet-start] Writing kubelet environment file with flags to file "/var/lib/kubelet/kubeadm-flags.env"
-    [kubelet-start] Starting the kubelet
-    [kubelet-check] Waiting for a healthy kubelet at http://127.0.0.1:10248/healthz. This can take up to 4m0s
-    [kubelet-check] The kubelet is healthy after 502.252318ms
-    [kubelet-start] Waiting for the kubelet to perform the TLS Bootstrap
-  `}
-</CodeBlock>
-:::
 
 <VerifyCustomConfig />

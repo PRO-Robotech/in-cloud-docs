@@ -3,6 +3,8 @@ import {KUBE_API_ARGS}          from '@site/src/constants/kubernetes/kubeAPIArgs
 import dedent                   from 'ts-dedent'
 import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
 import { PORTS }                from '@site/src/constants/kubernetes/ports'
+import { CONTROL_PLANE_KUBELET_ARGS } from '@site/src/constants/kubernetes/kubeletConfigData'
+import { formatKubeadmArgs } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
 
 
 <details>
@@ -10,7 +12,7 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
 
 На присоединяемом узле создайте те же патчи управляющего контура до того, как kubeadm сгенерирует манифесты статических Pod.
 
-  Введите действующий токен с управляющего узла. Если предыдущий токен истёк, создайте новый командой `kubeadm token create`. Ключ загрузки сертификатов возьмите из вывода фазы upload-certs.
+  На работающем управляющем узле выполните `kubeadm token create --kubeconfig=/etc/kubernetes/super-admin.conf --print-join-command`. Возьмите токен из аргумента `--token`, а хеш публичного ключа CA — из `--discovery-token-ca-cert-hash`, вместе с префиксом `sha256:`. Ключ загрузки сертификатов возьмите из вывода фазы upload-certs.
 
   <h4>Переменные окружения для шаблона конфигурационного файла</h4>
   <CodeBlock language="bash">
@@ -19,6 +21,7 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
         export CLUSTER_API_ENDPOINT=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
         read -r -p "Certificate upload key: " CERTIFICATE_UPLOAD_KEY
         read -r -p "Bootstrap token: " BOOTSTRAP_TOKEN
+        read -r -p "CA public key hash (sha256:...): " CA_CERT_HASH
 
       `}
   </CodeBlock>
@@ -35,6 +38,8 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
         directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
       nodeRegistration:
         criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
+        kubeletExtraArgs:
+          ${formatKubeadmArgs(CONTROL_PLANE_KUBELET_ARGS)}
       controlPlane:
         localAPIEndpoint:
           advertiseAddress: $\{MACHINE_LOCAL_ADDRESS}
@@ -43,7 +48,8 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
       discovery:
         bootstrapToken:
           apiServerEndpoint: $\{CLUSTER_API_ENDPOINT}:${KUBE_API_ARGS.securePort.value}
-          unsafeSkipCAVerification: true
+          caCertHashes:
+            - "$\{CA_CERT_HASH}"
           token: "$\{BOOTSTRAP_TOKEN}"
       EOF
     `}

@@ -5,6 +5,8 @@ import Tabs from '@theme/Tabs'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { KUBE_API_ARGS } from '@site/src/constants/kubernetes/kubeAPIArgs'
 import { formatKubeadmClusterConfig, KUBEADM_CONFIG_DATA } from '@site/src/constants/kubernetes/kubeadmConfigData'
+import { CONTROL_PLANE_KUBELET_ARGS } from '@site/src/constants/kubernetes/kubeletConfigData'
+import { formatKubeadmArgs } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
 
 <details>
 <summary>kubeadm configuration for cluster initialization</summary>
@@ -49,10 +51,10 @@ Generate the client control plane patches before running kubeadm. The same direc
             bindPort: ${KUBE_API_ARGS.securePort.value}
           patches:
             directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
-          timeouts:
-            controlPlaneComponentHealthCheck: 5m0s
           nodeRegistration:
             criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
+            kubeletExtraArgs:
+              ${formatKubeadmArgs(CONTROL_PLANE_KUBELET_ARGS)}
             imagePullPolicy: IfNotPresent
             ignorePreflightErrors:
               # > When building the cluster step by step rather than running a single command,
@@ -87,10 +89,10 @@ Generate the client control plane patches before running kubeadm. The same direc
                 - addon
               patches:
                 directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
-              timeouts:
-                controlPlaneComponentHealthCheck: 5m0s
               nodeRegistration:
                 criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
+                kubeletExtraArgs:
+                  ${formatKubeadmArgs(CONTROL_PLANE_KUBELET_ARGS)}
                 imagePullPolicy: IfNotPresent
                 ignorePreflightErrors:
                   # > When building the cluster step by step rather than running a single command,

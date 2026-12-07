@@ -2,6 +2,9 @@
 id: components
 ---
 
+import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
+import { INFRA_RBAC_PROXY_IMAGE } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+
 import KubeAPIAbout                 from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeAPI/about.mdx'
 import KubeControllerManagerAbout   from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/controllerManager/about.mdx'
 import KubeSchedulerAbout           from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/scheduler/about.mdx'
@@ -15,6 +18,11 @@ import ETCDAbout                    from '@site/i18n/en/docusaurus-plugin-conten
 import ETCDbrctlAbout               from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/components/etcdbrctl/about.mdx'
 
 # 4. Components
+
+
+The tutorial uses Kubernetes <code>{COMPONENTS_VERSION.kubernetes.value}</code>. On control-plane nodes, the kubelet runs `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and etcd as static Pods. `containerd` and `runc` run containers, `crictl` inspects the CRI, and `kubectl` accesses the Kubernetes API. The automated path uses `kubeadm`.
+
+Lab versions include etcd <code>{COMPONENTS_VERSION.etcd.value}</code>, `etcdctl` <code>{COMPONENTS_VERSION.etcdctl.value}</code>, `containerd` <code>{COMPONENTS_VERSION.containerd.value}</code>, `runc` <code>{COMPONENTS_VERSION.runc.value}</code>, and `crictl` <code>{COMPONENTS_VERSION.crictl.value}</code>.
 
 ## 4.1.Kubernetes
 
@@ -50,3 +58,20 @@ import ETCDbrctlAbout               from '@site/i18n/en/docusaurus-plugin-conten
 
 ## 4.5. Crictl
 <CrictlAbout/>
+
+## 4.6. Networking and DNS
+
+### Cilium
+
+Cilium connects Pods and implements Kubernetes Services using eBPF. The tutorial uses Helm chart <code>{COMPONENTS_VERSION.ciliumChart.value}</code>, kube-proxy replacement, and Multi-Pool IPAM.
+
+### CoreDNS
+
+CoreDNS serves the `cluster.local` zone and forwards other queries to the node resolver. The example uses Helm chart <code>{COMPONENTS_VERSION.coreDnsChart.value}</code> and the `kube-dns` Service IP `29.64.0.10`.
+
+## 4.7. Infra ClusterClass profile components
+
+- **kube-rbac-proxy** (<code>{INFRA_RBAC_PROXY_IMAGE}</code>) authorizes access to etcd, kube-controller-manager, and kube-scheduler metrics. The kubelet runs each proxy alongside its component in the corresponding static Pod.
+- **The lab OIDC endpoint** serves discovery and JWKS over HTTPS. It provides the API server's OIDC inputs on the VMs. The infrastructure cluster gets its issuer URL and CA from the ClusterClass parameters.
+
+See the [step-by-step guide](/blog/kubernetes-the-hard-way#pod-network-and-dns) for networking, DNS, and static Pod setup.

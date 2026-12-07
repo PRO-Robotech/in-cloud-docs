@@ -29,7 +29,9 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 - [Создание токенов для подключения и ролевой модели](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).
 
 
-Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#профиль-статических-подов-kubeadm), на которые ссылается конфигурация kubeadm.
+Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
+
+Сгенерируйте Kubernetes CA командой `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`, затем выполните [подготовку профиля infra](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
 
 <CodeBlock language="bash">
   {dedent`

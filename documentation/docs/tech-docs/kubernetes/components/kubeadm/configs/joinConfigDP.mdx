@@ -2,17 +2,20 @@ import CodeBlock                from '@theme/CodeBlock'
 import {KUBE_API_ARGS}          from '@site/src/constants/kubernetes/kubeAPIArgs'
 import dedent                   from 'ts-dedent'
 import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
+import { WORKER_KUBELET_ARGS } from '@site/src/constants/kubernetes/kubeletConfigData'
+import { formatKubeadmArgs } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
 
 <details>
 <summary>Конфигурация Kubeadm для подключения worker ноды к кластеру</summary>
 
-  Введите действующий токен с управляющего узла. Если предыдущий токен истёк, создайте новый командой `kubeadm token create`.
+  На работающем управляющем узле выполните `kubeadm token create --kubeconfig=/etc/kubernetes/super-admin.conf --print-join-command`. Возьмите токен из аргумента `--token`, а хеш публичного ключа CA — из `--discovery-token-ca-cert-hash`, вместе с префиксом `sha256:`.
 
   <h4>Переменные окружения для шаблона конфигурационного файла</h4>
   <CodeBlock language="bash">
       {dedent`
         export CLUSTER_API_ENDPOINT=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
         read -r -p "Bootstrap token: " BOOTSTRAP_TOKEN
+        read -r -p "CA public key hash (sha256:...): " CA_CERT_HASH
       `}
   </CodeBlock>
 
@@ -26,10 +29,13 @@ import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue
       kind: JoinConfiguration
       nodeRegistration:
         criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
+        kubeletExtraArgs:
+          ${formatKubeadmArgs(WORKER_KUBELET_ARGS)}
       discovery:
         bootstrapToken:
           apiServerEndpoint: $\{CLUSTER_API_ENDPOINT}:${KUBE_API_ARGS.securePort.value}
-          unsafeSkipCAVerification: true
+          caCertHashes:
+            - "$\{CA_CERT_HASH}"
           token: "$\{BOOTSTRAP_TOKEN}"
       EOF
     `}

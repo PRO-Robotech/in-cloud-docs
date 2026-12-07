@@ -33,7 +33,9 @@ This command includes the following sections:
   Note: a pre-prepared ```kubeadm``` configuration file with a pre-specified token is used for node expansion. In production environments, it is recommended to generate a unique token for each node with a limited lifetime for enhanced security.
 :::
 
-Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#kubeadm-static-pod-profile) referenced by the kubeadm configuration.
+Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
+
+Download the CA with `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`, then [prepare the infra profile](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
 
 <CodeBlock language="bash">
   {dedent`

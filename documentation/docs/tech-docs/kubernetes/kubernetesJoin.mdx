@@ -33,7 +33,9 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
   Обратите внимание: для расширения ноды используется заранее подготовленный конфигурационный файл ```kubeadm``` с предуказанным токеном. В промышленной эксплуатации рекомендуется генерировать уникальный токен для каждого узла с ограниченным временем жизни для повышения безопасности.
 :::
 
-Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#профиль-статических-подов-kubeadm), на которые ссылается конфигурация kubeadm.
+Перед запуском команды выполните [настройку kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) на этом узле и установите [патчи управляющего контура](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
+
+Получите CA командой `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`, затем выполните [подготовку профиля infra](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
 
 <CodeBlock language="bash">
   {dedent`

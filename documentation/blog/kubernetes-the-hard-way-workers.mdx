@@ -365,10 +365,36 @@ Worker-нода обычно сводится к двум главным час�
 
 <CodeBlock language="bash">
   {dedent`
-    kubectl --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf -n default run worker-dns-check \\
-      --image=registry.k8s.io/e2e-test-images/agnhost:2.39 --restart=Never --rm -i \\
-      --overrides='{"apiVersion":"v1","spec":{"nodeSelector":{"kubernetes.io/hostname":"worker-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}"}}}' \\
-      --command -- nslookup kubernetes.default.svc.${CUSTOM_VALUE.kubernetesClusterDomain.value}.
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    WORKER_HOST=worker-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    kubectl apply -f - <<EOF
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: worker-dns-check
+      namespace: default
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: "$WORKER_HOST"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dns
+          image: ${CUSTOM_VALUE.baseDockerRegistry.value}/e2e-test-images/agnhost:2.39
+          command: [nslookup, kubernetes.default.svc.${CUSTOM_VALUE.kubernetesClusterDomain.value}.]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+    EOF
+
+    kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/worker-dns-check --timeout=2m
+    kubectl -n default logs worker-dns-check
+    kubectl -n default delete pod worker-dns-check
   `}
 </CodeBlock>
 

@@ -8,7 +8,7 @@ Once the kubelet is running, check the arguments of its actual process. The pres
   {dedent`
     KUBELET_PID=$(systemctl show --property=MainPID --value kubelet)
     test "$KUBELET_PID" -gt 0 &&
-      tr '\\0' '\\n' < "/proc/$KUBELET_PID/cmdline" |
-      grep -Fx -- "--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
+      test "$(tr '\\0' '\\n' < "/proc/$KUBELET_PID/cmdline" | grep '^--config=')" \\
+        = "--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
   `}
 </CodeBlock>

@@ -3,7 +3,6 @@ id: all-kubelet-start-dp
 title: "5.3.3. Kubelet Start"
 ---
 
-import KubeletConfigFilesDefault from '@site/docs/tech-docs/kubernetes/components/kubelet/payload/configFilesDefault.mdx'
 import KubeletSystemdUnitStart from '@site/docs/tech-docs/kubernetes/components/kubelet/systemdUnitStart.mdx'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
@@ -25,12 +24,8 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
   <Tabs groupId="install-type">
     <TabItem value="HardWay">
 
-      > Ниже базовый конфиг `kubelet`, от которого будем стартовать на worker-ноде.
 
-      <details className="custom-gray-block">
-        <summary>Kubelet default config</summary>
-        <KubeletConfigFilesDefault />
-      </details>
+
 
       :::warning Предварительные требования
       Перед стартом `kubelet` убедитесь, что вы уже прошли раздел
@@ -39,7 +34,7 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
       - Создание `bootstrap-kubelet.conf` (или сертификатов вручную)
       :::
 
-      <KubeletSystemdUnitStart />
+      <KubeletSystemdUnitStart controlPlane={false} />
     </TabItem>
     <TabItem value="Kubeadm">
 
@@ -49,7 +44,7 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
       :::warning Обратите внимание
       Перед запуском команды должен быть готов конфиг из раздела
       [Настройка ПО (DP)](/tech-docs/kubernetes/components/all-setup-dp).
-      До присоединения примените drop-in kubelet и создайте файл `config-custom.yaml`.
+      До присоединения установите юнит kubelet и создайте файл `config-custom.yaml`.
       :::
 
       <CodeBlock language="bash">

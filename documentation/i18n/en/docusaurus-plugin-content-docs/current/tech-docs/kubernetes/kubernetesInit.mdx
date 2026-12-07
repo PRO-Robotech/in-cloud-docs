@@ -29,7 +29,9 @@ This command incorporates the following sections:
 - [Creating tokens for joining and role model](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).
 
 
-Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#kubeadm-static-pod-profile) referenced by the kubeadm configuration.
+Before running the command, complete [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) on this node and install the [client control plane patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
+
+Generate the Kubernetes CA with `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`, then [prepare the infra profile](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
 
 <CodeBlock language="bash">
   {dedent`

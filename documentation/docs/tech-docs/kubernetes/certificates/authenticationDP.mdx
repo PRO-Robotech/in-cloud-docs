@@ -190,7 +190,7 @@ import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
     > Приватный ключ CA на worker-ноде для этого **не нужен**.
 
     Для обоих запросов используем ключи ECDSA P-256. Срок действия сертификатов задаёт
-    `kube-controller-manager` через параметр `--cluster-signing-duration` (365 суток в этой конфигурации).
+    `kube-controller-manager` через параметр `--cluster-signing-duration` (30 суток в этой конфигурации).
 
     <details>
       <summary>

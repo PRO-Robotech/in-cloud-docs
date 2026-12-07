@@ -21,21 +21,4 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 </CodeBlock>
 :::
 
-<h4>Ротация сертификатов</h4>
-<CodeBlock language="bash">
-  {dedent`
-    kubeadm init phase kubelet-finalize experimental-cert-rotation \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
-  `}
-</CodeBlock>
-
-:::note
-После выполнения команд получаем следующий вывод.
-
-<CodeBlock language="bash">
-  {dedent`
-    #### Ротация сертификатов
-    [kubelet-finalize] Updating "/etc/kubernetes/kubelet.conf" to point to a rotatable kubelet client certificate and key
-  `}
-</CodeBlock>
-:::
+На этом шаге kubeadm создаёт начальный клиентский kubeconfig. Настройте ротацию после запуска первого управляющего узла и получения kubelet ротируемого клиентского сертификата. [Запуск kubelet и настройка ротации клиентского сертификата](/tech-docs/kubernetes/components/kubelet/all-kubelet-start)

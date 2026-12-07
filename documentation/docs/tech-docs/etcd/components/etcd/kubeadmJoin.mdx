@@ -1,22 +1,3 @@
-import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+<h4>Присоединение локального участника etcd</h4>
 
-import CodeBlock from '@theme/CodeBlock'
-import dedent from 'ts-dedent'
-
-<h4>Генерация манифеста</h4>
-<CodeBlock language="bash">
-  {dedent`
-    kubeadm join phase control-plane-join etcd \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
-  `}
-</CodeBlock>
-
-:::note
-
-<CodeBlock language="bash">
-  {dedent`
-    #### Kube API
-    [etcd] Creating static Pod manifest for local etcd in "${CUSTOM_VALUE.kubernetesBaseFolderPath.value}"
-  `}
-</CodeBlock>
-:::
+В Kubernetes 1.34 полное присоединение управляющего узла запускает kubelet, добавляет локального участника etcd, а затем ждёт TLS Bootstrap kubelet через API-сервер нового узла. В локальном режиме по умолчанию kubeadm выполняет `etcd-join` и `kubelet-wait-bootstrap` внутри полной команды. После подготовки узла и конфигурации kubeadm выполните [полное присоединение управляющего узла](/tech-docs/kubernetes/k8s-join).

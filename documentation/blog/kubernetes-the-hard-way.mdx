@@ -13,7 +13,8 @@ import dedent from 'ts-dedent'
 import { PORTS } from '@site/src/constants/kubernetes/ports'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
-import { CLIENT_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/clientControlPlaneArgs'
+import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+import { INFRA_CONTROL_PLANE_PREPARATION } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
 import {
   AllInstallComponent,
@@ -614,11 +615,15 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 <AllSetupComponent />
 
-#### Профиль статических подов kubeadm
+<span id="профиль-статических-подов-kubeadm" />
 
-Для генерации через kubeadm подготовьте патчи на каждом управляющем узле. Профиль `client-cp-control-plane` из `kaas-helm-charts` задаёт параметры API, controller-manager и scheduler, запросы ресурсов и тайминги startup-проб. Kubeadm использует локальные порты и пути PKI, а etcd разворачивается отдельным статическим подом. В обоих вариантах этого стенда срок подписания CSR составляет 365 суток.
+#### Профиль статических подов infra {#infra-static-pod-profile}
 
-<CodeBlock language="bash">{CLIENT_CONTROL_PLANE_PATCHES}</CodeBlock>
+Обе ветки используют профиль infra ClusterClass из `kaas-helm-charts` (`in-cloud-capi-template` 0.1.16). Он задаёт аргументы, ресурсы, пробы и настройки безопасности API, controller-manager, scheduler и локального etcd. В ветке Hard Way эти параметры записываются прямо в манифесты. В ветке kubeadm установите четыре патча на каждом управляющем узле. Controller-manager подписывает CSR на срок до 30 суток.
+
+При обновлении с предыдущей редакции перенесите старые `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml` и `kube-scheduler+strategic.yaml` за пределы `/etc/kubernetes/patches`. Kubeadm применяет все патчи из этого каталога.
+
+<CodeBlock language="bash">{INFRA_CONTROL_PLANE_PATCHES}</CodeBlock>
 
 ---
 
@@ -674,6 +679,12 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 <AllExaminationComponent />
 
+#### Подготовка профиля infra {#infra-bootstrap-files}
+
+Выполните этот блок с правами root на каждом управляющем узле после получения `ca.crt` и `ca.key` и до запуска kubelet. Он готовит политику Pod Security, TLS для метрик и прокси, права на файлы статических подов и локальный OIDC-адрес. На ВМ локальный HTTPS-сервис отдаёт discovery и JWKS. В infra-кластере эти данные предоставляет настроенный OIDC-провайдер.
+
+<CodeBlock language="bash">{INFRA_CONTROL_PLANE_PREPARATION}</CodeBlock>
+
 ---
 
 ### 19. Создание static pod-ов управляющего контура
@@ -689,6 +700,8 @@ import { AaaBug } from '@site/src/components/AaaBug'
 ---
 
 ### 21. Создание static pod-ов ETCD кластера
+
+При присоединении дополнительного управляющего узла команда `kubeadm join` из шага 22 сама запускает kubelet, присоединяет etcd и ждёт завершения TLS bootstrap.
 
 <AllStaticPodsETCDComponent />
 
@@ -744,9 +757,25 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 После маркировки узлов установим Cilium и CoreDNS. Так DNS сможет работать на управляющем контуре ещё до добавления воркеров. Команды рассчитаны на свежий IPv4-стенд без установленного CNI и `kube-proxy`. Выполняйте их на первой ноде управляющего контура с `kubectl`, Helm 3 и доступом к `super-admin.conf`.
 
+#### Инициализация узла и доступ к метрикам
+
+На стенде без внешнего cloud-controller-manager назначаем управляющему узлу стабильный `provider-id` из `machine-id` в настройках kubelet. После регистрации узла снимите служебный taint внешнего провайдера. Taint роли `control-plane` остаётся, и CoreDNS допускается на этот узел своим toleration. Настройте делегированную авторизацию прокси метрик после запуска API.
+
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    kubectl get nodes -l node-role.kubernetes.io/control-plane --no-headers -o custom-columns=NAME:.metadata.name | while read -r node; do
+      if [[ -n $(kubectl get node "$node" -o jsonpath='{.spec.taints[?(@.key=="node.cloudprovider.kubernetes.io/uninitialized")].key}') ]]; then
+        kubectl taint node "$node" node.cloudprovider.kubernetes.io/uninitialized:NoSchedule-
+      fi
+    done
+    kubectl apply -f /etc/kubernetes/infra-metrics-rbac.yaml
+  `}
+</CodeBlock>
+
 #### Сеть подов и маршрутизация Services
 
-В этой конфигурации `kube-controller-manager` не выделяет узлам Pod CIDR (`--allocate-node-cidrs=false`). В режиме Multi-Pool оператор Cilium выделяет узлам блоки `/24` по мере необходимости. В примере `default` (`10.244.0.0/16`) используется для CoreDNS и остальных подов без выбора пула, а `dns-test` (`10.245.0.0/16`) — для проверки из отдельного пула. Проверьте, что оба диапазона свободны и не пересекаются с сетями узлов, VPN и диапазоном Services `29.64.0.0/16`. На каждом узле проверьте [требования Cilium к ядру](https://docs.cilium.io/en/stable/operations/system_requirements/). Для VXLAN разрешите `8472/UDP` между узлами.
+Профиль infra включает `--allocate-node-cidrs=true` в `kube-controller-manager`. В режиме Multi-Pool источником адресов подов служат пулы Cilium. Оператор Cilium выделяет узлам блоки `/24` по мере необходимости. В примере `default` (`10.244.0.0/16`) используется для CoreDNS и остальных подов без выбора пула, а `dns-test` (`10.245.0.0/16`) — для проверки из отдельного пула. Проверьте, что оба диапазона свободны и не пересекаются с сетями узлов, VPN и диапазоном Services `29.64.0.0/16`. На каждом узле проверьте [требования Cilium к ядру](https://docs.cilium.io/en/stable/operations/system_requirements/). Для VXLAN разрешите `8472/UDP` между узлами.
 
 При запуске Cilium ещё не настроил маршрутизацию до Service `default/kubernetes`. Задайте прямой адрес API через балансировщик, указанный выше в статье. Имя должно разрешаться средствами ОС на каждой ноде, включая будущие воркеры, и входить в SAN сертификата kube-apiserver. В примере `api.my-first-cluster.example.com` замените на фактическое имя API вашего стенда.
 
@@ -819,7 +848,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 У kubelet в этом руководстве DNS-сервер `29.64.0.10`, а домен кластера — `cluster.local`. Эти же значения должны стоять в Service `kube-dns` и в зоне `kubernetes` Corefile соответственно. CoreDNS читает данные о Services и endpoints через API, поэтому устанавливаем его после проверки Cilium.
 
-Если вы проходили предыдущую версию руководства, повторите [загрузку конфигурации kubelet](#25-загрузка-конфигурации-в-кластер) перед `kubeadm join`, чтобы новые узлы получили эти параметры из `kubelet-config`.
+Перед `kubeadm join` настройте локальный `/var/lib/kubelet/config-custom.yaml` на каждом новом узле. Работающий kubelet читает из него DNS-параметры, заданные в шаге настройки.
 
 Сохраните `coredns-values.yaml`. `dnsPolicy: Default` позволяет CoreDNS пересылать внешние запросы резолверу ноды. В конфигурации kubelet из статьи это `/run/systemd/resolve/resolv.conf`. Toleration допускает DNS на узел с `control-plane:NoSchedule`, сохраняя taint для остальных нагрузок. Для первичной установки задаём одну реплику. При rolling update контроллер с `maxUnavailable: 0` дождётся готовности новой реплики перед удалением старой. `pods verified` включает проверку существования пода для DNS-записей с его IP.
 
@@ -898,6 +927,11 @@ import { AaaBug } from '@site/src/components/AaaBug'
     spec:
       dnsPolicy: ClusterFirst
       restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
       tolerations:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
@@ -905,6 +939,10 @@ import { AaaBug } from '@site/src/components/AaaBug'
       containers:
         - name: dns
           image: ${CUSTOM_VALUE.baseDockerRegistry.value}/e2e-test-images/agnhost:2.39
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
     EOF
 
     kubectl -n default wait --for=condition=Ready pod/dns-check --timeout=2m

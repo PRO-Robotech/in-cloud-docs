@@ -3,6 +3,8 @@ import {KUBE_API_ARGS}          from '@site/src/constants/kubernetes/kubeAPIArgs
 import dedent                   from 'ts-dedent'
 import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
 import { PORTS }                from '@site/src/constants/kubernetes/ports'
+import { CONTROL_PLANE_KUBELET_ARGS } from '@site/src/constants/kubernetes/kubeletConfigData'
+import { formatKubeadmArgs } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
 
 
 <details>
@@ -10,7 +12,7 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
 
 Create the same control plane patches on the joining node before kubeadm generates its static Pod manifests.
 
-  Enter a valid token from the control plane. If the previous one expired, create a fresh one with `kubeadm token create`. Use the certificate key printed by the upload-certs phase.
+  On a working control-plane node, run `kubeadm token create --kubeconfig=/etc/kubernetes/super-admin.conf --print-join-command`. Enter the token after `--token` and the CA public key hash after `--discovery-token-ca-cert-hash`, including the `sha256:` prefix. Use the certificate key printed by the upload-certs phase.
 
   <h4>Environment variables for configuration file template</h4>
   <CodeBlock language="bash">
@@ -19,6 +21,7 @@ Create the same control plane patches on the joining node before kubeadm generat
         export CLUSTER_API_ENDPOINT=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
         read -r -p "Certificate upload key: " CERTIFICATE_UPLOAD_KEY
         read -r -p "Bootstrap token: " BOOTSTRAP_TOKEN
+        read -r -p "CA public key hash (sha256:...): " CA_CERT_HASH
 
       `}
   </CodeBlock>
@@ -35,6 +38,8 @@ Create the same control plane patches on the joining node before kubeadm generat
         directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
       nodeRegistration:
         criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
+        kubeletExtraArgs:
+          ${formatKubeadmArgs(CONTROL_PLANE_KUBELET_ARGS)}
       controlPlane:
         localAPIEndpoint:
           advertiseAddress: $\{MACHINE_LOCAL_ADDRESS}
@@ -43,7 +48,8 @@ Create the same control plane patches on the joining node before kubeadm generat
       discovery:
         bootstrapToken:
           apiServerEndpoint: $\{CLUSTER_API_ENDPOINT}:${KUBE_API_ARGS.securePort.value}
-          unsafeSkipCAVerification: true
+          caCertHashes:
+            - "$\{CA_CERT_HASH}"
           token: "$\{BOOTSTRAP_TOKEN}"
       EOF
     `}

@@ -12,7 +12,7 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 This section describes the instructions for uploading the current `Kubeadm` and `Kubelet` configuration to the Kubernetes control plane as a `ConfigMap` resource. This approach simplifies managing configuration changes for Kubernetes nodes, covering both `worker` and `master` nodes.
 :::
 
-The ConfigMap stores the same `v1beta4` `ClusterConfiguration` as the initialization template. The `kubelet-config` ConfigMap supplies kubeadm with cluster-wide defaults. It does not replace the `config-custom.yaml` file selected by the local systemd drop-in.
+The ConfigMap stores the same `v1beta4` `ClusterConfiguration` as the initialization template. The `kubelet-config` ConfigMap supplies kubeadm with cluster-wide defaults. The running kubelet reads the local `config-custom.yaml` file. Apply DNS changes to that file on each node and restart the service.
 
 <Tabs groupId="install-type">
 

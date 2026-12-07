@@ -44,6 +44,9 @@ import dedent from 'ts-dedent'
     DNS.4 = kubernetes.default.svc.$\{CLUSTER_DOMAIN}
     DNS.5 = $\{FULL_HOST_NAME}
     DNS.6 = $\{CLUSTER_API_ENDPOINT}
+    DNS.7 = api-int.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    DNS.8 = api.${CUSTOM_VALUE.clusterName.value}.internal
+    DNS.9 = api-int.${CUSTOM_VALUE.clusterName.value}.internal
     IP.1  = ${CUSTOM_VALUE.virtualMachineLocalAddress.value}
     IP.2  = 127.0.0.1
     IP.3  = ${CUSTOM_VALUE.kubernetesDefaultInternalAddress.value}

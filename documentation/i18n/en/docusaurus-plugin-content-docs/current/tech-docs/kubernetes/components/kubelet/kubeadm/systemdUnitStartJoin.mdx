@@ -3,35 +3,13 @@ import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
-> This command starts the Kubelet service as part of a dedicated Kubeadm utility phase.
+With the default local mode in Kubernetes 1.34, run the complete control-plane join. Kubeadm starts kubelet, adds local etcd, waits for TLS bootstrap through the new local API server, and then marks the node as a control-plane node. The two middle phases are internal to the full command. Prepare [the kubelet unit and configuration](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) and the control-plane join configuration first.
 
-:::warning Note
-This section depends on the following sections:
-- [Kubeadm Configs](/tech-docs/kubernetes/components/kubeadm/lifecycleSettings.mdx).
-- [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings).
-:::
-
-<h4>Start kubelet</h4>
 <CodeBlock language="bash">
   {dedent`
-    kubeadm join phase kubelet-start \\
+    kubeadm join \\
       --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
   `}
 </CodeBlock>
-
-:::note Command output
-<CodeBlock language="bash">
-  {dedent`
-    [preflight] Reading configuration from the cluster...
-    [preflight] FYI: You can look at this config file with 'kubectl -n kube-system get cm kubeadm-config -o yaml'
-    [kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/config.yaml"
-    [kubelet-start] Writing kubelet environment file with flags to file "/var/lib/kubelet/kubeadm-flags.env"
-    [kubelet-start] Starting the kubelet
-    [kubelet-check] Waiting for a healthy kubelet at http://127.0.0.1:10248/healthz. This can take up to 4m0s
-    [kubelet-check] The kubelet is healthy after 502.252318ms
-    [kubelet-start] Waiting for the kubelet to perform the TLS Bootstrap
-  `}
-</CodeBlock>
-:::
 
 <VerifyCustomConfig />
