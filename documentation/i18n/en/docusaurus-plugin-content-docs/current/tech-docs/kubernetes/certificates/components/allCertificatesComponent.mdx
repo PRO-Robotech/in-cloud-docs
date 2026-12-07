@@ -5,9 +5,7 @@ title: "5.2.2.2. Certificates"
 
 import AllCertificatesAppsInitComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/allCertificatesAppsInitComponent.mdx'
 import AllCertificatesAppsJoinComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/allCertificatesAppsJoinComponent.mdx'
-import { METRICS_CERTIFICATES } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
-import CodeBlock from '@theme/CodeBlock'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -17,42 +15,30 @@ import Tabs from '@theme/Tabs'
 
 > This section generates the certificates required for various Kubernetes components (API server, kubelet, controller-manager, etc.).
 
+<div id="metrics-proxy-certificates" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <Tabs groupId="phase">
+    <TabItem value="init" label="Init">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Creating application certificates</p>
+            <p className="obligatory-note-orange">● Required</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsInitComponent />
+      </details>
+    </TabItem>
 
-<Tabs groupId="phase">
-  <TabItem value="init" label="Init">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Creating application certificates</p>
-          <p className="obligatory-note-orange">● Required</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsInitComponent />
-    </details>
-  </TabItem>
-
-  <TabItem value="join" label="Join">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Creating application certificates</p>
-          <p className="obligatory-note-orange">● Required</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsJoinComponent />
-    </details>
-  </TabItem>
-</Tabs>
-
-#### TLS certificates for metrics {#metrics-proxy-certificates}
-
-Run these commands as root on each control-plane node after obtaining `ca.crt` and `ca.key` in `/etc/kubernetes/pki`. The commands sign the certificates with the Kubernetes CA and save the certificates and keys in the same directory.
-
-- kube-controller-manager uses `controller-manager-server.crt` and kube-scheduler uses `scheduler-server.crt` for their HTTPS endpoints, including metrics.
-- kube-rbac-proxy uses `rbac-proxy-server.crt` on its metrics port.
-- kube-rbac-proxy uses `rbac-proxy-client.crt` with common name `system:kube-rbac-proxy` to authenticate to kube-apiserver and the HTTPS endpoints of kube-controller-manager and kube-scheduler. The proxy uses `/etc/kubernetes/pki/ca.crt` to verify those components' certificates.
-
-<details>
-  <summary>Issue certificates</summary>
-  <CodeBlock language="bash">{METRICS_CERTIFICATES}</CodeBlock>
-</details>
+    <TabItem value="join" label="Join">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Creating application certificates</p>
+            <p className="obligatory-note-orange">● Required</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsJoinComponent />
+      </details>
+    </TabItem>
+  </Tabs>
+</div>

@@ -55,51 +55,64 @@ const CONTROL_PLANE_SETUP = dedent`
   trap 'rm -rf -- "$tmp"' EXIT
 `
 
-export const METRICS_CERTIFICATES = dedent`
-  (
-    ${CONTROL_PLANE_SETUP}
-    cluster_name=\${CLUSTER_NAME:-${CUSTOM_VALUE.clusterName.value}}
+function metricsCertificate(
+  name: string,
+  subject: string,
+  serverName?: string,
+  includeClusterFqdn = false,
+) {
+  const clusterName = serverName
+    ? 'cluster_name=${CLUSTER_NAME:-' + CUSTOM_VALUE.clusterName.value + '}'
+    : ''
+  const dnsName = `$cluster_name-${serverName}`
+  const verify = serverName
+    ? `-purpose sslserver -verify_hostname "${dnsName}" -verify_ip 127.0.0.1`
+    : '-purpose sslclient'
+  const extensions = serverName
+    ? dedent`
+        keyUsage = critical, keyEncipherment, dataEncipherment
+        extendedKeyUsage = serverAuth
+        subjectAltName = DNS:${dnsName},DNS:${dnsName}.kube-system,DNS:${dnsName}.kube-system.svc,IP:127.0.0.1${includeClusterFqdn ? `,DNS:${dnsName}.kube-system.svc.cluster.local` : ''}
+      `
+    : dedent`
+        keyUsage = critical, digitalSignature, keyEncipherment
+        extendedKeyUsage = clientAuth
+      `
 
-    issue_certificate() {
-      local name=$1 subject=$2 ca=$3 purpose=$4 extensions=$5
-      shift 5
-      if [[ -s $name.crt && -s $name.key ]] &&
-        openssl verify -purpose "$purpose" -CAfile "$ca.crt" "$@" "$name.crt" >/dev/null 2>&1 &&
-        [[ $(openssl x509 -in "$name.crt" -noout -subject -nameopt RFC2253) == "subject=CN=$subject" ]] &&
-        [[ $(openssl x509 -in "$name.crt" -noout -pubkey) == "$(openssl pkey -in "$name.key" -pubout)" ]]; then
-        return
+  return dedent`
+    (
+      ${CONTROL_PLANE_SETUP}
+      ${clusterName}
+      cert="$pki/${name}"
+      subject='${subject}'
+
+      if [[ -s $cert.crt && -s $cert.key ]] &&
+        openssl verify ${verify} -CAfile "$pki/ca.crt" "$cert.crt" >/dev/null 2>&1 &&
+        [[ $(openssl x509 -in "$cert.crt" -noout -subject -nameopt RFC2253) == "subject=CN=$subject" ]] &&
+        [[ $(openssl x509 -in "$cert.crt" -noout -pubkey) == "$(openssl pkey -in "$cert.key" -pubout)" ]]; then
+        exit 0
       fi
-      printf '%s\\n' "$extensions" > "$tmp/extensions.cnf"
+
+      cat > "$tmp/extensions.cnf" <<EOF
+    ${extensions}
+    EOF
       openssl genrsa -out "$tmp/leaf.key" 2048
       openssl req -new -key "$tmp/leaf.key" -subj "/CN=$subject" -out "$tmp/leaf.csr"
-      openssl x509 -req -in "$tmp/leaf.csr" -CA "$ca.crt" -CAkey "$ca.key" \\
+      openssl x509 -req -in "$tmp/leaf.csr" -CA "$pki/ca.crt" -CAkey "$pki/ca.key" \\
         -set_serial "0x$(openssl rand -hex 16)" -days 365 -sha256 \\
         -extfile "$tmp/extensions.cnf" -out "$tmp/leaf.crt"
-      install -m 0600 "$tmp/leaf.key" "$name.key"
-      install -m 0644 "$tmp/leaf.crt" "$name.crt"
-    }
+      install -m 0600 "$tmp/leaf.key" "$cert.key"
+      install -m 0644 "$tmp/leaf.crt" "$cert.crt"
+    )
+  `
+}
 
-    server_extensions() {
-      printf '%s\\n' 'keyUsage = critical, keyEncipherment, dataEncipherment' \\
-        'extendedKeyUsage = serverAuth' "subjectAltName = $1"
-    }
-
-    component_sans() {
-      local name=$cluster_name-$1
-      printf '%s' "DNS:$name,DNS:$name.kube-system,DNS:$name.kube-system.svc,IP:127.0.0.1"
-    }
-
-    issue_certificate "$pki/controller-manager-server" system:kube-controller-manager-server "$pki/ca" sslserver \\
-      "$(server_extensions "$(component_sans controller-manager)")" -verify_hostname "$cluster_name-controller-manager" -verify_ip 127.0.0.1
-    issue_certificate "$pki/scheduler-server" system:kube-scheduler-server "$pki/ca" sslserver \\
-      "$(server_extensions "$(component_sans scheduler),DNS:$cluster_name-scheduler.kube-system.svc.cluster.local")" \\
-      -verify_hostname "$cluster_name-scheduler" -verify_ip 127.0.0.1
-    issue_certificate "$pki/rbac-proxy-server" system:kube-rbac-proxy "$pki/ca" sslserver \\
-      "$(server_extensions "$(component_sans rbac-proxy)")" -verify_hostname "$cluster_name-rbac-proxy" -verify_ip 127.0.0.1
-    issue_certificate "$pki/rbac-proxy-client" system:kube-rbac-proxy "$pki/ca" sslclient \\
-      "$(printf '%s\\n' 'keyUsage = critical, digitalSignature, keyEncipherment' 'extendedKeyUsage = clientAuth')"
-  )
-`
+export const METRICS_CERTIFICATE_SCRIPTS = {
+  'controller-manager-server': metricsCertificate('controller-manager-server', 'system:kube-controller-manager-server', 'controller-manager'),
+  'scheduler-server': metricsCertificate('scheduler-server', 'system:kube-scheduler-server', 'scheduler', true),
+  'rbac-proxy-server': metricsCertificate('rbac-proxy-server', 'system:kube-rbac-proxy', 'rbac-proxy'),
+  'rbac-proxy-client': metricsCertificate('rbac-proxy-client', 'system:kube-rbac-proxy'),
+}
 
 export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
   (

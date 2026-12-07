@@ -7,6 +7,7 @@ import ETCDClientETCDMain from '@site/i18n/en/docusaurus-plugin-content-docs/cur
 import ETCDServerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/components/etcdServer/main.mdx'
 import ETCDPeerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/components/etcdPeer/main.mdx'
 
+import { metricsCertificateTabs } from '@site/src/components/commonBlocks/MetricsCertificateTabs'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -91,4 +92,5 @@ import Tabs from '@theme/Tabs'
       <ETCDPeerMain />
     </details>
   </TabItem>
+  {metricsCertificateTabs('en')}
 </Tabs>

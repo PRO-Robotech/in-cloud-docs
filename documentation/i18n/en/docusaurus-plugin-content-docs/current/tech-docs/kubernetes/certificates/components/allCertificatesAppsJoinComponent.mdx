@@ -18,6 +18,7 @@ import JoinAllCertsGen from '@site/i18n/en/docusaurus-plugin-content-docs/curren
 
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
+import { metricsCertificateTabs } from '@site/src/components/commonBlocks/MetricsCertificateTabs'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -174,4 +175,5 @@ import Tabs from '@theme/Tabs'
       </Tabs>
     </details>
   </TabItem>
+  {metricsCertificateTabs('en')}
 </Tabs>

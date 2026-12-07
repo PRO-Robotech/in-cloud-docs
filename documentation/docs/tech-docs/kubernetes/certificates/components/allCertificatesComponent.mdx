@@ -5,9 +5,7 @@ title: "5.2.2.2. Сертификаты"
 
 import AllCertificatesAppsInitComponent from '@site/docs/tech-docs/kubernetes/certificates/components/allCertificatesAppsInitComponent.mdx'
 import AllCertificatesAppsJoinComponent from '@site/docs/tech-docs/kubernetes/certificates/components/allCertificatesAppsJoinComponent.mdx'
-import { METRICS_CERTIFICATES } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
-import CodeBlock from '@theme/CodeBlock'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -17,42 +15,30 @@ import Tabs from '@theme/Tabs'
 
 > В этом разделе формируются сертификаты, необходимые для различных компонентов Kubernetes (API-сервер, kubelet, controller-manager и др.).
 
+<div id="metrics-proxy-certificates" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <Tabs groupId="phase">
+    <TabItem value="init" label="Init">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
+            <p className="obligatory-note-orange">● Обязателен к применению</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsInitComponent />
+      </details>
+    </TabItem>
 
-<Tabs groupId="phase">
-  <TabItem value="init" label="Init">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsInitComponent />
-    </details>
-  </TabItem>
-
-  <TabItem value="join" label="Join">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsJoinComponent />
-    </details>
-  </TabItem>
-</Tabs>
-
-#### TLS-сертификаты для метрик {#metrics-proxy-certificates}
-
-На каждом управляющем узле выполните команды с правами root после получения `ca.crt` и `ca.key` в `/etc/kubernetes/pki`. Команды подписывают сертификаты с помощью CA Kubernetes и сохраняют их вместе с ключами в этом же каталоге.
-
-- kube-controller-manager использует `controller-manager-server.crt`, а kube-scheduler использует `scheduler-server.crt` для своих HTTPS-эндпоинтов, включая метрики.
-- kube-rbac-proxy использует `rbac-proxy-server.crt` на своём порту метрик.
-- kube-rbac-proxy использует `rbac-proxy-client.crt` с CN `system:kube-rbac-proxy` для аутентификации перед kube-apiserver и HTTPS-эндпоинтами kube-controller-manager и kube-scheduler. Прокси проверяет сертификаты этих компонентов по `/etc/kubernetes/pki/ca.crt`.
-
-<details>
-  <summary>Выпуск сертификатов</summary>
-  <CodeBlock language="bash">{METRICS_CERTIFICATES}</CodeBlock>
-</details>
+    <TabItem value="join" label="Join">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
+            <p className="obligatory-note-orange">● Обязателен к применению</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsJoinComponent />
+      </details>
+    </TabItem>
+  </Tabs>
+</div>
