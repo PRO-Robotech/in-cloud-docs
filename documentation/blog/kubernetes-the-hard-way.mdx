@@ -14,7 +14,7 @@ import { PORTS } from '@site/src/constants/kubernetes/ports'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
 import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-import { INFRA_CONTROL_PLANE_PREPARATION } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
+import { INFRA_CONTROL_PLANE_PREPARATION, METRICS_PROXY_RBAC } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
 import {
   AllInstallComponent,
@@ -758,7 +758,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 > Установите Cilium и CoreDNS до подключения воркеров. Выполняйте команды на первой ноде управляющего контура нового IPv4-стенда без CNI и `kube-proxy`. Понадобятся `kubectl`, Helm 3 и доступ к `super-admin.conf`.
 
 <details id="инициализация-узла-и-доступ-к-метрикам">
-  <summary>Подготовка управляющего узла</summary>
+  <summary>Подготовка к установке сети</summary>
 
 На стенде без cloud-controller-manager kubelet задаёт стабильный `provider-id` из `machine-id`. После регистрации узла снимите taint инициализации внешнего провайдера. Когда API поднимется, примените RBAC для прокси метрик.
 
@@ -770,7 +770,9 @@ import { AaaBug } from '@site/src/components/AaaBug'
         kubectl taint node "$node" node.cloudprovider.kubernetes.io/uninitialized:NoSchedule-
       fi
     done
-    kubectl apply -f /etc/kubernetes/infra-metrics-rbac.yaml
+    kubectl apply -f - <<'EOF'
+    ${METRICS_PROXY_RBAC}
+    EOF
   `}
 </CodeBlock>
 

@@ -2,6 +2,42 @@ import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from './customValue'
 import { YANDEX_KUBERNETES_AUDIT_POLICY } from './kubernetesAudit'
 
+export const METRICS_PROXY_RBAC = dedent`
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRoleBinding
+  metadata:
+    name: kube-rbac-proxy-auth-delegator
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: system:auth-delegator
+  subjects:
+    - apiGroup: rbac.authorization.k8s.io
+      kind: User
+      name: system:kube-rbac-proxy
+  ---
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRole
+  metadata:
+    name: kube-rbac-proxy-metrics
+  rules:
+    - nonResourceURLs: [/metrics]
+      verbs: [get]
+  ---
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRoleBinding
+  metadata:
+    name: kube-rbac-proxy-metrics
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: kube-rbac-proxy-metrics
+  subjects:
+    - apiGroup: rbac.authorization.k8s.io
+      kind: User
+      name: system:kube-rbac-proxy
+`
+
 export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
   (
     set -euo pipefail
@@ -109,43 +145,6 @@ export const INFRA_CONTROL_PLANE_PREPARATION = dedent`
   current-context: my-context
   EOF
     install -m 0644 "$tmp/rbac-proxy.conf" "$kube_dir/rbac-proxy.conf"
-
-    cat > "$tmp/infra-metrics-rbac.yaml" <<'EOF'
-  apiVersion: rbac.authorization.k8s.io/v1
-  kind: ClusterRoleBinding
-  metadata:
-    name: kube-rbac-proxy-auth-delegator
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: system:auth-delegator
-  subjects:
-    - apiGroup: rbac.authorization.k8s.io
-      kind: User
-      name: system:kube-rbac-proxy
-  ---
-  apiVersion: rbac.authorization.k8s.io/v1
-  kind: ClusterRole
-  metadata:
-    name: kube-rbac-proxy-metrics
-  rules:
-    - nonResourceURLs: [/metrics]
-      verbs: [get]
-  ---
-  apiVersion: rbac.authorization.k8s.io/v1
-  kind: ClusterRoleBinding
-  metadata:
-    name: kube-rbac-proxy-metrics
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: kube-rbac-proxy-metrics
-  subjects:
-    - apiGroup: rbac.authorization.k8s.io
-      kind: User
-      name: system:kube-rbac-proxy
-  EOF
-    install -m 0644 "$tmp/infra-metrics-rbac.yaml" "$kube_dir/infra-metrics-rbac.yaml"
 
     cat > "$tmp/cp-rootless.sh" <<'EOF'
   #!/bin/sh

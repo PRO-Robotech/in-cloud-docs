@@ -14,7 +14,7 @@ import { PORTS } from '@site/src/constants/kubernetes/ports'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
 import { INFRA_CONTROL_PLANE_PATCHES } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-import { INFRA_CONTROL_PLANE_PREPARATION } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
+import { INFRA_CONTROL_PLANE_PREPARATION, METRICS_PROXY_RBAC } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
 import {
   AllInstallComponent,
@@ -758,7 +758,7 @@ When adding another control-plane node, the `kubeadm join` command in step 22 st
 > Install Cilium and CoreDNS before joining workers. Run these commands on the first control-plane node of a fresh IPv4 lab without a CNI or `kube-proxy`. You need `kubectl`, Helm 3, and access to `super-admin.conf`.
 
 <details id="initialize-the-node-and-authorize-metrics-access">
-  <summary>Prepare the control-plane node</summary>
+  <summary>Prepare for network installation</summary>
 
 In this lab without a cloud-controller-manager, the kubelet sets a stable `provider-id` from `machine-id`. After the node registers, remove the external provider's initialization taint. Apply RBAC for the metrics proxies once the API is up.
 
@@ -770,7 +770,9 @@ In this lab without a cloud-controller-manager, the kubelet sets a stable `provi
         kubectl taint node "$node" node.cloudprovider.kubernetes.io/uninitialized:NoSchedule-
       fi
     done
-    kubectl apply -f /etc/kubernetes/infra-metrics-rbac.yaml
+    kubectl apply -f - <<'EOF'
+    ${METRICS_PROXY_RBAC}
+    EOF
   `}
 </CodeBlock>
 
