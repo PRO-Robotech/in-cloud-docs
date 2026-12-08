@@ -1,0 +1,10 @@
+import Openssl from '@site/docs/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyServer/openssl.mdx'
+import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
+import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
+
+> **Назначение.** Серверный сертификат kube-rbac-proxy для TLS на порту метрик. Его подписывает CA Kubernetes.
+
+В режимах Hard Way и kubeadm выполните команды с правами root на каждом управляющем узле после получения `ca.crt` и `ca.key` Kubernetes.
+
+<Openssl />
+<CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesRbacProxyServer.crtPath} certDisplayName="rbac-proxy-server" caDisplayName="kubernetes" />

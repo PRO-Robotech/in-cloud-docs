@@ -1,11 +1,12 @@
 import AllStaticPodsCPInitComponent from '@site/docs/tech-docs/kubernetes/components/allStaticPodsCPInitComponent.mdx'
 import AllStaticPodsCPJoinComponent from '@site/docs/tech-docs/kubernetes/components/allStaticPodsCPJoinComponent.mdx'
 import { formatKubeadmPatchCommand } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-import { STATIC_POD_HOST_FILES } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
+import { RBAC_PROXY_KUBECONFIG, STATIC_POD_FILE_PERMISSIONS } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
 
 import CodeBlock from '@theme/CodeBlock'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
+import dedent from 'ts-dedent'
 
 <details id="infra-bootstrap-files" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
   <summary>
@@ -15,9 +16,44 @@ import Tabs from '@theme/Tabs'
     </div>
   </summary>
 
-  На каждом управляющем узле выполните команды с правами root после [настройки политик kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies) и [выпуска сертификатов для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates), включая сертификаты во вкладках **kube-rbac-proxy server** и **kube-rbac-proxy client**. Выполните команды до создания манифестов и запуска kubelet. Они создают `/etc/kubernetes/rbac-proxy.conf` и настраивают права доступа к файлам статических подов.
+  На каждом управляющем узле выполните команды с правами root после [настройки политик kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies) и [выпуска сертификатов для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates), включая **kube-rbac-proxy server** и **kube-rbac-proxy client**. Подготовьте файлы до создания манифестов и запуска kubelet.
 
-  <CodeBlock language="bash">{STATIC_POD_HOST_FILES}</CodeBlock>
+  <h4>Создание kubeconfig для kube-rbac-proxy</h4>
+
+  <CodeBlock language="bash">
+    {dedent`
+      cat <<'EOF' > /etc/kubernetes/rbac-proxy.conf
+      ${RBAC_PROXY_KUBECONFIG}
+      EOF
+    `}
+  </CodeBlock>
+
+  <h4>Права доступа к файлам статических подов</h4>
+
+  <CodeBlock language="bash">
+    {dedent`
+      install -d -m 0755 /etc/tmpfiles.d
+      cat <<'EOF' > /etc/tmpfiles.d/kubernetes-static-pods.conf
+      ${STATIC_POD_FILE_PERMISSIONS}
+      EOF
+      systemd-tmpfiles --create /etc/tmpfiles.d/kubernetes-static-pods.conf
+    `}
+  </CodeBlock>
+
+  <h4>Применение прав при запуске kubelet</h4>
+
+  Kubeadm создаёт часть файлов после подготовки узла. Настройте повторное применение прав перед каждым запуском kubelet.
+
+  <CodeBlock language="bash">
+    {dedent`
+      install -d -m 0755 /etc/systemd/system/kubelet.service.d
+      cat <<'EOF' > /etc/systemd/system/kubelet.service.d/20-cp-rootless.conf
+      [Service]
+      ExecStartPre=-/usr/bin/systemd-tmpfiles --create /etc/tmpfiles.d/kubernetes-static-pods.conf
+      EOF
+      systemctl daemon-reload
+    `}
+  </CodeBlock>
 
   Когда kube-apiserver будет готов, [выдайте права прокси метрик](/blog/kubernetes-the-hard-way#metrics-proxy-rbac).
 </details>

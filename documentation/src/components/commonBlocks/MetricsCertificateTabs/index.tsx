@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react'
+import React from 'react'
 import CodeBlock from '@theme/CodeBlock'
 import TabItem from '@theme/TabItem'
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
@@ -10,7 +10,7 @@ type Locale = 'ru' | 'en'
 const certificates: {
   name: keyof typeof METRICS_CERTIFICATE_SCRIPTS
   label: string
-  purpose: Record<Locale, ReactNode>
+  purpose: Record<Locale, string>
 }[] = [
   {
     name: 'controller-manager-server',
@@ -26,34 +26,6 @@ const certificates: {
     purpose: {
       ru: 'Серверный сертификат kube-scheduler для HTTPS-эндпоинтов, включая метрики.',
       en: 'The kube-scheduler server certificate for HTTPS endpoints, including metrics.',
-    },
-  },
-  {
-    name: 'rbac-proxy-server',
-    label: 'kube-rbac-proxy server',
-    purpose: {
-      ru: 'Серверный сертификат kube-rbac-proxy на порту метрик.',
-      en: 'The kube-rbac-proxy server certificate for its metrics port.',
-    },
-  },
-  {
-    name: 'rbac-proxy-client',
-    label: 'kube-rbac-proxy client',
-    purpose: {
-      ru: (
-        <>
-          Клиентский сертификат с CN <code>system:kube-rbac-proxy</code> для аутентификации перед kube-apiserver и
-          HTTPS-эндпоинтами kube-controller-manager и kube-scheduler. Прокси проверяет сертификаты этих компонентов по{' '}
-          <code>/etc/kubernetes/pki/ca.crt</code>.
-        </>
-      ),
-      en: (
-        <>
-          The client certificate has the common name <code>system:kube-rbac-proxy</code> and authenticates the proxy to
-          kube-apiserver and the HTTPS endpoints of kube-controller-manager and kube-scheduler. The proxy verifies their
-          certificates against <code>/etc/kubernetes/pki/ca.crt</code>.
-        </>
-      ),
     },
   },
 ]

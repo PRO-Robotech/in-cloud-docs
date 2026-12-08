@@ -57,26 +57,17 @@ const CONTROL_PLANE_SETUP = dedent`
 function metricsCertificate(
   name: string,
   subject: string,
-  serverName?: string,
+  serverName: string,
   includeClusterFqdn = false,
 ) {
-  const clusterName = serverName
-    ? 'cluster_name=${CLUSTER_NAME:-' + CUSTOM_VALUE.clusterName.value + '}'
-    : ''
+  const clusterName = 'cluster_name=${CLUSTER_NAME:-' + CUSTOM_VALUE.clusterName.value + '}'
   const dnsName = `$cluster_name-${serverName}`
-  const verify = serverName
-    ? `-purpose sslserver -verify_hostname "${dnsName}" -verify_ip 127.0.0.1`
-    : '-purpose sslclient'
-  const extensions = serverName
-    ? dedent`
-        keyUsage = critical, keyEncipherment, dataEncipherment
-        extendedKeyUsage = serverAuth
-        subjectAltName = DNS:${dnsName},DNS:${dnsName}.kube-system,DNS:${dnsName}.kube-system.svc,IP:127.0.0.1${includeClusterFqdn ? `,DNS:${dnsName}.kube-system.svc.cluster.local` : ''}
-      `
-    : dedent`
-        keyUsage = critical, digitalSignature, keyEncipherment
-        extendedKeyUsage = clientAuth
-      `
+  const verify = `-purpose sslserver -verify_hostname "${dnsName}" -verify_ip 127.0.0.1`
+  const extensions = dedent`
+    keyUsage = critical, keyEncipherment, dataEncipherment
+    extendedKeyUsage = serverAuth
+    subjectAltName = DNS:${dnsName},DNS:${dnsName}.kube-system,DNS:${dnsName}.kube-system.svc,IP:127.0.0.1${includeClusterFqdn ? `,DNS:${dnsName}.kube-system.svc.cluster.local` : ''}
+  `
 
   return dedent`
     (
@@ -109,29 +100,9 @@ function metricsCertificate(
 export const METRICS_CERTIFICATE_SCRIPTS = {
   'controller-manager-server': metricsCertificate('controller-manager-server', 'system:kube-controller-manager-server', 'controller-manager'),
   'scheduler-server': metricsCertificate('scheduler-server', 'system:kube-scheduler-server', 'scheduler', true),
-  'rbac-proxy-server': metricsCertificate('rbac-proxy-server', 'system:kube-rbac-proxy', 'rbac-proxy'),
-  'rbac-proxy-client': metricsCertificate('rbac-proxy-client', 'system:kube-rbac-proxy'),
 }
 
-export const STATIC_POD_HOST_FILES = dedent`
-  (
-    ${CONTROL_PLANE_SETUP}
-
-    for file in "$kube_dir/admission/admission-config.yaml" "${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}"; do
-      if [[ ! -s $file ]]; then
-        printf 'Missing or empty %s. Configure the kube-apiserver policies in step 9.\\n' "$file" >&2
-        exit 1
-      fi
-    done
-
-    for file in "$pki"/{controller-manager-server,scheduler-server,rbac-proxy-server,rbac-proxy-client}.{crt,key}; do
-      if [[ ! -s $file ]]; then
-        printf 'Missing or empty %s. Run step 13 to issue metrics TLS certificates.\\n' "$file" >&2
-        exit 1
-      fi
-    done
-
-    cat > "$tmp/rbac-proxy.conf" <<'EOF'
+export const RBAC_PROXY_KUBECONFIG = dedent`
   apiVersion: v1
   kind: Config
   preferences: {}
@@ -151,55 +122,37 @@ export const STATIC_POD_HOST_FILES = dedent`
         cluster: my-cluster
         user: my-user
   current-context: my-context
-  EOF
-    install -m 0644 "$tmp/rbac-proxy.conf" "$kube_dir/rbac-proxy.conf"
+`
 
-    cat > "$tmp/cp-rootless.sh" <<'EOF'
-  #!/bin/sh
-  set -eu
-  pki=/etc/kubernetes/pki
+export const STATIC_POD_FILE_PERMISSIONS = dedent`
+  #Type Path                                              Mode User  Group Age
+  z    /etc/kubernetes                                   0755 -     -     -
+  z    /etc/kubernetes/pki                               0755 -     -     -
+  z    /etc/kubernetes/pki/etcd                          0755 -     -     -
+  z    /etc/kubernetes/admission                         0755 -     -     -
+  z    /etc/kubernetes/pki/*.crt                         0644 0     0     -
+  z    /etc/kubernetes/pki/etcd/*.crt                    0644 0     0     -
+  z    /etc/kubernetes/pki/sa.pub                        0644 0     0     -
+  z    /etc/kubernetes/rbac-proxy.conf                   0644 0     0     -
 
-  own() {
-    owner=$1 mode=$2
-    shift 2
-    for file in "$@"; do
-      if [ -f "$file" ]; then
-        chown "$owner" "$file"
-        chmod "$mode" "$file"
-      fi
-    done
-  }
+  d    /var/lib/etcd                                     0700 65010 65010 -
+  Z    /var/lib/etcd                                     -    65010 65010 -
+  z    /etc/kubernetes/pki/etcd/server.key               0600 65010 65010 -
+  z    /etc/kubernetes/pki/etcd/peer.key                 0600 65010 65010 -
 
-  for directory in /etc/kubernetes "$pki" "$pki/etcd" /etc/kubernetes/admission; do
-    if [ -d "$directory" ]; then chmod 0755 "$directory"; fi
-  done
-  own 0:0 0644 "$pki"/*.crt "$pki"/etcd/*.crt "$pki/sa.pub"
+  d    /var/log/kubernetes/audit                         0750 65011 65011 -
+  Z    /var/log/kubernetes/audit                         -    65011 65011 -
+  z    /etc/kubernetes/pki/apiserver.key                 0600 65011 65011 -
+  z    /etc/kubernetes/pki/apiserver-etcd-client.key     0600 65011 65011 -
+  z    /etc/kubernetes/pki/apiserver-kubelet-client.key  0600 65011 65011 -
+  z    /etc/kubernetes/pki/front-proxy-client.key        0600 65011 65011 -
+  z    /etc/kubernetes/pki/sa.key                        0640 0     65020 -
 
-  install -d -m 0700 -o 65010 -g 65010 /var/lib/etcd
-  chown -R 65010:65010 /var/lib/etcd
-  own 65010:65010 0600 "$pki/etcd/server.key" "$pki/etcd/peer.key"
-
-  install -d -m 0750 -o 65011 -g 65011 /var/log/kubernetes/audit
-  chown -R 65011:65011 /var/log/kubernetes/audit
-  own 65011:65011 0600 "$pki/apiserver.key" "$pki/apiserver-etcd-client.key" \\
-    "$pki/apiserver-kubelet-client.key" "$pki/front-proxy-client.key"
-  own 0:65020 0640 "$pki/sa.key"
-
-  own 65012:65012 0600 "$pki/ca.key" "$pki/controller-manager-server.key" \\
-    /etc/kubernetes/controller-manager.conf
-  own 65013:65013 0600 "$pki/scheduler-server.key" /etc/kubernetes/scheduler.conf
-  own 0:65532 0640 "$pki/rbac-proxy-server.key" "$pki/rbac-proxy-client.key"
-  EOF
-    install -m 0700 "$tmp/cp-rootless.sh" "$kube_dir/cp-rootless.sh"
-
-    cat > "$tmp/20-cp-rootless.conf" <<'EOF'
-  [Service]
-  ExecStartPre=-/bin/sh /etc/kubernetes/cp-rootless.sh
-  EOF
-    install -d -m 0755 /etc/systemd/system/kubelet.service.d
-    install -m 0644 "$tmp/20-cp-rootless.conf" /etc/systemd/system/kubelet.service.d/20-cp-rootless.conf
-    "$kube_dir/cp-rootless.sh"
-
-    systemctl daemon-reload
-  )
+  z    /etc/kubernetes/pki/ca.key                        0600 65012 65012 -
+  z    /etc/kubernetes/pki/controller-manager-server.key 0600 65012 65012 -
+  z    /etc/kubernetes/controller-manager.conf           0600 65012 65012 -
+  z    /etc/kubernetes/pki/scheduler-server.key          0600 65013 65013 -
+  z    /etc/kubernetes/scheduler.conf                    0600 65013 65013 -
+  z    /etc/kubernetes/pki/rbac-proxy-server.key         0640 0     65532 -
+  z    /etc/kubernetes/pki/rbac-proxy-client.key         0640 0     65532 -
 `

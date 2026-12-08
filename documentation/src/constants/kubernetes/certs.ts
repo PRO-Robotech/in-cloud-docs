@@ -83,6 +83,22 @@ export const CERTIFICATES: TCertsItems = {
     keySize: '2048',
     cname: 'front-proxy-client',
   },
+  kubernetesRbacProxyServer: {
+    keyPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/rbac-proxy-server.key`,
+    crtPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/rbac-proxy-server.crt`,
+    csrPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/openssl/csr/rbac-proxy-server.csr`,
+    crtConf: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/openssl/rbac-proxy-server.conf`,
+    keySize: '2048',
+    cname: 'system:kube-rbac-proxy',
+  },
+  kubernetesRbacProxyClient: {
+    keyPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/rbac-proxy-client.key`,
+    crtPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/rbac-proxy-client.crt`,
+    csrPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/openssl/csr/rbac-proxy-client.csr`,
+    crtConf: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/openssl/rbac-proxy-client.conf`,
+    keySize: '2048',
+    cname: 'system:kube-rbac-proxy',
+  },
   kubernetesEtcdClient: {
     keyPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/apiserver-etcd-client.key`,
     crtPath: `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/apiserver-etcd-client.crt`,

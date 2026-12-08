@@ -7,6 +7,8 @@ import ETCDClientETCDMain from '@site/i18n/en/docusaurus-plugin-content-docs/cur
 import ETCDServerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/components/etcdServer/main.mdx'
 import ETCDPeerMain from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/components/etcdPeer/main.mdx'
 
+import RbacProxyServer from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyServer/main.mdx'
+import RbacProxyClient from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyClient/main.mdx'
 import { metricsCertificateTabs } from '@site/src/components/commonBlocks/MetricsCertificateTabs'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
@@ -93,4 +95,24 @@ import Tabs from '@theme/Tabs'
     </details>
   </TabItem>
   {metricsCertificateTabs('en')}
+  <TabItem value="rbac-proxy-server" label="kube-rbac-proxy server">
+    <details open className="custom-gray-block">
+      <summary>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <p style={{ marginBottom: 0 }}>kube-rbac-proxy server</p>
+        </div>
+      </summary>
+      <RbacProxyServer />
+    </details>
+  </TabItem>
+  <TabItem value="rbac-proxy-client" label="kube-rbac-proxy client">
+    <details open className="custom-gray-block">
+      <summary>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <p style={{ marginBottom: 0 }}>kube-rbac-proxy client</p>
+        </div>
+      </summary>
+      <RbacProxyClient />
+    </details>
+  </TabItem>
 </Tabs>
