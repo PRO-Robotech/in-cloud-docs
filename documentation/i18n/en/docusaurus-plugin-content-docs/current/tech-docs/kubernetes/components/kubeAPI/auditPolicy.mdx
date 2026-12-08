@@ -1,20 +1,33 @@
 import dedent from 'ts-dedent'
 import CodeBlock from '@theme/CodeBlock'
-import { AUDIT_POLICY_SETUP } from '@site/docs/tech-docs/kubernetes/components/kubeAPI/auditPolicy.mdx'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import { AUDIT_POLICY_FILE } from '@site/docs/tech-docs/kubernetes/components/kubeAPI/auditPolicy.mdx'
 
 > The audit policy defines which requests to the API Server are logged and with what level of detail. The file is loaded at kube-apiserver startup via `--audit-policy-file`; changes require a restart.
 
-<h3>Component configuration steps</h3>
-
-- Creating the working directory
-- Preparing the audit policy
-
-<h3>Creating the working directory</h3>
+<h3>Create the working directory</h3>
 <CodeBlock language="bash">
   {dedent`
     mkdir -p /etc/kubernetes /var/log/kubernetes/audit
   `}
 </CodeBlock>
 
-<h3>Preparing the audit policy</h3>
-<CodeBlock language="bash">{AUDIT_POLICY_SETUP}</CodeBlock>
+<h3>Working directory permissions</h3>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 /etc/kubernetes
+    chown -R 65011:65011 /var/log/kubernetes/audit
+    chmod 0750 /var/log/kubernetes/audit
+  `}
+</CodeBlock>
+
+<h3>Create the audit policy</h3>
+<CodeBlock language="bash">{AUDIT_POLICY_FILE}</CodeBlock>
+
+<h3>Audit policy file permissions</h3>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}
+    chmod 0644 ${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}
+  `}
+</CodeBlock>

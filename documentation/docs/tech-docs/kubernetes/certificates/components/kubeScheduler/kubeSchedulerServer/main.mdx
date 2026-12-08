@@ -1,23 +1,10 @@
-import TabItem from '@theme/TabItem'
-import Tabs from '@theme/Tabs'
 import Openssl from '@site/docs/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/openssl.mdx'
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 
-> **Назначение:** Серверный сертификат kube-scheduler для TLS на порту метрик и healthz-эндпоинтов. Подписан **kubernetes-ca**. Обратите внимание: kubeadm не управляет этим сертификатом — он создается только в режиме HardWay.
+> **Назначение.** Серверный сертификат обеспечивает TLS на HTTPS-эндпоинтах kube-scheduler, включая метрики.
 
-<Tabs groupId="install-type">
+В Hard Way и kubeadm выполните команды с правами root на каждом управляющем узле после создания или загрузки CA Kubernetes.
 
-  <TabItem value="HardWay">
-    <Openssl />
-    <CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesSchedulerServer.crtPath} certDisplayName="scheduler-server" caDisplayName="kubernetes" />
-  </TabItem>
-
-  <TabItem value="Kubeadm">
-    :::danger
-    Просьба обратить внимание, что kubeadm не управляет данными сертификатами.
-    Используйте HardWay режим
-    :::
-  </TabItem>
-
-</Tabs>
+<Openssl />
+<CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesSchedulerServer.crtPath} certDisplayName="scheduler-server" caDisplayName="kubernetes" />

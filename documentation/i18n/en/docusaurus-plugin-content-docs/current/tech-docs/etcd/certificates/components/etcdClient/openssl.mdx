@@ -42,6 +42,14 @@ import dedent from 'ts-dedent'
   `}
 </CodeBlock>
 
+<h4>Private Key Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.etcdClient.keyPath}
+    chmod 0600 ${CERTIFICATES.etcdClient.keyPath}
+  `}
+</CodeBlock>
+
 <h4>CSR generation</h4>
 <CodeBlock language="bash">
   {dedent`
@@ -68,4 +76,12 @@ import dedent from 'ts-dedent'
       -extensions v3_ext \\
       -extfile ${CERTIFICATES.etcdClient.crtConf}
     `}
+</CodeBlock>
+
+<h4>Certificate Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.etcdClient.crtPath}
+    chmod 0644 ${CERTIFICATES.etcdClient.crtPath}
+  `}
 </CodeBlock>

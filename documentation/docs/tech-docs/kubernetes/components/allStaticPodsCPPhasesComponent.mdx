@@ -1,90 +1,12 @@
 import AllStaticPodsCPInitComponent from '@site/docs/tech-docs/kubernetes/components/allStaticPodsCPInitComponent.mdx'
 import AllStaticPodsCPJoinComponent from '@site/docs/tech-docs/kubernetes/components/allStaticPodsCPJoinComponent.mdx'
-import { formatKubeadmPatchCommand } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
-import { RBAC_PROXY_KUBECONFIG, STATIC_POD_FILE_PERMISSIONS } from '@site/src/constants/kubernetes/infraControlPlanePreparation'
-
-import CodeBlock from '@theme/CodeBlock'
+import Link from '@docusaurus/Link'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
-import dedent from 'ts-dedent'
 
-<details id="infra-bootstrap-files" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
-  <summary>
-    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-      <p style={{ marginBottom: 0 }}>Подготовка файлов для статических подов</p>
-      <p className="obligatory-note-orange">● Обязателен к применению</p>
-    </div>
-  </summary>
-
-  На каждом управляющем узле выполните команды с правами root после [настройки политик kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies) и [выпуска сертификатов для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates), включая **kube-rbac-proxy server** и **kube-rbac-proxy client**. Подготовьте файлы до создания манифестов и запуска kubelet.
-
-  <h4>Создание kubeconfig для kube-rbac-proxy</h4>
-
-  <CodeBlock language="bash">
-    {dedent`
-      cat <<'EOF' > /etc/kubernetes/rbac-proxy.conf
-      ${RBAC_PROXY_KUBECONFIG}
-      EOF
-    `}
-  </CodeBlock>
-
-  <h4>Права доступа к файлам статических подов</h4>
-
-  <CodeBlock language="bash">
-    {dedent`
-      install -d -m 0755 /etc/tmpfiles.d
-      cat <<'EOF' > /etc/tmpfiles.d/kubernetes-static-pods.conf
-      ${STATIC_POD_FILE_PERMISSIONS}
-      EOF
-      systemd-tmpfiles --create /etc/tmpfiles.d/kubernetes-static-pods.conf
-    `}
-  </CodeBlock>
-
-  <h4>Применение прав при запуске kubelet</h4>
-
-  Kubeadm создаёт часть файлов после подготовки узла. Настройте повторное применение прав перед каждым запуском kubelet.
-
-  <CodeBlock language="bash">
-    {dedent`
-      install -d -m 0755 /etc/systemd/system/kubelet.service.d
-      cat <<'EOF' > /etc/systemd/system/kubelet.service.d/20-cp-rootless.conf
-      [Service]
-      ExecStartPre=-/usr/bin/systemd-tmpfiles --create /etc/tmpfiles.d/kubernetes-static-pods.conf
-      EOF
-      systemctl daemon-reload
-    `}
-  </CodeBlock>
-
-  Когда kube-apiserver будет готов, [выдайте права прокси метрик](/blog/kubernetes-the-hard-way#metrics-proxy-rbac).
-</details>
-
-<details id="infra-static-pod-profile" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
-  <summary id="профиль-статических-подов-kubeadm" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
-    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-      <p style={{ marginBottom: 0 }}>Патчи статических подов для kubeadm</p>
-      <p className="obligatory-note-orange">● Обязателен для kubeadm</p>
-    </div>
-  </summary>
-
-  На каждом управляющем узле выполните команды из всех четырёх вкладок с правами root до запуска фаз kubeadm, которые создают статические поды, или полных команд `kubeadm init` и `kubeadm join`. Для Hard Way используйте манифесты во вкладках компонентов ниже.
-
-  При обновлении с предыдущей редакции перенесите `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml` и `kube-scheduler+strategic.yaml` за пределы `/etc/kubernetes/patches`. Kubeadm применяет все патчи из этого каталога.
-
-  <Tabs>
-    <TabItem value="kube-apiserver">
-      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-apiserver')}</CodeBlock>
-    </TabItem>
-    <TabItem value="kube-controller-manager">
-      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-controller-manager')}</CodeBlock>
-    </TabItem>
-    <TabItem value="kube-scheduler">
-      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-scheduler')}</CodeBlock>
-    </TabItem>
-    <TabItem value="etcd">
-      <CodeBlock language="bash">{formatKubeadmPatchCommand('etcd')}</CodeBlock>
-    </TabItem>
-  </Tabs>
-</details>
+<Link id="infra-bootstrap-files" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+<Link id="infra-static-pod-profile" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+<Link id="профиль-статических-подов-kubeadm" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

@@ -12,6 +12,13 @@ import dedent           from 'ts-dedent'
   `}
 </CodeBlock>
 
+<h4>Права на каталоги PKI</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 /etc/kubernetes /etc/kubernetes/pki
+  `}
+</CodeBlock>
+
 <h4>Конфигурация</h4>
 <CodeBlock language="bash">
   {dedent`
@@ -40,6 +47,14 @@ import dedent           from 'ts-dedent'
   `}
 </CodeBlock>
 
+<h4>Права на приватный ключ</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65012:65012 ${CERTIFICATES.kubernetesCA.keyPath}
+    chmod 0600 ${CERTIFICATES.kubernetesCA.keyPath}
+  `}
+</CodeBlock>
+
 <h4>Генерация публичного ключа</h4>
 <CodeBlock language="bash">
   {dedent`
@@ -52,6 +67,14 @@ import dedent           from 'ts-dedent'
       -days 3650 \\
       -out ${CERTIFICATES.kubernetesCA.crtPath} \\
       -config ${CERTIFICATES.kubernetesCA.crtConf}
+  `}
+</CodeBlock>
+
+<h4>Права на сертификат</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.kubernetesCA.crtPath}
+    chmod 0644 ${CERTIFICATES.kubernetesCA.crtPath}
   `}
 </CodeBlock>
 

@@ -10,6 +10,14 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
   `}
 </CodeBlock>
 
+<h4>Права доступа к kubeconfig</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65013:65013 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/scheduler.conf
+    chmod 0600 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/scheduler.conf
+  `}
+</CodeBlock>
+
 :::note
 После выполнения команд получаем следующий вывод.
 

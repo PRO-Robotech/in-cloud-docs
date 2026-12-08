@@ -663,6 +663,8 @@ After running the kubeadm phase, [issue the metrics TLS certificates](#metrics-p
 
 <AllKubeconfigsComponent />
 
+After running the kubeadm phase, [create the kube-rbac-proxy kubeconfig](#rbac-proxy-kubeconfig) in step 16.
+
 ---
 
 ### 18. Verifying the Certificate Block
@@ -673,13 +675,15 @@ After running the kubeadm phase, [issue the metrics TLS certificates](#metrics-p
 
 ### 19. Creating Control Plane Static Pods
 
+For a full control-plane join with `kubeadm join`, install the patches. The command in step 22 creates the manifests.
+
 <AllStaticPodsCPPhasesComponent />
 
 ---
 
 ### 20\*. Creating All Control Plane Static Pods
 
-First, [prepare the static Pod files](#infra-bootstrap-files) and [install the kubeadm patches](#infra-static-pod-profile) from step 19.
+For a phase-by-phase setup, [install the patches in the kubeadm tab](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) in step 19. For a full control-plane join, use `kubeadm join` in step 22.
 
 <AllStaticPodsCPComponent />
 
@@ -687,7 +691,7 @@ First, [prepare the static Pod files](#infra-bootstrap-files) and [install the k
 
 ### 21. Creating ETCD Cluster Static Pods
 
-etcd uses the same [static Pod files](#infra-bootstrap-files). In kubeadm mode, use the [etcd patch](#infra-static-pod-profile) from step 19.
+For etcd in kubeadm mode, install the [etcd patch](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) in step 19.
 
 When adding another control-plane node, the `kubeadm join` command in step 22 starts the kubelet, joins etcd, and waits for TLS bootstrap.
 

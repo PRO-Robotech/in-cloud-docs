@@ -663,6 +663,8 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 <AllKubeconfigsComponent />
 
+После выполнения фазы kubeadm [создайте kubeconfig kube-rbac-proxy](#rbac-proxy-kubeconfig) по шагу 16.
+
 ---
 
 ### 18. Проверка блока сертификатов
@@ -673,13 +675,15 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 ### 19. Создание static pod-ов управляющего контура
 
+Для полного присоединения управляющего узла через `kubeadm join` установите патчи. Манифесты создаст сама команда из шага 22.
+
 <AllStaticPodsCPPhasesComponent />
 
 ---
 
 ### 20\*. Создание всех static pod-ов управляющего контура
 
-Сначала [подготовьте файлы статических подов](#infra-bootstrap-files) и [установите патчи kubeadm](#infra-static-pod-profile) из шага 19.
+Для поэтапного запуска [установите патчи во вкладке kubeadm](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) по шагу 19. Для полного присоединения управляющего узла переходите к команде `kubeadm join` в шаге 22.
 
 <AllStaticPodsCPComponent />
 
@@ -687,7 +691,7 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 ### 21. Создание static pod-ов ETCD кластера
 
-Для etcd используются те же [файлы статических подов](#infra-bootstrap-files). В режиме kubeadm применяется [патч etcd](#infra-static-pod-profile) из шага 19.
+Для etcd в режиме kubeadm установите [патч etcd](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) по шагу 19.
 
 При присоединении дополнительного управляющего узла команда `kubeadm join` из шага 22 сама запускает kubelet, присоединяет etcd и ждёт завершения TLS bootstrap.
 

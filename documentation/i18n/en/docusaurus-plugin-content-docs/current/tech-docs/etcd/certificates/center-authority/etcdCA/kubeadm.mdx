@@ -1,3 +1,4 @@
+import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 
 import CodeBlock        from '@theme/CodeBlock'
@@ -8,6 +9,17 @@ import dedent           from 'ts-dedent'
   {dedent`
     kubeadm init phase certs etcd-ca \\
       --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+  `}
+</CodeBlock>
+
+<h4>Key and Certificate Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/etcd
+    chown 0:0 ${CERTIFICATES.etcdCA.keyPath}
+    chmod 0600 ${CERTIFICATES.etcdCA.keyPath}
+    chown 0:0 ${CERTIFICATES.etcdCA.crtPath}
+    chmod 0644 ${CERTIFICATES.etcdCA.crtPath}
   `}
 </CodeBlock>
 

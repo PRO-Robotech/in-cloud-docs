@@ -1,43 +1,26 @@
-import KubeApiSetup from '@site/docs/tech-docs/kubernetes/components/kubeAPI/setupJoinComponent.mdx'
-import KubeControllerManagerSetup from '@site/docs/tech-docs/kubernetes/components/controllerManager/setupJoinComponent.mdx'
-import KubeSchedulerSetup from '@site/docs/tech-docs/kubernetes/components/scheduler/setupJoinComponent.mdx'
+import HardWayAPIServer from '@site/docs/tech-docs/kubernetes/components/kubeAPI/staticPod.mdx'
+import HardWayControllerManager from '@site/docs/tech-docs/kubernetes/components/controllerManager/staticPod.mdx'
+import HardWayScheduler from '@site/docs/tech-docs/kubernetes/components/scheduler/staticPod.mdx'
+import KubeadmStaticPodPatches from '@site/docs/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
+import KubeadmControlPlane from '@site/docs/tech-docs/kubernetes/components/_kubeadm/joinAllStaticPodsGen.mdx'
+import { StaticPodComponentTabs } from '@site/src/components/commonBlocks/StaticPodComponentTabs'
+
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-> В режиме Hard Way создайте манифесты вручную. В режиме kubeadm выполните фазы создания манифестов после установки общих патчей.
+<Tabs groupId="install-type" queryString="static-pod-mode">
+  <TabItem value="HardWay" label="Hard Way">
+    <StaticPodComponentTabs
+      locale="ru"
+      apiServer={<HardWayAPIServer />}
+      controllerManager={<HardWayControllerManager />}
+      scheduler={<HardWayScheduler />}
+    />
+  </TabItem>
+  <TabItem value="Kubeadm" label="kubeadm">
+    Для поэтапного присоединения сначала установите патчи из блока ниже. Полная команда `kubeadm join` сама создаёт манифесты.
 
-<Tabs groupId="component">
-  <TabItem value="Kube-API">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Настройка Kube-API</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
-        </div>
-      </summary>
-      <KubeApiSetup />
-    </details>
-  </TabItem>
-  <TabItem value="Kube Controller Manager">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Настройка Kube Controller Manager</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
-        </div>
-      </summary>
-      <KubeControllerManagerSetup />
-    </details>
-  </TabItem>
-  <TabItem value="Kube Scheduler">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Настройка Kube Scheduler</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
-        </div>
-      </summary>
-      <KubeSchedulerSetup />
-    </details>
+    <KubeadmControlPlane />
+    <KubeadmStaticPodPatches />
   </TabItem>
 </Tabs>

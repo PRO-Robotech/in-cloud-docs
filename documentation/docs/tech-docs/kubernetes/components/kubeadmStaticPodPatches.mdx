@@ -1,0 +1,33 @@
+import { formatKubeadmPatchCommand } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+
+import CodeBlock from '@theme/CodeBlock'
+import TabItem from '@theme/TabItem'
+import Tabs from '@theme/Tabs'
+
+<details>
+  <summary>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Патчи статических подов для kubeadm</p>
+      <p className="obligatory-note-orange">● Обязателен для kubeadm</p>
+    </div>
+  </summary>
+
+  На каждом управляющем узле выполните команды из всех четырёх вкладок с правами root до запуска фаз kubeadm, которые создают статические поды, или полных команд `kubeadm init` и `kubeadm join`.
+
+  При обновлении с предыдущей редакции перенесите `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml` и `kube-scheduler+strategic.yaml` за пределы `/etc/kubernetes/patches`. Kubeadm применяет все патчи из этого каталога.
+
+  <Tabs>
+    <TabItem value="kube-apiserver">
+      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-apiserver')}</CodeBlock>
+    </TabItem>
+    <TabItem value="kube-controller-manager">
+      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-controller-manager')}</CodeBlock>
+    </TabItem>
+    <TabItem value="kube-scheduler">
+      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-scheduler')}</CodeBlock>
+    </TabItem>
+    <TabItem value="etcd">
+      <CodeBlock language="bash">{formatKubeadmPatchCommand('etcd')}</CodeBlock>
+    </TabItem>
+  </Tabs>
+</details>

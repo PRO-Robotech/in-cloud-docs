@@ -11,13 +11,13 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 
 # 5.2.3.2. Расширение
 
-> Данная команда выполняет расширение кластера Kubernetes, включая создание необходимых манифестов, сертификатов, конфигурационных файлов, запуск сервисов, а также мониторинг состояния кластера и его постобработку.
+> Данная команда создаёт манифесты управляющего узла, запускает kubelet и присоединяет узел к кластеру Kubernetes.
 
 :::warning Обратите внимание
 Для расширения кластера используется заранее подготовленный конфигурационный файл ```kubeadm``` с предуказанным токеном для будущих мастер-нод, что упрощает установку. В промышленной эксплуатации рекомендуется генерировать уникальный токен для каждого узла с ограниченным временем жизни для повышения безопасности.
 :::
 
-Данная команда включает в себя разделы:
+Связанные разделы
 - [Проверка готовности узла](/tech-docs/kubernetes/components/all-components-ready).
 - [Выгрузка ЦА](/tech-docs/kubernetes/certificates/center-authority/all-ca).
 - [Генерация Сертификатов](/tech-docs/kubernetes/certificates/components/all-certificates).
@@ -27,8 +27,6 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 - [Расширение etcd](/tech-docs/etcd/components/etcd/setup-join-component).
 - [Маркировка узлов](/tech-docs/kubernetes/additional-setup/marking/all-marking).
 
-> Данная команда выполняет добавление мастер ноды в Kubernetes кластер, включая создание необходимых манифестов, сертификатов, конфигурационных файлов, запуск сервисов, а также добавление узла в etcd кластер.
-
 :::warning Обратите внимание
   Обратите внимание: для расширения ноды используется заранее подготовленный конфигурационный файл ```kubeadm``` с предуказанным токеном. В промышленной эксплуатации рекомендуется генерировать уникальный токен для каждого узла с ограниченным временем жизни для повышения безопасности.
 :::
@@ -36,14 +34,20 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 Перед запуском `kubeadm join` подготовьте управляющий узел.
 
 1. [Настройте kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) и [создайте политики kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies).
-2. Получите Kubernetes CA командой `kubeadm join phase control-plane-prepare download-certs --config=/var/run/kubeadm/kubeadm.yaml`.
-3. [Выпустите TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) и [подготовьте файлы статических подов](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
-4. [Установите патчи статических подов](/blog/kubernetes-the-hard-way#infra-static-pod-profile), на которые ссылается конфигурация kubeadm.
+2. [Скачайте корневые сертификаты и ключи](/blog/kubernetes-the-hard-way#control-plane-ca-files) во вкладке **Join**, в режиме **Kubeadm**.
+3. [Выпустите сертификаты kubeadm](/blog/kubernetes-the-hard-way#kubeadm-certificate-files) во вкладке **Join** и установите права на созданные файлы.
+4. [Выпустите TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates).
+5. [Создайте kubeconfig через kubeadm](/blog/kubernetes-the-hard-way#kubeadm-kubeconfig-files) во вкладке **Join** и установите права на созданные файлы.
+6. [Создайте kubeconfig kube-rbac-proxy](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig).
+7. [Подготовьте директорию данных etcd](/blog/kubernetes-the-hard-way#etcd-data-directory) и [установите патчи статических подов](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) во вкладке **Join**.
+
+Выполняйте подготовительные фазы и основную команду с одним файлом конфигурации kubeadm. На этом пути kubeadm сам создаёт манифесты в ходе присоединения узла.
 
 <CodeBlock language="bash">
   {dedent`
     kubeadm join \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml \\
+      --skip-phases=control-plane-prepare/download-certs,control-plane-prepare/certs,control-plane-prepare/kubeconfig
   `}
 </CodeBlock>
 
@@ -58,26 +62,6 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
     [preflight] Pulling images required for setting up a Kubernetes cluster
     [preflight] This might take a minute or two, depending on the speed of your internet connection
     [preflight] You can also perform this action in beforehand using 'kubeadm config images pull'
-    [download-certs] Downloading the certificates in Secret "kubeadm-certs" in the "kube-system" Namespace
-    [download-certs] Saving the certificates to the folder: "/etc/kubernetes/pki"
-    [certs] Using certificateDir folder "/etc/kubernetes/pki"
-    [certs] Generating "apiserver" certificate and key
-    [certs] apiserver serving cert is signed for DNS names [api.my-first-cluster.example.com kubernetes kubernetes.default kubernetes.default.svc kubernetes.default.svc.my-first-cluster.example.com master-2.my-first-cluster.example.com] and IPs [29.64.0.1 83.222.26.71 31.129.111.153 127.0.0.1]
-    [certs] Generating "apiserver-kubelet-client" certificate and key
-    [certs] Generating "etcd/server" certificate and key
-    [certs] etcd/server serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com master-2.my-first-cluster.example.com] and IPs [83.222.26.71 127.0.0.1 ::1 31.129.111.153]
-    [certs] Generating "etcd/peer" certificate and key
-    [certs] etcd/peer serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com master-2.my-first-cluster.example.com] and IPs [83.222.26.71 127.0.0.1 ::1 31.129.111.153]
-    [certs] Generating "etcd/healthcheck-client" certificate and key
-    [certs] Generating "apiserver-etcd-client" certificate and key
-    [certs] Generating "front-proxy-client" certificate and key
-    [certs] Valid certificates and keys now exist in "/etc/kubernetes/pki"
-    [certs] Using the existing "sa" key
-    [kubeconfig] Generating kubeconfig files
-    [kubeconfig] Using kubeconfig folder "/etc/kubernetes"
-    [kubeconfig] Writing "admin.conf" kubeconfig file
-    [kubeconfig] Writing "controller-manager.conf" kubeconfig file
-    [kubeconfig] Writing "scheduler.conf" kubeconfig file
     [control-plane] Using manifest folder "/etc/kubernetes/manifests"
     [control-plane] Creating static Pod manifest for "kube-apiserver"
     [control-plane] Creating static Pod manifest for "kube-controller-manager"

@@ -1,22 +1,22 @@
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 
-import CodeBlock        from '@theme/CodeBlock'
-import dedent           from 'ts-dedent'
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
 
 <h4>Environment variables</h4>
 <CodeBlock language="bash">
-    {dedent`
-        export MACHINE_LOCAL_ADDRESS=${CUSTOM_VALUE.virtualMachineLocalAddress.value}
-    `}
+  {dedent`
+    export CLUSTER_NAME="\${CLUSTER_NAME:-${CUSTOM_VALUE.clusterName.value}}"
+  `}
 </CodeBlock>
 
 <h4>Working directory</h4>
 <CodeBlock language="bash">
-    {dedent`
-        mkdir -p ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki
-        mkdir -p ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/openssl/csr
-    `}
+  {dedent`
+    mkdir -p ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki
+    mkdir -p ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/openssl/csr
+  `}
 </CodeBlock>
 
 <h4>Configuration</h4>
@@ -34,20 +34,17 @@ import dedent           from 'ts-dedent'
     subjectAltName = @alt_names
 
     [ alt_names ]
-    DNS.1 = kube-scheduler
-    DNS.2 = kube-scheduler.kube-system
-    DNS.3 = kube-scheduler.kube-system.svc
+    DNS.1 = \${CLUSTER_NAME}-scheduler
+    DNS.2 = \${CLUSTER_NAME}-scheduler.kube-system
+    DNS.3 = \${CLUSTER_NAME}-scheduler.kube-system.svc
+    DNS.4 = \${CLUSTER_NAME}-scheduler.kube-system.svc.cluster.local
     IP.1  = 127.0.0.1
-    IP.2  = 0:0:0:0:0:0:0:1
-    IP.3  = $\{MACHINE_LOCAL_ADDRESS}
 
     [ dn ]
     CN = "${CERTIFICATES.kubernetesSchedulerServer.cname}"
 
     [ v3_ext ]
-    authorityKeyIdentifier=keyid,issuer:always
-    basicConstraints=critical,CA:FALSE
-    keyUsage=critical,digitalSignature,keyEncipherment
+    keyUsage=critical,keyEncipherment,dataEncipherment
     extendedKeyUsage=serverAuth
     subjectAltName=@alt_names
     EOF
@@ -62,14 +59,22 @@ import dedent           from 'ts-dedent'
   `}
 </CodeBlock>
 
+<h4>Private key permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65013:65013 ${CERTIFICATES.kubernetesSchedulerServer.keyPath}
+    chmod 0600 ${CERTIFICATES.kubernetesSchedulerServer.keyPath}
+  `}
+</CodeBlock>
+
 <h4>CSR generation</h4>
 <CodeBlock language="bash">
   {dedent`
     openssl req \\
-    -new \\
-    -key ${CERTIFICATES.kubernetesSchedulerServer.keyPath} \\
-    -out ${CERTIFICATES.kubernetesSchedulerServer.csrPath} \\
-    -config ${CERTIFICATES.kubernetesSchedulerServer.crtConf}
+      -new \\
+      -key ${CERTIFICATES.kubernetesSchedulerServer.keyPath} \\
+      -out ${CERTIFICATES.kubernetesSchedulerServer.csrPath} \\
+      -config ${CERTIFICATES.kubernetesSchedulerServer.crtConf}
   `}
 </CodeBlock>
 
@@ -88,5 +93,13 @@ import dedent           from 'ts-dedent'
       -out ${CERTIFICATES.kubernetesSchedulerServer.crtPath} \\
       -extensions v3_ext \\
       -extfile ${CERTIFICATES.kubernetesSchedulerServer.crtConf}
+  `}
+</CodeBlock>
+
+<h4>Certificate permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.kubernetesSchedulerServer.crtPath}
+    chmod 0644 ${CERTIFICATES.kubernetesSchedulerServer.crtPath}
   `}
 </CodeBlock>

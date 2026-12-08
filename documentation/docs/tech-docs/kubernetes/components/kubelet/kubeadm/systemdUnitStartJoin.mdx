@@ -3,12 +3,13 @@ import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
-В локальном режиме Kubernetes 1.34 выполните полное присоединение управляющего узла. Kubeadm запускает kubelet, добавляет локальный etcd, ждёт TLS Bootstrap через API-сервер нового узла и затем маркирует его как управляющий. Две промежуточные фазы выполняются внутри полной команды. Сначала подготовьте [юнит и конфигурацию kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) и конфигурацию присоединения управляющего узла.
+Завершите [подготовку управляющего узла](/tech-docs/kubernetes/k8s-join). [Установите патчи](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) во вкладке **Join** шага 19. Kubeadm сам создаст манифесты в ходе присоединения, запустит kubelet, присоединит локальный etcd и дождётся TLS bootstrap через API-сервер нового узла.
 
 <CodeBlock language="bash">
   {dedent`
     kubeadm join \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml \\
+      --skip-phases=control-plane-prepare/download-certs,control-plane-prepare/certs,control-plane-prepare/kubeconfig
   `}
 </CodeBlock>
 

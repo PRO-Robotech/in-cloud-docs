@@ -3,6 +3,7 @@ id: all-ca
 title: "5.2.2.1. Root certificates"
 ---
 
+import Link from '@docusaurus/Link'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -16,6 +17,8 @@ import KubernetesDownloadCA from '@site/i18n/en/docusaurus-plugin-content-docs/c
 > CA certificates play a key role in establishing trust between components, ensuring **authentication**, **encryption**, and **integrity** of communications.
 
 > This section describes the process of obtaining root certificates that are used to sign the remaining certificates in the Kubernetes cluster.
+
+<Link id="control-plane-ca-files" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

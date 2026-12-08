@@ -58,6 +58,14 @@ import dedent from 'ts-dedent'
   `}
 </CodeBlock>
 
+<h4>Права на приватный ключ</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:65532 ${CERTIFICATES.kubernetesRbacProxyServer.keyPath}
+    chmod 0640 ${CERTIFICATES.kubernetesRbacProxyServer.keyPath}
+  `}
+</CodeBlock>
+
 <h4>Генерация CSR</h4>
 <CodeBlock language="bash">
   {dedent`
@@ -84,5 +92,13 @@ import dedent from 'ts-dedent'
       -out ${CERTIFICATES.kubernetesRbacProxyServer.crtPath} \\
       -extensions v3_ext \\
       -extfile ${CERTIFICATES.kubernetesRbacProxyServer.crtConf}
+  `}
+</CodeBlock>
+
+<h4>Права на сертификат</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.kubernetesRbacProxyServer.crtPath}
+    chmod 0644 ${CERTIFICATES.kubernetesRbacProxyServer.crtPath}
   `}
 </CodeBlock>

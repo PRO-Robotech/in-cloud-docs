@@ -40,6 +40,14 @@ import dedent           from 'ts-dedent'
     `}
 </CodeBlock>
 
+<h4>Права на приватный ключ</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.frontProxyCA.keyPath}
+    chmod 0600 ${CERTIFICATES.frontProxyCA.keyPath}
+  `}
+</CodeBlock>
+
 <h4>Генерация публичного ключа</h4>
 <CodeBlock language="bash">
   {dedent`
@@ -53,6 +61,14 @@ import dedent           from 'ts-dedent'
       -out ${CERTIFICATES.frontProxyCA.crtPath} \\
       -config ${CERTIFICATES.frontProxyCA.crtConf}
     `}
+</CodeBlock>
+
+<h4>Права на сертификат</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.frontProxyCA.crtPath}
+    chmod 0644 ${CERTIFICATES.frontProxyCA.crtPath}
+  `}
 </CodeBlock>
 
 <details className="custom-blue-block">

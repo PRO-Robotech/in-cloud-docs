@@ -20,6 +20,8 @@ import { CertificateStatusCheck } from '@site/src/components/commonBlocks/Certif
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 import RbacProxyServer from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyServer/main.mdx'
 import RbacProxyClient from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyClient/main.mdx'
+import ControllerManagerServer from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/main.mdx'
+import SchedulerServer from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/main.mdx'
 import { metricsCertificateTabs } from '@site/src/components/commonBlocks/MetricsCertificateTabs'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
@@ -177,7 +179,7 @@ import Tabs from '@theme/Tabs'
       </Tabs>
     </details>
   </TabItem>
-  {metricsCertificateTabs('en')}
+  {metricsCertificateTabs(<ControllerManagerServer />, <SchedulerServer />)}
   <TabItem value="rbac-proxy-server" label="kube-rbac-proxy server">
     <details open className="custom-gray-block">
       <summary>

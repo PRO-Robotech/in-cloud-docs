@@ -11,6 +11,14 @@ import dedent           from 'ts-dedent'
   `}
 </CodeBlock>
 
+<h4>Kubeconfig permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65012:65012 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/controller-manager.conf
+    chmod 0600 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/controller-manager.conf
+  `}
+</CodeBlock>
+
 :::note
 After executing the commands, we get the following output.
 

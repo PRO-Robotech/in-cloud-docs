@@ -3,6 +3,7 @@ id: all-ca
 title: "5.2.2.1. Корневые сертификаты"
 ---
 
+import Link from '@docusaurus/Link'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -16,6 +17,8 @@ import KubernetesDownloadCA from '@site/docs/tech-docs/kubernetes/certificates/c
 > Сертификаты CA играют ключевую роль в установлении доверия между компонентами, обеспечивая **аутентификацию**, **шифрование** и **целостность** коммуникаций.
 
 > В этом разделе описывается процесс получения корневых (root) сертификатов, которые используются для подписи остальных сертификатов в кластере Kubernetes.
+
+<Link id="control-plane-ca-files" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

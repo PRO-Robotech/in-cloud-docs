@@ -10,13 +10,13 @@ import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/cur
 
 # 5.2.3.1. Initialization
 
-> This command performs the initialization of a Kubernetes cluster, including the creation of necessary manifests, certificates, configuration files, starting services, as well as monitoring the cluster state and its post-processing.
+> This command creates the control-plane manifests, starts the kubelet, and waits for the Kubernetes cluster to be ready.
 
 :::warning Note
 A pre-prepared ```kubeadm``` configuration file with a pre-specified token for future master nodes is used for cluster initialization, which simplifies the installation. In production environments, it is recommended to generate a unique token for each node with a limited lifetime for enhanced security.
 :::
 
-This command incorporates the following sections:
+Related sections
 - [Node readiness check](/tech-docs/kubernetes/components/all-components-ready).
 - [CA Generation](/tech-docs/kubernetes/certificates/center-authority/all-ca).
 - [Certificate Generation](/tech-docs/kubernetes/certificates/components/all-certificates).
@@ -32,14 +32,19 @@ This command incorporates the following sections:
 Prepare the control-plane node before running `kubeadm init`.
 
 1. [Set up the kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) and [create the kube-apiserver policies](/blog/kubernetes-the-hard-way#api-server-policies).
-2. Generate the Kubernetes CA with `kubeadm init phase certs ca --config=/var/run/kubeadm/kubeadm.yaml`.
-3. [Issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) and [prepare the static Pod files](/blog/kubernetes-the-hard-way#infra-bootstrap-files).
-4. [Install the static Pod patches](/blog/kubernetes-the-hard-way#infra-static-pod-profile) referenced by the kubeadm configuration.
+2. [Generate the kubeadm certificates](/blog/kubernetes-the-hard-way#kubeadm-certificate-files) on the **Init** tab and set permissions on the resulting files.
+3. [Issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates).
+4. [Generate the kubeadm kubeconfigs](/blog/kubernetes-the-hard-way#kubeadm-kubeconfig-files) on the **Init** tab and set permissions on the resulting files.
+5. [Create the kube-rbac-proxy kubeconfig](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig).
+6. [Prepare the etcd data directory](/blog/kubernetes-the-hard-way#etcd-data-directory) and [install the static Pod patches](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) on the **Init** tab.
+
+Use the same kubeadm configuration file for the preparation phases and the main command.
 
 <CodeBlock language="bash">
   {dedent`
     kubeadm init \\
       --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml \\
+      --skip-phases=addon,certs,kubeconfig \\
       --upload-certs
   `}
 </CodeBlock>
@@ -52,27 +57,6 @@ Prepare the control-plane node before running `kubeadm init`.
       [preflight] Pulling images required for setting up a Kubernetes cluster
       [preflight] This might take a minute or two, depending on the speed of your internet connection
       [preflight] You can also perform this action in beforehand using 'kubeadm config images pull'
-      [certs] Using certificateDir folder "/etc/kubernetes/pki"
-      [certs] Generating "ca" certificate and key
-      [certs] Generating "apiserver" certificate and key
-      [certs] apiserver serving cert is signed for DNS names [api.my-first-cluster.example.com kubernetes kubernetes.default kubernetes.default.svc kubernetes.default.svc.my-first-cluster.example.com master-1.my-first-cluster.example.com] and IPs [29.64.0.1 212.67.15.21 127.0.0.1]
-      [certs] Generating "apiserver-kubelet-client" certificate and key
-      [certs] Generating "front-proxy-ca" certificate and key
-      [certs] Generating "front-proxy-client" certificate and key
-      [certs] Generating "etcd/ca" certificate and key
-      [certs] Generating "etcd/server" certificate and key
-      [certs] etcd/server serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com] and IPs [212.67.15.21 127.0.0.1 ::1]
-      [certs] Generating "etcd/peer" certificate and key
-      [certs] etcd/peer serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com] and IPs [212.67.15.21 127.0.0.1 ::1]
-      [certs] Generating "etcd/healthcheck-client" certificate and key
-      [certs] Generating "apiserver-etcd-client" certificate and key
-      [certs] Generating "sa" key and public key
-      [kubeconfig] Using kubeconfig folder "/etc/kubernetes"
-      [kubeconfig] Writing "admin.conf" kubeconfig file
-      [kubeconfig] Writing "super-admin.conf" kubeconfig file
-      [kubeconfig] Writing "kubelet.conf" kubeconfig file
-      [kubeconfig] Writing "controller-manager.conf" kubeconfig file
-      [kubeconfig] Writing "scheduler.conf" kubeconfig file
       [etcd] Creating static Pod manifest for local etcd in "/etc/kubernetes/manifests"
       [control-plane] Using manifest folder "/etc/kubernetes/manifests"
       [control-plane] Creating static Pod manifest for "kube-apiserver"
@@ -117,19 +101,14 @@ Prepare the control-plane node before running `kubeadm init`.
       Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
         https://kubernetes.io/docs/concepts/cluster-administration/addons/
 
-      You can now join any number of control-plane nodes by copying certificate authorities
-      and service account keys on each node and then running the following as root:
-
-        kubeadm join api.my-first-cluster.example.com:6443 --token ${CUSTOM_VALUE.bootstrapToken.value} \\
-        --discovery-token-ca-cert-hash sha256:d0a2cf44fc8c8f4e5b9b021243434d303e1dc690b51a23efed0ba056647c87f6 \\
-        --control-plane --certificate-key 0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
-
-      Then you can join any number of worker nodes by running the following on each as root:
+      You can join any number of worker nodes by running the following on each as root:
 
       kubeadm join api.my-first-cluster.example.com:6443 --token ${CUSTOM_VALUE.bootstrapToken.value} \\
         --discovery-token-ca-cert-hash sha256:d0a2cf44fc8c8f4e5b9b021243434d303e1dc690b51a23efed0ba056647c87f6
     `}
 </CodeBlock>
 :::
+
+For an additional control-plane node, follow [the preparation and join steps](/tech-docs/kubernetes/k8s-join).
 
 <VerifyCustomConfig />
