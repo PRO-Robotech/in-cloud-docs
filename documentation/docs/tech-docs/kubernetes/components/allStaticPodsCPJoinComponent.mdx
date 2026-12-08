@@ -18,9 +18,10 @@ import Tabs from '@theme/Tabs'
     />
   </TabItem>
   <TabItem value="Kubeadm" label="kubeadm">
-    Для поэтапного присоединения сначала установите патчи из блока ниже. Полная команда `kubeadm join` сама создаёт манифесты.
+    <KubeadmStaticPodPatches />
+
+    После установки патчей выполните фазу ниже, если создаёте манифесты поэтапно. Полная команда `kubeadm join` сама создаёт манифесты.
 
     <KubeadmControlPlane />
-    <KubeadmStaticPodPatches />
   </TabItem>
 </Tabs>

@@ -18,9 +18,10 @@ import Tabs from '@theme/Tabs'
     />
   </TabItem>
   <TabItem value="Kubeadm" label="kubeadm">
-    For a phased join, install the patches in the block below first. The full `kubeadm join` command creates the manifests itself.
+    <KubeadmStaticPodPatches />
+
+    After installing the patches, run the phase below if you are generating the manifests in stages. The full `kubeadm join` command creates the manifests itself.
 
     <KubeadmControlPlane />
-    <KubeadmStaticPodPatches />
   </TabItem>
 </Tabs>
