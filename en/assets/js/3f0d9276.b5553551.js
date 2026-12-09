@@ -1,0 +1,10 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdocumentation)?globalThis.webpackChunkdocumentation:globalThis.webpackChunkdocumentation=[]).push([[1026],{19526(e,n,t){t.r(n),t.d(n,{assets:()=>d,contentTitle:()=>l,default:()=>k,frontMatter:()=>u,metadata:()=>o,toc:()=>b});const o=JSON.parse('{"id":"tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeAPIClient/kubeadm","title":"kubeadm","description":"Certificate generation","source":"@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeAPIClient/kubeadm.mdx","sourceDirName":"tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeAPIClient","slug":"/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeAPIClient/kubeadm","permalink":"/en/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeAPIClient/kubeadm","draft":false,"unlisted":false,"tags":[],"version":"current","frontMatter":{}}');var a=t(74848),r=t(28453),c=t(44349),i=t(57390),s=t(84146);const u={},l=void 0,d={},b=[];function g(e){const n={admonition:"admonition",p:"p",...(0,r.R)(),...e.components};return(0,a.jsxs)(a.Fragment,{children:[(0,a.jsx)("h4",{children:"Certificate generation"}),"\n",(0,a.jsx)(i.A,{language:"bash",children:s.A`
+  kubeadm init phase kubeconfig controller-manager \\
+    --config=${c.M.kubeadmBaseConfigPath.value}/kubeadm.yaml
+`}),"\n",(0,a.jsx)("h4",{children:"Kubeconfig permissions"}),"\n",(0,a.jsx)(i.A,{language:"bash",children:s.A`
+  chown 65012:65012 ${c.M.kubernetesBaseFolderPath.value}/controller-manager.conf
+  chmod 0600 ${c.M.kubernetesBaseFolderPath.value}/controller-manager.conf
+`}),"\n",(0,a.jsxs)(n.admonition,{type:"note",children:[(0,a.jsx)(n.p,{children:"After executing the commands, we get the following output."}),(0,a.jsx)(i.A,{language:"bash",children:s.A`
+  #### Certificate generation
+  [kubeconfig] Writing "controller-manager.conf" kubeconfig file
+`})]})]})}function k(e={}){const{wrapper:n}={...(0,r.R)(),...e.components};return n?(0,a.jsx)(n,{...e,children:(0,a.jsx)(g,{...e})}):g(e)}}}]);

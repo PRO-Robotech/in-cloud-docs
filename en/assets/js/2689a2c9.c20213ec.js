@@ -1,0 +1,10 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdocumentation)?globalThis.webpackChunkdocumentation:globalThis.webpackChunkdocumentation=[]).push([[6603],{58483(e,n,t){t.r(n),t.d(n,{assets:()=>l,contentTitle:()=>d,default:()=>k,frontMatter:()=>u,metadata:()=>c,toc:()=>h});const c=JSON.parse('{"id":"tech-docs/kubernetes/certificates/components/kubeScheduler/kubeAPIClient/kubeadm","title":"kubeadm","description":"Certificate generation","source":"@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeAPIClient/kubeadm.mdx","sourceDirName":"tech-docs/kubernetes/certificates/components/kubeScheduler/kubeAPIClient","slug":"/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeAPIClient/kubeadm","permalink":"/en/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeAPIClient/kubeadm","draft":false,"unlisted":false,"tags":[],"version":"current","frontMatter":{}}');var s=t(74848),i=t(28453),o=t(84146),r=t(57390),a=t(44349);const u={},d=void 0,l={},h=[];function b(e){const n={admonition:"admonition",p:"p",...(0,i.R)(),...e.components};return(0,s.jsxs)(s.Fragment,{children:[(0,s.jsx)("h4",{children:"Certificate generation"}),"\n",(0,s.jsx)(r.A,{language:"bash",children:o.A`
+  kubeadm init phase kubeconfig scheduler \\
+    --config=${a.M.kubeadmBaseConfigPath.value}/kubeadm.yaml
+`}),"\n",(0,s.jsx)("h4",{children:"Kubeconfig permissions"}),"\n",(0,s.jsx)(r.A,{language:"bash",children:o.A`
+  chown 65013:65013 ${a.M.kubernetesBaseFolderPath.value}/scheduler.conf
+  chmod 0600 ${a.M.kubernetesBaseFolderPath.value}/scheduler.conf
+`}),"\n",(0,s.jsxs)(n.admonition,{type:"note",children:[(0,s.jsx)(n.p,{children:"After executing the commands, we get the following output."}),(0,s.jsx)(r.A,{language:"bash",children:o.A`
+  #### Kube Scheduler certificate generation
+  [kubeconfig] Writing "scheduler.conf" kubeconfig file
+`})]})]})}function k(e={}){const{wrapper:n}={...(0,i.R)(),...e.components};return n?(0,s.jsx)(n,{...e,children:(0,s.jsx)(b,{...e})}):b(e)}}}]);

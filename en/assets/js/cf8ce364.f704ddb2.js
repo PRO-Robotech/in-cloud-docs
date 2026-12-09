@@ -1,7 +1,0 @@
-"use strict";(Array.isArray(globalThis.webpackChunkdocumentation)?globalThis.webpackChunkdocumentation:globalThis.webpackChunkdocumentation=[]).push([[3897],{29213(e,t,n){n.r(t),n.d(t,{assets:()=>l,contentTitle:()=>u,default:()=>p,frontMatter:()=>r,metadata:()=>a,toc:()=>m});const a=JSON.parse('{"id":"tech-docs/etcd/components/etcd/kubeadmInit","title":"kubeadmInit","description":"Manifest generation","source":"@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/components/etcd/kubeadmInit.mdx","sourceDirName":"tech-docs/etcd/components/etcd","slug":"/tech-docs/etcd/components/etcd/kubeadmInit","permalink":"/en/tech-docs/etcd/components/etcd/kubeadmInit","draft":false,"unlisted":false,"tags":[],"version":"current","frontMatter":{}}');var c=n(74848),o=n(28453),s=n(44349),i=n(57390),d=n(84146);const r={},u=void 0,l={},m=[];function h(e){const t={admonition:"admonition",...(0,o.R)(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)("h4",{children:"Manifest generation"}),"\n",(0,c.jsx)(i.A,{language:"bash",children:d.A`
-  kubeadm init phase etcd local \\
-    --config=${s.M.kubeadmBaseConfigPath.value}/kubeadm.yaml
-`}),"\n",(0,c.jsx)(t.admonition,{type:"note",children:(0,c.jsx)(i.A,{language:"bash",children:d.A`
-  #### Kube API
-  [etcd] Creating static Pod manifest for local etcd in "${s.M.kubernetesBaseFolderPath.value}"
-`})})]})}function p(e={}){const{wrapper:t}={...(0,o.R)(),...e.components};return t?(0,c.jsx)(t,{...e,children:(0,c.jsx)(h,{...e})}):h(e)}}}]);

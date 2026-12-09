@@ -1,0 +1,49 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdocumentation)?globalThis.webpackChunkdocumentation:globalThis.webpackChunkdocumentation=[]).push([[2650,2651,9968],{17861(e,t,n){n.r(t),n.d(t,{assets:()=>h,contentTitle:()=>u,default:()=>f,frontMatter:()=>l,metadata:()=>c,toc:()=>p});const c=JSON.parse('{"id":"tech-docs/kubernetes/certificates/examination/all-examination","title":"5.2.2.5. Verification","description":"This section covers the verification of the correctness of created certificates and keys, as well as the correspondence between them. This is important for eliminating errors before launching Kubernetes components.","source":"@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/examination/allExaminationComponent.mdx","sourceDirName":"tech-docs/kubernetes/certificates/examination","slug":"/tech-docs/kubernetes/certificates/examination/all-examination","permalink":"/en/tech-docs/kubernetes/certificates/examination/all-examination","draft":false,"unlisted":false,"tags":[],"version":"current","frontMatter":{"id":"all-examination","title":"5.2.2.5. Verification"},"sidebar":"techDocs","previous":{"title":"5.2.2.4. \u0421\u0435\u0440\u0432\u0438\u0441 \u0410\u043a\u043a\u0430\u0443\u043d\u0442","permalink":"/en/tech-docs/kubernetes/certificates/service-account/all-service-account"},"next":{"title":"5.2.3.1. \u0418\u043d\u0438\u0446\u0438\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u044f","permalink":"/en/tech-docs/kubernetes/k8s-init"}}');var i=n(74848),o=n(28453),a=n(85517),r=n(16085),s=n(9792),d=n(59804);const l={id:"all-examination",title:"5.2.2.5. Verification"},u=void 0,h={},p=[...r.toc,...a.toc];function m(e){const t={blockquote:"blockquote",p:"p",...(0,o.R)(),...e.components},{Details:n}=t;return n||function(e,t){throw new Error("Expected "+(t?"component":"object")+" `"+e+"` to be defined: you likely forgot to import, pass, or provide it.")}("Details",!0),(0,i.jsxs)(i.Fragment,{children:[(0,i.jsxs)(t.blockquote,{children:["\n",(0,i.jsx)(t.p,{children:"This section covers the verification of the correctness of created certificates and keys, as well as the correspondence between them. This is important for eliminating errors before launching Kubernetes components."}),"\n"]}),"\n",(0,i.jsxs)(n,{children:[(0,i.jsx)("summary",{children:(0,i.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",flexWrap:"wrap"},children:[(0,i.jsx)("p",{style:{marginBottom:0},children:"Certificate block verification"}),(0,i.jsx)("p",{className:"obligatory-note-green",children:"\u25cf Optional"})]})}),(0,i.jsxs)(d.A,{groupId:"install-type",children:[(0,i.jsx)(s.A,{value:"HardWay",children:(0,i.jsx)(r.default,{})}),(0,i.jsx)(s.A,{value:"Kubeadm",children:(0,i.jsx)(a.default,{})})]})]})]})}function f(e={}){const{wrapper:t}={...(0,o.R)(),...e.components};return t?(0,i.jsx)(t,{...e,children:(0,i.jsx)(m,{...e})}):m(e)}},85517(e,t,n){n.r(t),n.d(t,{assets:()=>l,contentTitle:()=>d,default:()=>p,frontMatter:()=>s,metadata:()=>c,toc:()=>u});const c=JSON.parse('{"id":"tech-docs/kubernetes/certificates/examination/examinationKubeadmComponent","title":"examinationKubeadmComponent","description":"After configuring the certificates, it is recommended to verify their correctness using Kubeadm","source":"@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/examination/examinationKubeadmComponent.mdx","sourceDirName":"tech-docs/kubernetes/certificates/examination","slug":"/tech-docs/kubernetes/certificates/examination/examinationKubeadmComponent","permalink":"/en/tech-docs/kubernetes/certificates/examination/examinationKubeadmComponent","draft":false,"unlisted":false,"tags":[],"version":"current","frontMatter":{}}');var i=n(74848),o=n(28453),a=n(57390),r=n(84146);const s={},d=void 0,l={},u=[];function h(e){const t={admonition:"admonition",blockquote:"blockquote",code:"code",p:"p",...(0,o.R)(),...e.components};return(0,i.jsxs)(i.Fragment,{children:[(0,i.jsxs)(t.blockquote,{children:["\n",(0,i.jsxs)(t.p,{children:["After configuring the certificates, it is recommended to verify their correctness using ",(0,i.jsx)(t.code,{children:"Kubeadm"})]}),"\n"]}),"\n",(0,i.jsx)(a.A,{language:"bash",children:r.A`
+  kubeadm certs check-expiration
+`}),"\n",(0,i.jsx)(t.admonition,{title:"Note",type:"warning",children:(0,i.jsx)(a.A,{language:"bash",children:r.A`
+  CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE AUTHORITY   EXTERNALLY MANAGED
+  admin.conf                 Oct 22, 2025 22:06 UTC   364d            ca                      no
+  apiserver                  Oct 22, 2025 22:06 UTC   364d            ca                      no
+  apiserver-etcd-client      Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  apiserver-kubelet-client   Oct 22, 2025 22:06 UTC   364d            ca                      no
+  controller-manager.conf    Oct 22, 2025 22:06 UTC   364d            ca                      no
+  etcd-healthcheck-client    Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  etcd-peer                  Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  etcd-server                Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  front-proxy-client         Oct 22, 2025 22:06 UTC   364d            front-proxy-ca          no
+  scheduler.conf             Oct 22, 2025 22:06 UTC   364d            ca                      no
+  super-admin.conf           Oct 22, 2025 22:06 UTC   364d            ca                      no
+
+  CERTIFICATE AUTHORITY   EXPIRES                  RESIDUAL TIME   EXTERNALLY MANAGED
+  ca                      Oct 20, 2034 22:04 UTC   9y              no
+  etcd-ca                 Oct 20, 2034 22:04 UTC   9y              no
+  front-proxy-ca          Oct 20, 2034 22:04 UTC   9y              no
+`})})]})}function p(e={}){const{wrapper:t}={...(0,o.R)(),...e.components};return t?(0,i.jsx)(t,{...e,children:(0,i.jsx)(h,{...e})}):h(e)}},16085(e,t,n){n.r(t),n.d(t,{assets:()=>u,contentTitle:()=>l,default:()=>m,frontMatter:()=>d,metadata:()=>c,toc:()=>h});const c=JSON.parse('{"id":"tech-docs/kubernetes/certificates/examination/examinationOpensslComponent","title":"examinationOpensslComponent","description":"Prepare the certificate report script before checking the certificates and kubeconfigs.","source":"@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/examination/examinationOpensslComponent.mdx","sourceDirName":"tech-docs/kubernetes/certificates/examination","slug":"/tech-docs/kubernetes/certificates/examination/examinationOpensslComponent","permalink":"/en/tech-docs/kubernetes/certificates/examination/examinationOpensslComponent","draft":false,"unlisted":false,"tags":[],"version":"current","frontMatter":{}}');var i=n(74848),o=n(28453),a=n(57390),r=n(84146),s=n(44349);const d={},l=void 0,u={},h=[];function p(e){const t={a:"a",admonition:"admonition",blockquote:"blockquote",p:"p",...(0,o.R)(),...e.components};return(0,i.jsxs)(i.Fragment,{children:[(0,i.jsxs)(t.blockquote,{children:["\n",(0,i.jsxs)(t.p,{children:[(0,i.jsx)(t.a,{href:"/tech-docs/kubernetes/certificates/center-authority/all-ca#certificate-report",children:"Prepare the certificate report script"})," before checking the certificates and kubeconfigs."]}),"\n"]}),"\n",(0,i.jsx)("h4",{children:"Running the script for all certificates/kubeconfigs"}),"\n",(0,i.jsx)(a.A,{language:"bash",children:r.A`
+    ${s.M.kubernetesBaseFolderPath.value}/openssl/cert-report.sh
+  `}),"\n",(0,i.jsx)(t.admonition,{title:"Note",type:"warning",children:(0,i.jsx)(a.A,{language:"bash",children:r.A`
+  CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE AUTHORITY   EXTERNALLY MANAGED
+  admin.conf                 Oct 22, 2025 22:06 UTC   364d            ca                      no
+  apiserver                  Oct 22, 2025 22:06 UTC   364d            ca                      no
+  apiserver-etcd-client      Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  apiserver-kubelet-client   Oct 22, 2025 22:06 UTC   364d            ca                      no
+  controller-manager.conf    Oct 22, 2025 22:06 UTC   364d            ca                      no
+  etcd-healthcheck-client    Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  etcd-peer                  Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  etcd-server                Oct 22, 2025 22:06 UTC   364d            etcd-ca                 no
+  front-proxy-client         Oct 22, 2025 22:06 UTC   364d            front-proxy-ca          no
+  scheduler.conf             Oct 22, 2025 22:06 UTC   364d            ca                      no
+  super-admin.conf           Oct 22, 2025 22:06 UTC   364d            ca                      no
+
+  CERTIFICATE AUTHORITY   EXPIRES                  RESIDUAL TIME   EXTERNALLY MANAGED
+  ca                      Oct 20, 2034 22:04 UTC   9y              no
+  etcd-ca                 Oct 20, 2034 22:04 UTC   9y              no
+  front-proxy-ca          Oct 20, 2034 22:04 UTC   9y              no
+`})}),"\n",(0,i.jsx)("h4",{children:"Running the script for a single certificate/kubeconfig"}),"\n",(0,i.jsx)(a.A,{language:"bash",children:r.A`
+    ${s.M.kubernetesBaseFolderPath.value}/openssl/cert-report.sh ${s.M.kubernetesBaseFolderPath.value}/pki/ca.crt
+  `}),"\n",(0,i.jsx)(t.admonition,{title:"Note",type:"warning",children:(0,i.jsx)(a.A,{language:"bash",children:r.A`
+  CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE AUTHORITY   EXTERNALLY MANAGED
+
+
+  CERTIFICATE AUTHORITY   EXPIRES                  RESIDUAL TIME   EXTERNALLY MANAGED
+  ca                      Oct 20, 2034 22:04 UTC   9y              no
+`})})]})}function m(e={}){const{wrapper:t}={...(0,o.R)(),...e.components};return t?(0,i.jsx)(t,{...e,children:(0,i.jsx)(p,{...e})}):p(e)}}}]);
