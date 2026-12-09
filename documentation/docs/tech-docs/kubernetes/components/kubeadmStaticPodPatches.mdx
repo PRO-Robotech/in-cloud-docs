@@ -1,20 +1,29 @@
 import { formatKubeadmPatchCommand } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
 
 import CodeBlock from '@theme/CodeBlock'
+import Details from '@theme/Details'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-<details>
-  <summary>
-    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-      <p style={{ marginBottom: 0 }}>Патчи статических подов для kubeadm</p>
-      <p className="obligatory-note-orange">● Обязателен для kubeadm</p>
-    </div>
-  </summary>
+<Details
+  className="kubeadm-static-pod-patches"
+  summary={
+    <summary>
+      <span className="static-pod-summary">
+        <span>Патчи статических подов для kubeadm</span>
+        <span className="obligatory-note-orange">● Обязателен для kubeadm</span>
+      </span>
+    </summary>
+  }
+>
 
-  На каждом управляющем узле выполните команды из всех четырёх вкладок с правами root до запуска фаз kubeadm, которые создают статические поды, или полных команд `kubeadm init` и `kubeadm join`.
+  На каждом управляющем узле выполните команды из всех вкладок с правами root перед генерацией манифестов статических подов.
+
+  :::warning Внимание при обновлении
 
   При обновлении с предыдущей редакции перенесите `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml` и `kube-scheduler+strategic.yaml` за пределы `/etc/kubernetes/patches`. Kubeadm применяет все патчи из этого каталога.
+
+  :::
 
   <Tabs>
     <TabItem value="kube-apiserver">
@@ -26,8 +35,10 @@ import Tabs from '@theme/Tabs'
     <TabItem value="kube-scheduler">
       <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-scheduler')}</CodeBlock>
     </TabItem>
-    <TabItem value="etcd">
-      <CodeBlock language="bash">{formatKubeadmPatchCommand('etcd')}</CodeBlock>
-    </TabItem>
+    {props.includeEtcd !== false && (
+      <TabItem value="etcd">
+        <CodeBlock language="bash">{formatKubeadmPatchCommand('etcd')}</CodeBlock>
+      </TabItem>
+    )}
   </Tabs>
-</details>
+</Details>

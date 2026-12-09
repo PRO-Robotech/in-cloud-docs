@@ -1,4 +1,5 @@
 import React from 'react'
+import Details from '@theme/Details'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -25,15 +26,20 @@ export const StaticPodComponentTabs = ({
     <Tabs groupId="component">
       {components.map(({ name, manifest }) => (
         <TabItem key={name} value={name}>
-          <details open className="custom-gray-block">
-            <summary>
-              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                <p style={{ marginBottom: 0 }}>{locale === 'ru' ? `Настройка ${name}` : `${name} setup`}</p>
-                <p className="obligatory-note-orange">{locale === 'ru' ? '● Обязателен к применению' : '● Required'}</p>
-              </div>
-            </summary>
+          <Details
+            open
+            className="custom-gray-block"
+            summary={
+              <summary>
+                <span className="static-pod-summary">
+                  <span>{locale === 'ru' ? `Настройка ${name}` : `${name} setup`}</span>
+                  <span className="obligatory-note-orange">{locale === 'ru' ? '● Обязателен к применению' : '● Required'}</span>
+                </span>
+              </summary>
+            }
+          >
             {manifest}
-          </details>
+          </Details>
         </TabItem>
       ))}
     </Tabs>

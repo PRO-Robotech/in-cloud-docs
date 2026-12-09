@@ -11,6 +11,7 @@ import KubernetesCA from '@site/docs/tech-docs/kubernetes/certificates/center-au
 import FrontProxyCA from '@site/docs/tech-docs/kubernetes/certificates/center-authority/frontProxyCA/main.mdx'
 import ETCDCA from '@site/docs/tech-docs/etcd/certificates/center-authority/etcdCA/main.mdx'
 import KubernetesDownloadCA from '@site/docs/tech-docs/kubernetes/certificates/center-authority/downloadCA.mdx'
+import PrepareCertificateReport from '@site/docs/tech-docs/kubernetes/certificates/examination/_prepareCertificateReport.mdx'
 
 > **Центр сертификации (CA)** — это доверенный источник, выпускающий корневые сертификаты, которые используются для подписи всех остальных сертификатов внутри кластера Kubernetes.
 
@@ -19,6 +20,14 @@ import KubernetesDownloadCA from '@site/docs/tech-docs/kubernetes/certificates/c
 > В этом разделе описывается процесс получения корневых (root) сертификатов, которые используются для подписи остальных сертификатов в кластере Kubernetes.
 
 <Link id="control-plane-ca-files" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+
+<details id="certificate-report">
+  <summary>Подготовка скрипта проверки сертификатов</summary>
+
+  В режиме Hard Way подготовьте скрипт от root на каждом управляющем узле перед созданием или загрузкой сертификатов CA.
+
+  <PrepareCertificateReport />
+</details>
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

@@ -4,7 +4,9 @@ id: k8s-init
 
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
+import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import KubeadmStaticPodPatches from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
 import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 
@@ -33,12 +35,14 @@ Prepare the control-plane node before running `kubeadm init`.
 
 1. [Set up the kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) and [create the kube-apiserver policies](/blog/kubernetes-the-hard-way#api-server-policies).
 2. [Generate the kubeadm certificates](/blog/kubernetes-the-hard-way#kubeadm-certificate-files) on the **Init** tab and set permissions on the resulting files.
-3. [Issue the metrics TLS certificates](/blog/kubernetes-the-hard-way#metrics-proxy-certificates).
+3. [Issue the server TLS certificates for metrics](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) on the **Init** tab.
 4. [Generate the kubeadm kubeconfigs](/blog/kubernetes-the-hard-way#kubeadm-kubeconfig-files) on the **Init** tab and set permissions on the resulting files.
-5. [Create the kube-rbac-proxy kubeconfig](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig).
-6. [Prepare the etcd data directory](/blog/kubernetes-the-hard-way#etcd-data-directory) and [install the static Pod patches](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) on the **Init** tab.
+5. [Issue the client certificate and create the kubeconfig for kube-rbac-proxy](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig) on the **Init** tab.
+6. [Prepare the etcd data directory](/blog/kubernetes-the-hard-way#etcd-data-directory) and apply the patches below.
 
 Use the same kubeadm configuration file for the preparation phases and the main command.
+
+<KubeadmStaticPodPatches />
 
 <CodeBlock language="bash">
   {dedent`
@@ -52,7 +56,7 @@ Use the same kubeadm configuration file for the preparation phases and the main 
 :::note Command output
 <CodeBlock language="bash">
     {dedent`
-      [init] Using Kubernetes version: v1.34.5
+      [init] Using Kubernetes version: ${COMPONENTS_VERSION.kubernetes.value}
       [preflight] Running pre-flight checks
       [preflight] Pulling images required for setting up a Kubernetes cluster
       [preflight] This might take a minute or two, depending on the speed of your internet connection
@@ -104,7 +108,7 @@ Use the same kubeadm configuration file for the preparation phases and the main 
       You can join any number of worker nodes by running the following on each as root:
 
       kubeadm join api.my-first-cluster.example.com:6443 --token ${CUSTOM_VALUE.bootstrapToken.value} \\
-        --discovery-token-ca-cert-hash sha256:d0a2cf44fc8c8f4e5b9b021243434d303e1dc690b51a23efed0ba056647c87f6
+        --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
     `}
 </CodeBlock>
 :::

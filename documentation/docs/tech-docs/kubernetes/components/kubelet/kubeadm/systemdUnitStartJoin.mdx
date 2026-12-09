@@ -1,9 +1,12 @@
 import dedent                   from 'ts-dedent'
 import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import KubeadmStaticPodPatches from '@site/docs/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
 import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
-Завершите [подготовку управляющего узла](/tech-docs/kubernetes/k8s-join). [Установите патчи](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) во вкладке **Join** шага 19. Kubeadm сам создаст манифесты в ходе присоединения, запустит kubelet, присоединит локальный etcd и дождётся TLS bootstrap через API-сервер нового узла.
+Завершите [подготовку управляющего узла](/tech-docs/kubernetes/k8s-join). Kubeadm создаст манифесты в ходе присоединения, запустит kubelet, присоединит локальный etcd и дождётся TLS bootstrap через API-сервер нового узла.
+
+<KubeadmStaticPodPatches />
 
 <CodeBlock language="bash">
   {dedent`

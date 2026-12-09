@@ -31,14 +31,4 @@ This section depends on the following sections:
 
 <VerifyCustomConfig />
 
-<h4>Enable client certificate rotation</h4>
-
-When following the individual phases, return to this command after the kubelet is running and the `bootstrap-token` phase has installed the node certificate signing and approval rules. Run it on the first control-plane node. A full `kubeadm init` already runs the finalization phase.
-
-<CodeBlock language="bash">
-  {dedent`
-    timeout 5m bash -c 'until test -s /var/lib/kubelet/pki/kubelet-client-current.pem; do sleep 2; done' &&
-      kubeadm init phase kubelet-finalize enable-client-cert-rotation \\
-        --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
-  `}
-</CodeBlock>
+Continue with [RBAC and the kubelet client certificate rotation](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac) once the API is available.

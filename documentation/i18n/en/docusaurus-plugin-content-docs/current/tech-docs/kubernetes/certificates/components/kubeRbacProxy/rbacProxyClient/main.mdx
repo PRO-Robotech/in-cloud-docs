@@ -1,10 +1,12 @@
 import Openssl from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyClient/openssl.mdx'
+import Kubeconfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeRbacProxy/kubeconfig.mdx'
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 
-> **Purpose:** The kube-rbac-proxy client certificate authenticates the proxy to kube-apiserver and the HTTPS endpoints of kube-controller-manager and kube-scheduler. The kubeconfig at `/etc/kubernetes/rbac-proxy.conf` uses this certificate to access the API as `system:kube-rbac-proxy`. The **Kubernetes CA** signs the certificate.
+> **Purpose.** The Kubernetes CA signs the kube-rbac-proxy client certificate. Embed the certificate and key in `/etc/kubernetes/rbac-proxy.conf` so the proxy can authenticate to kube-apiserver as `system:kube-rbac-proxy`. Keep the original certificate and key files on disk. The proxy also uses them to authenticate to the HTTPS endpoints of kube-controller-manager and kube-scheduler.
 
 In both Hard Way and kubeadm, run the commands as root on each control-plane node after obtaining the Kubernetes `ca.crt` and `ca.key`.
 
 <Openssl />
+<Kubeconfig />
 <CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesRbacProxyClient.crtPath} certDisplayName="rbac-proxy-client" caDisplayName="kubernetes" />

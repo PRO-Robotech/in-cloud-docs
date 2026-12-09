@@ -1,8 +1,8 @@
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
-import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import ApproveKubeletServingCSR from './_approveServingCSR.mdx'
 
-In this lab, the kubelet requests a signed serving certificate through the Kubernetes API. The active `config-custom.yaml` already sets `serverTLSBootstrap`. Kubernetes 1.34 enables `RotateKubeletServerCertificate` by default. [Kubelet configuration](/tech-docs/kubernetes/components/kubelet/lifecycleSettings)
+In this lab, the kubelet requests a signed serving certificate through the Kubernetes API. The active `config-custom.yaml` sets `serverTLSBootstrap`. Kubernetes enables `RotateKubeletServerCertificate` by default. [Kubelet configuration](/tech-docs/kubernetes/components/kubelet/lifecycleSettings)
 
 <CodeBlock language="yaml">
   {dedent`
@@ -10,27 +10,4 @@ In this lab, the kubelet requests a signed serving certificate through the Kuber
   `}
 </CodeBlock>
 
-After the node registers, find its `Pending` request with signer `kubernetes.io/kubelet-serving`. Set the request and node names, then check that the requestor is `system:node:<node-name>` and that the requested DNS names and IP addresses in the SAN match that node. If Cloud Controller Manager assigns node addresses, wait for the `Node` object to show them.
-
-<CodeBlock language="bash">
-  {dedent`
-    CSR_KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
-    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr
-
-    CSR_NAME='csr-xxxxx'
-    NODE_NAME='worker-1'
-    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME" -o wide
-    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME" -o jsonpath='{.spec.request}' |
-      base64 -d | openssl req -noout -text
-    kubectl --kubeconfig="$CSR_KUBECONFIG" get node "$NODE_NAME" -o jsonpath='{.status.addresses}'
-  `}
-</CodeBlock>
-
-Approve the verified request and wait for Kubernetes to issue the certificate. The kubelet submits a new request at rotation time. With kubeadm’s built-in approval rules, serving requests need manual approval. [Kubelet serving certificates](https://v1-34.docs.kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/#enabling-signed-kubelet-serving-certificates)
-
-<CodeBlock language="bash">
-  {dedent`
-    kubectl --kubeconfig="$CSR_KUBECONFIG" certificate approve "$CSR_NAME"
-    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME"
-  `}
-</CodeBlock>
+<ApproveKubeletServingCSR />

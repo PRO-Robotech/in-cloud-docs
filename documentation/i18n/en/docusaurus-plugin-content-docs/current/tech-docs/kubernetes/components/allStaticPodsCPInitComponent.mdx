@@ -20,7 +20,9 @@ import Tabs from '@theme/Tabs'
     />
   </TabItem>
   <TabItem value="Kubeadm" label="kubeadm">
-    Install the patches in the block below first. Then run the manifest phase for the component you are setting up.
+    Install the patches first. Then run the manifest phase for the component you are setting up.
+
+    <KubeadmStaticPodPatches includeEtcd={false} />
 
     <StaticPodComponentTabs
       locale="en"
@@ -28,6 +30,5 @@ import Tabs from '@theme/Tabs'
       controllerManager={<KubeadmControllerManager />}
       scheduler={<KubeadmScheduler />}
     />
-    <KubeadmStaticPodPatches />
   </TabItem>
 </Tabs>

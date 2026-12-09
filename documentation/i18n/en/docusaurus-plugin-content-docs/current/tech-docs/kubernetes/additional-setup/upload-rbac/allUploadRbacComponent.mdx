@@ -12,7 +12,7 @@ import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 import dedent from 'ts-dedent'
 
-> This section covers the configuration of the role model (RBAC) required for the correct operation of the kubeadm join mechanism. It describes the Roles/ClusterRoles, RoleBindings/ClusterRoleBindings, and Bootstrap token that allow new nodes to securely connect to the cluster, request certificates, and obtain API server configuration information.
+> Configure the permissions for joining new nodes and for kube-rbac-proxy after the Kubernetes API starts.
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">
@@ -25,20 +25,24 @@ import dedent from 'ts-dedent'
       </summary>
       <RbacComponent />
     </details>
+
+    <details id="metrics-proxy-rbac" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+      <summary>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <p style={{ marginBottom: 0 }}>kube-rbac-proxy roles</p>
+          <p className="obligatory-note-orange">● Required</p>
+        </div>
+      </summary>
+
+      After the API starts, apply these rules once per cluster from the first control-plane node. They apply to `system:kube-rbac-proxy`, the common name of the [client certificate](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig) embedded in `/etc/kubernetes/rbac-proxy.conf`.
+
+      <CodeBlock language="bash">
+        {dedent`
+          kubectl --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf apply -f - <<'EOF'
+          ${METRICS_PROXY_RBAC}
+          EOF
+        `}
+      </CodeBlock>
+    </details>
   </TabItem>
 </Tabs>
-
-<details id="metrics-proxy-rbac" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
-  <summary>kube-rbac-proxy RBAC</summary>
-
-After the API starts, apply these rules once per cluster from the first control-plane node. They apply to `system:kube-rbac-proxy`, the common name of the [client certificate](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) configured in `/etc/kubernetes/rbac-proxy.conf`.
-
-<CodeBlock language="bash">
-  {dedent`
-    kubectl --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf apply -f - <<'EOF'
-    ${METRICS_PROXY_RBAC}
-    EOF
-  `}
-</CodeBlock>
-
-</details>

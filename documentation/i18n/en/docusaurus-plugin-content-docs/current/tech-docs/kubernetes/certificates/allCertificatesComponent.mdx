@@ -21,6 +21,8 @@ Run this kubeadm phase to generate certificates together. It is also required be
         </div>
       </summary>
       <InitCertsGen />
+
+      After running the phase, [issue the server TLS certificates for metrics](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) on the tab for the same phase.
     </details>
   </TabItem>
 
@@ -38,6 +40,8 @@ Run this kubeadm phase to generate certificates together. It is also required be
       - [CA Download](/tech-docs/kubernetes/certificates/center-authority/all-ca).
       :::
       <JoinCertsGen />
+
+      After running the phase, [issue the server TLS certificates for metrics](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) on the tab for the same phase.
     </details>
   </TabItem>
 </Tabs>

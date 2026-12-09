@@ -1,0 +1,54 @@
+import Details from '@theme/Details'
+import CiliumSetup from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/additional-setup/network/_ciliumSetup.mdx'
+import CoreDnsSetup from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/additional-setup/network/_coreDnsSetup.mdx'
+import DnsCheck from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/additional-setup/network/_dnsCheck.mdx'
+
+> On the first control-plane node of a new IPv4 lab, install Cilium for Pod networking and Service routing, then CoreDNS for cluster DNS. Run the commands in order in the same shell before joining workers. You need Helm 3, `kubectl`, and access to `super-admin.conf`. At this stage the lab runs without a CNI or `kube-proxy`.
+
+<Details
+  id="pod-networking-and-service-routing"
+  className="custom-gray-block"
+  style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}
+  summary={
+    <summary>
+      <span style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.25rem 1rem' }}>
+        <span>Installing Cilium</span>
+        <span className="obligatory-note-orange">● Required</span>
+      </span>
+    </summary>
+  }
+>
+  <CiliumSetup />
+</Details>
+
+<Details
+  id="coredns"
+  className="custom-gray-block"
+  style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}
+  summary={
+    <summary>
+      <span style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.25rem 1rem' }}>
+        <span>Installing CoreDNS</span>
+        <span className="obligatory-note-orange">● Required</span>
+      </span>
+    </summary>
+  }
+>
+  <CoreDnsSetup />
+</Details>
+
+<Details
+  id="verify-dns-from-a-pod"
+  className="custom-gray-block"
+  style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}
+  summary={
+    <summary>
+      <span style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.25rem 1rem' }}>
+        <span>Verifying DNS from a Pod</span>
+        <span className="obligatory-note-green">● Not required</span>
+      </span>
+    </summary>
+  }
+>
+  <DnsCheck />
+</Details>

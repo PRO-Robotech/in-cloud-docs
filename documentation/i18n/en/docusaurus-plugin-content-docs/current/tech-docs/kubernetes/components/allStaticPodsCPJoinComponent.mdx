@@ -18,7 +18,7 @@ import Tabs from '@theme/Tabs'
     />
   </TabItem>
   <TabItem value="Kubeadm" label="kubeadm">
-    <KubeadmStaticPodPatches />
+    <KubeadmStaticPodPatches includeEtcd={false} />
 
     After installing the patches, run the phase below if you are generating the manifests in stages. The full `kubeadm join` command creates the manifests itself.
 

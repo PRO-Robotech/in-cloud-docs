@@ -348,5 +348,17 @@ import { KUBE_API_ARGS } from '@site/src/constants/kubernetes/kubeAPIArgs'
     </CodeBlock>
     :::
 
+    <h4>Подключение ротации клиентского сертификата</h4>
+
+    При поэтапной инициализации выполните команду на первом управляющем узле после `bootstrap-token`. Полный `kubeadm init` включает ротацию автоматически.
+
+    <CodeBlock language="bash">
+      {dedent`
+        timeout 5m bash -c 'until test -s /var/lib/kubelet/pki/kubelet-client-current.pem; do sleep 2; done' &&
+          kubeadm init phase kubelet-finalize enable-client-cert-rotation \\
+            --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      `}
+    </CodeBlock>
+
   </TabItem>
 </Tabs>

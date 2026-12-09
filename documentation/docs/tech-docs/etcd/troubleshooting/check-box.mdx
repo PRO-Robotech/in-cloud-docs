@@ -9,7 +9,7 @@ import { PORTS } from '@site/src/constants/kubernetes/ports'
 
 # 5.1.5.1. Чек-лист диагностики etcd
 
-> Перед началом диагностики убедитесь, что переменная `ETCDCTL_API=3` установлена и доступны TLS-сертификаты для подключения к кластеру.
+> Перед началом диагностики убедитесь, что доступны TLS-сертификаты для подключения к кластеру.
 
 ## Предварительные проверки
 
@@ -75,6 +75,12 @@ import { PORTS } from '@site/src/constants/kubernetes/ports'
       --key=${CERTIFICATES.etcdClient.keyPath}
   `}
 </CodeBlock>
+
+### Метрики etcd {#etcd-metrics}
+
+В режимах Hard Way и kubeadm HTTP-слушатель etcd для метрик и проверок состояния привязан к `127.0.0.1:2381`. Kubelet проверяет состояние etcd по этому адресу. При обновлении существующего кластера kubeadm задайте тот же `listen-metrics-urls` в `ClusterConfiguration`, из которой kubeadm создаёт манифесты управляющих узлов.
+
+Для удалённого сбора запрашивайте `/metrics` по HTTPS на порту `11047` управляющего узла через kube-rbac-proxy. Используйте токен учётной записи с правом RBAC на `GET /metrics`. Для проверки сертификата прокси используйте CA Kubernetes и укажите в настройках TLS имя из DNS SAN сертификата, например `${CLUSTER_NAME}-rbac-proxy.kube-system.svc`.
 
 ---
 

@@ -1,0 +1,74 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+
+<h4>Creating a test Pod</h4>
+
+The test Pod uses `ClusterFirst` DNS and gets an address from the `dns-test` pool. Its toleration lets it run on a control-plane node.
+
+To test a specific worker after it joins, add `kubernetes.io/hostname` to `spec.nodeSelector` with the value of that worker's label.
+
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    kubectl apply -f - <<'EOF'
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: dns-check
+      namespace: default
+      annotations:
+        ipam.cilium.io/ip-pool: dns-test
+        ipam.cilium.io/require-pool-match: "true"
+    spec:
+      dnsPolicy: ClusterFirst
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: dns
+          image: ${CUSTOM_VALUE.baseDockerRegistry.value}/e2e-test-images/agnhost:2.39
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Checking DNS queries</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl -n default wait --for=condition=Ready pod/dns-check --timeout=2m
+    kubectl -n default get pod dns-check -o wide
+    kubectl -n default exec dns-check -- cat /etc/resolv.conf
+    kubectl -n default exec dns-check -- nslookup kubernetes.default.svc.cluster.local.
+    kubectl -n default exec dns-check -- dig +tcp +short kubernetes.default.svc.cluster.local.
+    kubectl -n default exec dns-check -- nslookup kube-dns.in-cloud-coredns.svc.cluster.local.
+    kubectl -n default exec dns-check -- nslookup example.org.
+  `}
+</CodeBlock>
+
+- The test Pod IP is in `10.245.0.0/16`, and the CoreDNS Pod IP is in `10.244.0.0/16`.
+- `/etc/resolv.conf` contains `nameserver 29.64.0.10`.
+- UDP and TCP queries for `kubernetes.default.svc.cluster.local.` return `29.64.0.1`.
+- A query for `kube-dns.in-cloud-coredns.svc.cluster.local.` returns `29.64.0.10`.
+- The `example.org.` query succeeds if the lab can reach its upstream DNS.
+
+[Kubernetes DNS debugging](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)
+
+<h4>Deleting the test Pod</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl -n default delete pod dns-check
+  `}
+</CodeBlock>

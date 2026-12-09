@@ -1,0 +1,112 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
+import { PORTS } from '@site/src/constants/kubernetes/ports'
+
+<h4>Проверка сети и доступа к API</h4>
+
+Проверьте, что пулы `10.244.0.0/16` и `10.245.0.0/16` свободны и не пересекаются с сетями узлов, VPN и диапазоном Service IP `29.64.0.0/16`. Разрешите `8472/UDP` между узлами для VXLAN. [Требования Cilium к ядру узлов](https://docs.cilium.io/en/stable/operations/system_requirements/)
+
+Подставьте в `API_HOST` имя балансировщика API вашего стенда. Оно должно разрешаться системным DNS на всех узлах и входить в SAN сертификата kube-apiserver.
+
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    API_HOST=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    API_PORT=${PORTS.kubeAPIServer.portNumber}
+
+    getent ahostsv4 "$API_HOST"
+    kubectl --server="https://$API_HOST:$API_PORT" get --raw=/readyz
+  `}
+</CodeBlock>
+
+<h4>Создание cilium-values.yaml</h4>
+
+В режиме Multi-Pool оператор Cilium выделяет узлам блоки `/24` для адресов подов. С `dnsPolicy: Default` Cilium использует DNS узлов до установки CoreDNS. [Multi-Pool IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)
+
+<CodeBlock language="bash">
+  {dedent`
+    cat <<'EOF' > cilium-values.yaml
+    kubeProxyReplacement: true
+    dnsPolicy: Default
+    ipam:
+      mode: multi-pool
+      operator:
+        autoCreateCiliumPodIPPools:
+          default:
+            ipv4:
+              cidrs:
+                - 10.244.0.0/16
+              maskSize: 24
+          dns-test:
+            ipv4:
+              cidrs:
+                - 10.245.0.0/16
+              maskSize: 24
+    routingMode: tunnel
+    tunnelProtocol: vxlan
+    enableIPv4Masquerade: true
+    bpf:
+      masquerade: true
+    operator:
+      replicas: 1
+      dnsPolicy: Default
+    envoy:
+      enabled: false
+    tls:
+      secretsNamespace:
+        name: in-cloud-cilium-secrets
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Создание пространства имён</h4>
+
+Агенту Cilium нужен доступ к сети и ядру узла. Метка Pod Security разрешает запуск привилегированных подов в этом пространстве имён.
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl apply -f - <<'EOF'
+    apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: in-cloud-cilium
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Установка Helm-чарта</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    helm upgrade --install cilium cilium \\
+      --repo https://helm.cilium.io/ --version ${COMPONENTS_VERSION.ciliumChart.value} \\
+      --namespace in-cloud-cilium -f cilium-values.yaml \\
+      --set-string k8sServiceHost="$API_HOST" \\
+      --set-string k8sServicePort="$API_PORT"
+  `}
+</CodeBlock>
+
+Чарт создаст `in-cloud-cilium-secrets` для хранения TLS-секретов.
+
+<h4>Проверка Cilium</h4>
+
+Если kubelet ожидает подписи серверного сертификата, [проверьте и одобрите запрос](#kubelet-serving-csr) перед выполнением `kubectl exec`.
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl -n in-cloud-cilium rollout status deployment/cilium-operator --timeout=5m
+    kubectl -n in-cloud-cilium rollout status daemonset/cilium --timeout=5m
+    kubectl -n in-cloud-cilium exec daemonset/cilium -c cilium-agent -- cilium-dbg status
+    kubectl get ciliumpodippools
+    kubectl get ciliumnodes -o 'custom-columns=NODE:.metadata.name,POOL:.spec.ipam.pools.allocated[*].pool,POD-CIDRS:.spec.ipam.pools.allocated[*].cidrs[*]'
+    kubectl get nodes
+  `}
+</CodeBlock>
+
+Убедитесь, что `KubeProxyReplacement` включён, пулы `default` и `dns-test` созданы, а узлы в статусе `Ready` получили CIDR из `default`. Блок из `dns-test` появится на узле при запуске проверочного пода. [Cilium без kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)
+
+Если под не запускается, проверьте его события, конфигурацию в `/etc/cni/net.d` и наличие `cilium-cni` и `loopback` в `/opt/cni/bin`.

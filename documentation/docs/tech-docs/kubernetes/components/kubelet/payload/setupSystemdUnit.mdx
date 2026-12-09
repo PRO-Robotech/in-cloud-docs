@@ -6,7 +6,9 @@ import Tabs from '@theme/Tabs'
 import DIR from '@site/docs/tech-docs/kubernetes/components/kubelet/payload/dir.mdx'
 import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
 
-Установите этот юнит и создайте `config-custom.yaml` на каждом узле до запуска kubelet. Юнит читает единственный аргумент `--config` из `kubeadm-flags.env`. Kubeadm создаёт этот файл при init или join. В Hard Way те же аргументы записываются на шаге запуска. Сокет CRI берётся из `config-custom.yaml`. Укажите то же значение в `nodeRegistration.criSocket` для kubeadm.
+Установите этот юнит и создайте `config-custom.yaml` на каждом узле до запуска kubelet. Юнит читает аргумент `--config` из `kubeadm-flags.env`. Kubeadm создаёт этот файл при init или join. В Hard Way те же аргументы записываются на шаге запуска.
+
+Сокет CRI задаётся в `containerRuntimeEndpoint` файла `config-custom.yaml`. Укажите то же значение в `nodeRegistration.criSocket` для kubeadm. Конфигурация containerd задаёт образ песочницы подов и драйвер cgroups `systemd`. Kubelet определяет драйвер через CRI.
 
 Управляющие узлы используют флаг внешнего облачного провайдера и метку группы узлов. В стенде стабильный идентификатор провайдера `example:///` формируется из Linux machine ID. Параметр с IPv4-адресом, который используется и для advertise address API, позволяет kubelet опубликовать InternalIP без облачного контроллера. Воркеры используют локальный профиль без идентификатора провайдера. При клонировании ВМ сохраните уникальный machine ID на каждом узле.
 

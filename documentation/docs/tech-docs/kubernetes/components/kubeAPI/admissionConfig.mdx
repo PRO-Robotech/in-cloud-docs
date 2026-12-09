@@ -25,7 +25,7 @@ export const ADMISSION_CONFIG_FILE = dedent`
   EOF
 `
 
-> kube-apiserver загружает конфигурацию Pod Security при запуске. Профиль `restricted` проверяет поды во всех пространствах имён, кроме `kube-system`.
+> kube-apiserver загружает конфигурацию Pod Security при запуске. По умолчанию действует профиль `restricted`, а `kube-system` исключён из проверок. Профиль для конкретного пространства имён можно задать метками Pod Security.
 
 <h3>Создание рабочей директории</h3>
 <CodeBlock language="bash">

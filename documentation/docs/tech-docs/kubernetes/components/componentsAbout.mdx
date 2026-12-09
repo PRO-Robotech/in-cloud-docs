@@ -75,12 +75,6 @@ import ETCDbrctlAbout               from '@site/docs/tech-docs/etcd/components/e
 - Плагин `kubernetes` отслеживает Service и EndpointSlice через Kubernetes API и формирует DNS-записи для зоны кластера. Для сервиса с кластерным IP он возвращает этот адрес, а для headless-сервиса — адреса его конечных точек.
 - Запросы к внешним доменам CoreDNS обычно пересылает DNS-серверам, указанным в его конфигурации.
 
-#### Где запускается
-
-CoreDNS обычно работает как Deployment в пространстве имён `kube-system`. Поды с кластерными настройками DNS обращаются к нему через Service `kube-dns`. Адрес DNS-сервера и домены поиска kubelet задаёт при настройке пода.
-
-Настройка сети подов и DNS описана в [пошаговом руководстве](/blog/kubernetes-the-hard-way#pod-network-and-dns).
-
 <span id="47-компоненты-профиля-infra-clusterclass" />
 
 ## 4.7. Доступ к метрикам

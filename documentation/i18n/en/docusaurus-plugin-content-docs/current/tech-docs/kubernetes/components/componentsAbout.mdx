@@ -75,12 +75,6 @@ The `cilium-agent` usually runs as a DaemonSet on the nodes where Cilium manages
 - The `kubernetes` plugin watches Services and EndpointSlices through the Kubernetes API and builds DNS records for the cluster zone. It resolves a Service with a cluster IP to that address and a headless Service to the addresses of its endpoints.
 - CoreDNS usually forwards queries for external domains to the DNS resolvers specified in its configuration.
 
-#### Where it runs
-
-CoreDNS usually runs as a Deployment in the `kube-system` namespace. Pods configured to use cluster DNS reach it through the `kube-dns` Service. The kubelet supplies the DNS server address and search domains when it configures the Pod.
-
-See the [step-by-step guide](/blog/kubernetes-the-hard-way#pod-network-and-dns) for Pod network and DNS setup.
-
 <span id="47-infra-clusterclass-profile-components" />
 
 ## 4.7. Metrics access

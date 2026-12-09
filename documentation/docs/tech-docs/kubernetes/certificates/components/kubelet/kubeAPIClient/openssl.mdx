@@ -86,7 +86,8 @@ import dedent           from 'ts-dedent'
 
 <CodeBlock language="bash">
   {dedent`
-    cat ${CERTIFICATES.kubeletClient.crtPath} ${CERTIFICATES.kubeletClient.keyPath} >> ${CERTIFICATES.kubeletNowClient.crtPath}
-    ln -s ${CERTIFICATES.kubeletNowClient.crtPath} ${CERTIFICATES.kubeletCurrentClient.crtPath}
+    KUBELET_CERT_FILE="${CERTIFICATES.kubeletNowClient.crtPath}"
+    cat ${CERTIFICATES.kubeletClient.crtPath} ${CERTIFICATES.kubeletClient.keyPath} >> "$KUBELET_CERT_FILE"
+    ln -s "$KUBELET_CERT_FILE" ${CERTIFICATES.kubeletCurrentClient.crtPath}
   `}
 </CodeBlock>

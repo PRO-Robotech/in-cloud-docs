@@ -11,6 +11,7 @@ import KubernetesCA from '@site/i18n/en/docusaurus-plugin-content-docs/current/t
 import FrontProxyCA from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/center-authority/frontProxyCA/main.mdx'
 import ETCDCA from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/certificates/center-authority/etcdCA/main.mdx'
 import KubernetesDownloadCA from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/center-authority/downloadCA.mdx'
+import PrepareCertificateReport from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/examination/_prepareCertificateReport.mdx'
 
 > **Certificate Authority (CA)** is a trusted source that issues root certificates used to sign all other certificates within the Kubernetes cluster.
 
@@ -19,6 +20,14 @@ import KubernetesDownloadCA from '@site/i18n/en/docusaurus-plugin-content-docs/c
 > This section describes the process of obtaining root certificates that are used to sign the remaining certificates in the Kubernetes cluster.
 
 <Link id="control-plane-ca-files" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+
+<details id="certificate-report">
+  <summary>Prepare the certificate report script</summary>
+
+  In Hard Way mode, prepare the script as root on each control-plane node before creating or downloading the CA certificates.
+
+  <PrepareCertificateReport />
+</details>
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

@@ -1,9 +1,12 @@
 import dedent                   from 'ts-dedent'
 import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import KubeadmStaticPodPatches from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
 import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
-Complete [the control-plane preparation steps](/tech-docs/kubernetes/k8s-join). [Install the patches](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) on the **Join** tab in step 19. Kubeadm creates the manifests during the join, starts the kubelet, joins local etcd, and waits for TLS bootstrap through the new node’s API server.
+Complete [the control-plane preparation steps](/tech-docs/kubernetes/k8s-join). Kubeadm creates the manifests during the join, starts the kubelet, joins local etcd, and waits for TLS bootstrap through the new node’s API server.
+
+<KubeadmStaticPodPatches />
 
 <CodeBlock language="bash">
   {dedent`

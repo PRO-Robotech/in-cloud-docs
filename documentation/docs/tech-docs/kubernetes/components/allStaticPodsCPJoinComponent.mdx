@@ -18,7 +18,7 @@ import Tabs from '@theme/Tabs'
     />
   </TabItem>
   <TabItem value="Kubeadm" label="kubeadm">
-    <KubeadmStaticPodPatches />
+    <KubeadmStaticPodPatches includeEtcd={false} />
 
     После установки патчей выполните фазу ниже, если создаёте манифесты поэтапно. Полная команда `kubeadm join` сама создаёт манифесты.
 

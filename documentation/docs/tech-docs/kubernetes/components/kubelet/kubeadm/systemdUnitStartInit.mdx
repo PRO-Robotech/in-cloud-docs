@@ -31,14 +31,4 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 
 <VerifyCustomConfig />
 
-<h4>Подключение ротации клиентского сертификата</h4>
-
-При поэтапном запуске вернитесь к этой команде после запуска kubelet и фазы `bootstrap-token`, которая настраивает правила подписи и одобрения запросов узлов. Выполните её на первом управляющем узле. Полный `kubeadm init` уже включает эту фазу.
-
-<CodeBlock language="bash">
-  {dedent`
-    timeout 5m bash -c 'until test -s /var/lib/kubelet/pki/kubelet-client-current.pem; do sleep 2; done' &&
-      kubeadm init phase kubelet-finalize enable-client-cert-rotation \\
-        --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
-  `}
-</CodeBlock>
+После запуска API переходите к [настройке RBAC и ротации клиентского сертификата kubelet](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).

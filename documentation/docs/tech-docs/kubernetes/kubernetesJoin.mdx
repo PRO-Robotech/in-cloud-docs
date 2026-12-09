@@ -7,6 +7,7 @@ import Tabs     from '@theme/Tabs'
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import KubeadmStaticPodPatches from '@site/docs/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
 import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 # 5.2.3.2. Расширение
@@ -36,12 +37,14 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
 1. [Настройте kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) и [создайте политики kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies).
 2. [Скачайте корневые сертификаты и ключи](/blog/kubernetes-the-hard-way#control-plane-ca-files) во вкладке **Join**, в режиме **Kubeadm**.
 3. [Выпустите сертификаты kubeadm](/blog/kubernetes-the-hard-way#kubeadm-certificate-files) во вкладке **Join** и установите права на созданные файлы.
-4. [Выпустите TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates).
+4. [Выпустите серверные TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) во вкладке **Join**.
 5. [Создайте kubeconfig через kubeadm](/blog/kubernetes-the-hard-way#kubeadm-kubeconfig-files) во вкладке **Join** и установите права на созданные файлы.
-6. [Создайте kubeconfig kube-rbac-proxy](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig).
-7. [Подготовьте директорию данных etcd](/blog/kubernetes-the-hard-way#etcd-data-directory) и [установите патчи статических подов](/blog/kubernetes-the-hard-way?static-pod-mode=Kubeadm#infra-static-pod-profile) во вкладке **Join**.
+6. [Выпустите клиентский сертификат и создайте kubeconfig для kube-rbac-proxy](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig) во вкладке **Join**.
+7. [Подготовьте директорию данных etcd](/blog/kubernetes-the-hard-way#etcd-data-directory) во вкладке **Join**.
 
 Выполняйте подготовительные фазы и основную команду с одним файлом конфигурации kubeadm. На этом пути kubeadm сам создаёт манифесты в ходе присоединения узла.
+
+<KubeadmStaticPodPatches />
 
 <CodeBlock language="bash">
   {dedent`
@@ -75,12 +78,8 @@ import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubel
     [kubelet-start] Waiting for the kubelet to perform the TLS Bootstrap
     [etcd] Announced new etcd member joining to the existing etcd cluster
     [etcd] Creating static Pod manifest for "etcd"
-    {"level":"warn","ts":"2025-02-21T22:27:55.448925Z","logger":"etcd-client","caller":"v3@v3.5.10/retry_interceptor.go:62","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc000ab8c40/31.129.111.153:2379","attempt":0,"error":"rpc error: code = FailedPrecondition desc = etcdserver: can only promote a learner member which is in sync with leader"}
-    {"level":"warn","ts":"2025-02-21T22:27:55.949698Z","logger":"etcd-client","caller":"v3@v3.5.10/retry_interceptor.go:62","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc000ab8c40/31.129.111.153:2379","attempt":0,"error":"rpc error: code = FailedPrecondition desc = etcdserver: can only promote a learner member which is in sync with leader"}
-    {"level":"warn","ts":"2025-02-21T22:27:56.476514Z","logger":"etcd-client","caller":"v3@v3.5.10/retry_interceptor.go:62","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc000ab8c40/31.129.111.153:2379","attempt":0,"error":"rpc error: code = FailedPrecondition desc = etcdserver: can only promote a learner member which is in sync with leader"}
     [etcd] Waiting for the new etcd member to join the cluster. This can take up to 40s
 
-    The 'update-status' phase is deprecated and will be removed in a future release. Currently it performs no operation
     [mark-control-plane] Marking the node master-2.my-first-cluster.example.com as control-plane by adding the labels: [node-role.kubernetes.io/control-plane node.kubernetes.io/exclude-from-external-load-balancers]
     [mark-control-plane] Marking the node master-2.my-first-cluster.example.com as control-plane by adding the taints [node-role.kubernetes.io/control-plane:NoSchedule]
 

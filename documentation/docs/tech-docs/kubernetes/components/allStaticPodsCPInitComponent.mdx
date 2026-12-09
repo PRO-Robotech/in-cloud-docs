@@ -20,7 +20,9 @@ import Tabs from '@theme/Tabs'
     />
   </TabItem>
   <TabItem value="Kubeadm" label="kubeadm">
-    Сначала установите патчи из блока ниже. Затем выполните фазу создания манифеста для нужного компонента.
+    Сначала установите патчи. Затем выполните фазу создания манифеста для нужного компонента.
+
+    <KubeadmStaticPodPatches includeEtcd={false} />
 
     <StaticPodComponentTabs
       locale="ru"
@@ -28,6 +30,5 @@ import Tabs from '@theme/Tabs'
       controllerManager={<KubeadmControllerManager />}
       scheduler={<KubeadmScheduler />}
     />
-    <KubeadmStaticPodPatches />
   </TabItem>
 </Tabs>

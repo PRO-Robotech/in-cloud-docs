@@ -3,9 +3,10 @@ import { Fancybox } from '@site/src/components/commonBlocks/Fancybox'
 
 type TFancyboxImageProps = {
   src: string
+  alt?: string
 }
 
-export const FancyboxImage: FC<TFancyboxImageProps> = ({ src }) => (
+export const FancyboxImage: FC<TFancyboxImageProps> = ({ src, alt = '' }) => (
   <Fancybox
     options={{
       Carousel: {
@@ -14,7 +15,7 @@ export const FancyboxImage: FC<TFancyboxImageProps> = ({ src }) => (
     }}
   >
     <a data-fancybox="gallery" href={src}>
-      <img src={src} />
+      <img src={src} alt={alt} />
     </a>
   </Fancybox>
 )

@@ -6,7 +6,9 @@ import Tabs from '@theme/Tabs'
 import DIR from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/payload/dir.mdx'
 import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
 
-Install this unit and create `config-custom.yaml` on each node before starting kubelet. The unit reads one `--config` argument from `kubeadm-flags.env`. Kubeadm writes that file during init or join. For Hard Way, the startup step writes the same arguments. The CRI socket comes from `config-custom.yaml`; use the same value in `nodeRegistration.criSocket` for kubeadm.
+Install this unit and create `config-custom.yaml` on each node before starting kubelet. The unit reads the `--config` argument from `kubeadm-flags.env`. Kubeadm writes that file during init or join. For Hard Way, the startup step writes the same arguments.
+
+Set the CRI socket in `containerRuntimeEndpoint` in `config-custom.yaml`. Use the same value in `nodeRegistration.criSocket` for kubeadm. The containerd configuration sets the Pod sandbox image and selects the `systemd` cgroup driver. Kubelet detects that driver through CRI.
 
 On the control plane, the configuration uses the external cloud provider flag and a node-group label. The lab uses the node’s Linux machine ID as a stable `example:///` provider ID. The IPv4 address supplied by the same lookup as the API advertise address lets kubelet publish an InternalIP in the lab without a cloud controller. Workers use the local profile without a provider ID. Keep each node’s machine ID unique when cloning VMs.
 

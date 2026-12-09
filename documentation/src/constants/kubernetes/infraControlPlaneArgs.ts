@@ -5,7 +5,7 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 import { PORTS } from '@site/src/constants/kubernetes/ports'
 
 export const INFRA_POD_SUBNET = '10.244.0.0/16'
-export const INFRA_RBAC_PROXY_IMAGE = 'quay.io/brancz/kube-rbac-proxy:v0.21.0'
+export const INFRA_RBAC_PROXY_IMAGE = 'quay.io/brancz/kube-rbac-proxy:v0.23.1'
 export const INFRA_PATCH_DIRECTORY = `${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches`
 
 const kubernetes = CUSTOM_VALUE.kubernetesBaseFolderPath.value
@@ -16,6 +16,8 @@ const apiPort = PORTS.kubeAPIServer.portNumber
 const etcdPort = PORTS.etcdServer.portNumber
 const peerPort = PORTS.etcdPeer.portNumber
 const etcdMetricsPort = PORTS.etcdMetricServer.portNumber
+const loopback = '127.0.0.1'
+const etcdMetricsUrl = `http://${loopback}:${etcdMetricsPort}`
 const controllerPort = PORTS.kubeControllerManager.portNumber
 const schedulerPort = PORTS.kubeScheduler.portNumber
 const controllerConfig = `${kubernetes}/controller-manager.conf`
@@ -146,7 +148,6 @@ export function infraExtraArgs(
       'node-monitor-grace-period': '40s',
       'node-monitor-period': '5s',
       'node-startup-grace-period': '1m0s',
-      'node-sync-period': '0s',
       profiling: 'false',
       'requestheader-client-ca-file': `${pki}/front-proxy-ca.crt`,
       'root-ca-file': `${pki}/ca.crt`,
@@ -173,9 +174,8 @@ export function infraExtraArgs(
       'election-timeout': '1500',
       'heartbeat-interval': '250',
       'key-file': `${etcdPki}/server.key`,
-      'listen-metrics-urls': `http://0.0.0.0:${etcdMetricsPort}`,
+      'listen-metrics-urls': etcdMetricsUrl,
       logger: 'zap',
-      'max-snapshots': '10',
       'max-wals': '10',
       metrics: 'extensive',
       'peer-cert-file': `${etcdPki}/peer.crt`,
@@ -257,7 +257,7 @@ function proxy(component: Exclude<Component, 'kube-apiserver'>) {
     securityContext: containerSecurity(65532),
     args: [
       `--secure-listen-address=0.0.0.0:${port}`,
-      `--upstream=${etcd ? `http://127.0.0.1:${upstreamPort}/` : `https://127.0.0.1:${upstreamPort}`}`,
+      `--upstream=${etcd ? `${etcdMetricsUrl}/` : `https://${loopback}:${upstreamPort}`}`,
       ...(etcd ? ['--allow-paths=/metrics'] : []),
       `--tls-cert-file=${pki}/rbac-proxy-server.crt`,
       `--tls-private-key-file=${pki}/rbac-proxy-server.key`,
@@ -394,7 +394,7 @@ export function formatStaticPod(component: Component, options: StaticPodOptions 
   const extraArgs = infraExtraArgs(clusterName, options)[component]
   const defaults = kubeadmDefaults(component, { ...options, address, nodeName })
   const command = [component, ...Object.entries({ ...defaults, ...extraArgs }).map(([name, value]) => `--${name}=${value}`)]
-  const host = api ? address : etcd ? '0.0.0.0' : '127.0.0.1'
+  const host = api ? address : loopback
   const scheme = etcd ? 'HTTP' : 'HTTPS'
   const livePath = controller ? '/healthz' : '/livez'
   const volumes = mainVolumes(component)

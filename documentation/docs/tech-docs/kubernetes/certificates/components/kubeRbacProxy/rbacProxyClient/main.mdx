@@ -1,10 +1,12 @@
 import Openssl from '@site/docs/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyClient/openssl.mdx'
+import Kubeconfig from '@site/docs/tech-docs/kubernetes/certificates/components/kubeRbacProxy/kubeconfig.mdx'
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 
-> **Назначение:** Клиентский сертификат kube-rbac-proxy для аутентификации перед kube-apiserver и HTTPS-эндпоинтами kube-controller-manager и kube-scheduler. Kubeconfig `/etc/kubernetes/rbac-proxy.conf` использует этот сертификат для доступа к API от имени `system:kube-rbac-proxy`. Сертификат подписывает **CA Kubernetes**.
+> **Назначение.** CA Kubernetes подписывает клиентский сертификат kube-rbac-proxy. Встройте сертификат и ключ в `/etc/kubernetes/rbac-proxy.conf`, чтобы прокси мог обращаться к kube-apiserver от имени `system:kube-rbac-proxy`. Сохраните исходные файлы сертификата и ключа. Прокси также использует их для аутентификации перед HTTPS-эндпоинтами kube-controller-manager и kube-scheduler.
 
 В Hard Way и kubeadm выполните команды с правами root на каждом управляющем узле после получения `ca.crt` и `ca.key` Kubernetes.
 
 <Openssl />
+<Kubeconfig />
 <CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesRbacProxyClient.crtPath} certDisplayName="rbac-proxy-client" caDisplayName="kubernetes" />

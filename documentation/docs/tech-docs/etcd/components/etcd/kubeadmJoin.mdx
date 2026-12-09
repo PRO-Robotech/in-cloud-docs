@@ -1,3 +1,7 @@
+import KubeadmStaticPodPatch from './_kubeadmStaticPodPatch.mdx'
+
+<KubeadmStaticPodPatch />
+
 <h4>Присоединение локального участника etcd</h4>
 
-В Kubernetes 1.34 полное присоединение управляющего узла запускает kubelet, добавляет локального участника etcd, а затем ждёт TLS Bootstrap kubelet через API-сервер нового узла. В локальном режиме по умолчанию kubeadm выполняет `etcd-join` и `kubelet-wait-bootstrap` внутри полной команды. После подготовки узла и конфигурации kubeadm выполните [полное присоединение управляющего узла](/tech-docs/kubernetes/k8s-join).
+При полном присоединении управляющего узла kubeadm запускает kubelet, добавляет локального участника etcd, а затем ждёт завершения TLS Bootstrap kubelet через API-сервер нового узла. В локальном режиме по умолчанию kubeadm выполняет `etcd-join` и `kubelet-wait-bootstrap` внутри полной команды. После подготовки узла и конфигурации kubeadm выполните [полное присоединение управляющего узла](/tech-docs/kubernetes/k8s-join).

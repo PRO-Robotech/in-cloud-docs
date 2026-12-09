@@ -117,7 +117,6 @@ export const KUBE_CONTROLLER_MANAGER_ARGS: TCustomValueItems = {
   nodeMonitorGracePeriod: { value: '40s' },
   nodeMonitorPeriod: { value: '5s' },
   nodeStartupGracePeriod: { value: '10s' },
-  nodeSyncPeriod: { value: '0s' },
   permitAddressSharing: { value: 'false' },
   permitPortSharing: { value: 'false' },
   profiling: { value: 'false' },

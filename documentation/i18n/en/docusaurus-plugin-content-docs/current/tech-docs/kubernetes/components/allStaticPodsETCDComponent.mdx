@@ -5,7 +5,9 @@ import SetupJoinComponent from '@site/i18n/en/docusaurus-plugin-content-docs/cur
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-> This section describes the manual creation of static pod manifests for ETCD.
+> Prepare the data directory and create the etcd static Pod. The kubelet checks etcd health on `127.0.0.1:2381`. See [checking etcd metrics](/tech-docs/etcd/troubleshooting/check-box#etcd-metrics) for remote scraping.
+
+Select **Init** for the first node or **Join** for an additional node. Full `kubeadm init` and `kubeadm join` generate the etcd manifest during startup.
 
 <EtcdDataDirectory />
 

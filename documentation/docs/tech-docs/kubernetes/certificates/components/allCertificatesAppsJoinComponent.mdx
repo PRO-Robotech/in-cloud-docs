@@ -19,7 +19,6 @@ import JoinAllCertsGen from '@site/docs/tech-docs/kubernetes/certificates/compon
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 import RbacProxyServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyServer/main.mdx'
-import RbacProxyClient from '@site/docs/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyClient/main.mdx'
 import ControllerManagerServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/main.mdx'
 import SchedulerServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/main.mdx'
 import { metricsCertificateTabs } from '@site/src/components/commonBlocks/MetricsCertificateTabs'
@@ -188,16 +187,6 @@ import Tabs from '@theme/Tabs'
         </div>
       </summary>
       <RbacProxyServer />
-    </details>
-  </TabItem>
-  <TabItem value="rbac-proxy-client" label="kube-rbac-proxy client">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>kube-rbac-proxy client</p>
-        </div>
-      </summary>
-      <RbacProxyClient />
     </details>
   </TabItem>
 </Tabs>

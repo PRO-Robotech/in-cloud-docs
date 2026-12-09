@@ -9,7 +9,7 @@ import { PORTS } from '@site/src/constants/kubernetes/ports'
 
 # 5.1.5.1. etcd Diagnostic Checklist
 
-> Before starting diagnostics, make sure the `ETCDCTL_API=3` variable is set and TLS certificates for connecting to the cluster are available.
+> Before starting diagnostics, make sure the TLS certificates for connecting to the cluster are available.
 
 ## Preliminary checks
 
@@ -75,6 +75,12 @@ import { PORTS } from '@site/src/constants/kubernetes/ports'
       --key=${CERTIFICATES.etcdClient.keyPath}
   `}
 </CodeBlock>
+
+### etcd metrics {#etcd-metrics}
+
+In both Hard Way and kubeadm, the etcd HTTP listener for metrics and health checks binds to `127.0.0.1:2381`. The kubelet checks etcd health at this address. When upgrading an existing kubeadm cluster, set the same `listen-metrics-urls` in the `ClusterConfiguration` that kubeadm uses to generate control-plane manifests.
+
+For remote scraping, request `/metrics` over HTTPS on port `11047` of the control-plane node through kube-rbac-proxy. Use a bearer token for an identity with RBAC permission to `GET /metrics`. To verify the proxy certificate, use the Kubernetes CA and set the TLS server name to a DNS SAN from the certificate, such as `${CLUSTER_NAME}-rbac-proxy.kube-system.svc`.
 
 ---
 

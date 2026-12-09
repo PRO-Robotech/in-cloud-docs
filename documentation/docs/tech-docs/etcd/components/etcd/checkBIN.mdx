@@ -7,7 +7,7 @@ import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVer
   <summary>Проверка установки</summary>
   <BinaryInstallCheck
     binaryName="etcd"
-    version={COMPONENTS_VERSION.etcd.value}
+    version={COMPONENTS_VERSION.etcdctl.value.replace(/^v/, '')}
     installSteps={['Installing etcd...']}
     successMessage="etcd successfully updated to"
     grepCommand="'etcd'"
@@ -15,8 +15,8 @@ import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVer
 -rwxr-xr-x  1 root root  17960960 Mar 29 16:21 etcdctl
 -rwxr-xr-x  1 root root  16031744 Mar 29 16:21 etcdutl`}
   />
-  <BinaryVersionCheck command="etcd --version" output={`etcd Version: 3.5.5
-Git SHA: 19002cfc6
-Go Version: go1.16.15
-Go OS/Arch: linux/amd64`} />
+  <BinaryVersionCheck
+    command={`etcd --version | grep '^etcd Version:'`}
+    output={`etcd Version: ${COMPONENTS_VERSION.etcdctl.value.replace(/^v/, '')}`}
+  />
 </details>

@@ -348,5 +348,17 @@ import { KUBE_API_ARGS } from '@site/src/constants/kubernetes/kubeAPIArgs'
     </CodeBlock>
     :::
 
+    <h4>Enable client certificate rotation</h4>
+
+    Run this command on the first control-plane node after `bootstrap-token` when initializing the cluster phase by phase. Full `kubeadm init` enables rotation itself.
+
+    <CodeBlock language="bash">
+      {dedent`
+        timeout 5m bash -c 'until test -s /var/lib/kubelet/pki/kubelet-client-current.pem; do sleep 2; done' &&
+          kubeadm init phase kubelet-finalize enable-client-cert-rotation \\
+            --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      `}
+    </CodeBlock>
+
   </TabItem>
 </Tabs>

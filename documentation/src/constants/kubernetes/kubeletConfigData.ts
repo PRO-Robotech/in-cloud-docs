@@ -33,11 +33,9 @@ export const WORKER_KUBELET_ARGS = {
   config: `${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml`,
 }
 
-export const KUBELET_PAUSE_ARG = `--pod-infra-container-image=${CUSTOM_VALUE.baseDockerRegistry.value}/${CUSTOM_VALUE.pausedImage.value}`
-
 export function formatKubeletFlags(controlPlane: boolean): string {
   const args = controlPlane ? CONTROL_PLANE_KUBELET_ARGS : WORKER_KUBELET_ARGS
-  return [KUBELET_PAUSE_ARG, ...Object.entries(args).map(([name, value]) => `--${name}=${value}`)].join(' ')
+  return Object.entries(args).map(([name, value]) => `--${name}=${value}`).join(' ')
 }
 
 export function formatKubeletConfig(controlPlane: boolean): string {
@@ -108,12 +106,9 @@ export function formatKubeletConfig(controlPlane: boolean): string {
     shutdownGracePeriod: 15s
     shutdownGracePeriodCriticalPods: 5s
     staticPodPath: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/manifests
-    streamingConnectionIdleTimeout: 0s
     syncFrequency: 0s
     tlsMinVersion: "VersionTLS12"
     volumeStatsAggPeriod: 0s
-    featureGates:
-      RotateKubeletServerCertificate: true
     tlsCipherSuites:
       - "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
       - "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"

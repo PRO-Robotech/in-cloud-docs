@@ -7,11 +7,14 @@ import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVer
   <summary>Installation verification</summary>
   <BinaryInstallCheck
     binaryName="crictl"
-    version={COMPONENTS_VERSION.crictl.value}
+    version={COMPONENTS_VERSION.crictl.value.replace(/^v/, '')}
     installSteps={['Installing crictl...']}
     successMessage="crictl successfully updated to"
     grepCommand="'crictl$'"
     lsOutput="-rwxr-xr-x  1 1001  127  58376628 Apr 18  2024 crictl"
   />
-  <BinaryVersionCheck command="crictl --version" output="crictl version v1.30.0" />
+  <BinaryVersionCheck
+    command={`crictl --version | awk '{print $3}' | sed 's/^v//'`}
+    output={COMPONENTS_VERSION.crictl.value.replace(/^v/, '')}
+  />
 </details>

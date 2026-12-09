@@ -1,5 +1,5 @@
 import dedent from 'ts-dedent'
-import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
+import { DOWNLOAD_ARCHITECTURE, DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
 import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
 import { TCustomValueItems } from '@site/src/customTypes/customValue'
 
@@ -9,11 +9,14 @@ export const RUNC_DOWNLOAD_SCRIPT: TCustomValueItems = {
       #!/bin/bash
       set -Eeuo pipefail
 
+      ${DOWNLOAD_ARCHITECTURE}
 
       COMPONENT_VERSION="$\{COMPONENT_VERSION:-${COMPONENTS_VERSION.runc.value}}"
-      REPOSITORY="$\{REPOSITORY:-https://github.com/opencontainers/runc/releases/download}"
+      REPOSITORY="$\{REPOSITORY:-${DOWNLOAD_VERSION.runc.baseUrl}}"
       PATH_BIN="$\{REPOSITORY}/${DOWNLOAD_VERSION.runc.templateUrlBin}"
       PATH_SHA256="$\{REPOSITORY}/${DOWNLOAD_VERSION.runc.templateUrlBinCheckSum}"
+      BIN_FILE="$\{PATH_BIN##*/}"
+      CHECKSUM_FILE="$\{PATH_SHA256##*/}"
       INSTALL_PATH="${DOWNLOAD_VERSION.runc.path}"
 
       LOG_TAG="runc-installer"
@@ -34,16 +37,17 @@ export const RUNC_DOWNLOAD_SCRIPT: TCustomValueItems = {
         logger -t "$LOG_TAG" "[INFO] Working directory: $PWD"
 
         logger -t "$LOG_TAG" "[INFO] Downloading runc..."
-        curl -fsSL -o runc.amd64 "$PATH_BIN" || { logger -t "$LOG_TAG" "[ERROR] Failed to download runc"; exit 1; }
+        curl -fsSL -o "$BIN_FILE" "$PATH_BIN" || { logger -t "$LOG_TAG" "[ERROR] Failed to download runc"; exit 1; }
 
         logger -t "$LOG_TAG" "[INFO] Downloading checksum file..."
-        curl -fsSL -o runc.sha256sum "$PATH_SHA256" || { logger -t "$LOG_TAG" "[ERROR] Failed to download checksum file"; exit 1; }
+        curl -fsSL -o "$CHECKSUM_FILE" "$PATH_SHA256" || { logger -t "$LOG_TAG" "[ERROR] Failed to download checksum file"; exit 1; }
 
         logger -t "$LOG_TAG" "[INFO] Verifying checksum..."
-        grep "runc.amd64" runc.sha256sum | sha256sum -c - || { logger -t "$LOG_TAG" "[ERROR] Checksum verification failed!"; exit 1; }
+        awk -v file="$BIN_FILE" '$2 == file || $2 == "*" file { print; found = 1 } END { exit !found }' "$CHECKSUM_FILE" |
+          sha256sum -c - || { logger -t "$LOG_TAG" "[ERROR] Checksum verification failed!"; exit 1; }
 
         logger -t "$LOG_TAG" "[INFO] Installing runc..."
-        install -m 755 runc.amd64 "$INSTALL_PATH"
+        install -m 755 "$BIN_FILE" "$INSTALL_PATH"
 
         logger -t "$LOG_TAG" "[INFO] runc successfully updated to $COMPONENT_VERSION."
         rm -rf "$TMP_DIR"

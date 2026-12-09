@@ -1,0 +1,91 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
+
+<h4>Creating coredns-values.yaml</h4>
+
+After checking Cilium, create the CoreDNS configuration file. Match the `kube-dns` Service IP (`29.64.0.10`) and the `cluster.local` zone to the kubelet configuration. The toleration allows CoreDNS to run on a control-plane node, and `dnsPolicy: Default` lets it forward external queries to the node resolver. In this guide, the kubelet uses `/run/systemd/resolve/resolv.conf`.
+
+<CodeBlock language="bash">
+  {dedent`
+    cat <<'EOF' > coredns-values.yaml
+    fullnameOverride: coredns
+    replicaCount: 1
+    priorityClassName: system-cluster-critical
+    deployment:
+      dnsPolicy: Default
+    service:
+      name: kube-dns
+      clusterIP: 29.64.0.10
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+    servers:
+      - zones:
+          - zone: .
+            use_tcp: true
+        port: 53
+        plugins:
+          - name: errors
+          - name: health
+            configBlock: lameduck 5s
+          - name: ready
+          - name: kubernetes
+            parameters: cluster.local in-addr.arpa ip6.arpa
+            configBlock: |-
+              pods verified
+              fallthrough in-addr.arpa ip6.arpa
+              ttl 30
+          - name: forward
+            parameters: . /etc/resolv.conf
+          - name: cache
+            parameters: "30"
+          - name: loop
+          - name: reload
+          - name: loadbalance
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Creating the namespace</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    kubectl apply -f - <<'EOF'
+    apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: in-cloud-coredns
+      labels:
+        pod-security.kubernetes.io/enforce: restricted
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Installing the Helm chart</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    helm upgrade --install coredns coredns \\
+      --repo https://coredns.github.io/helm --version ${COMPONENTS_VERSION.coreDnsChart.value} \\
+      --namespace in-cloud-coredns -f coredns-values.yaml
+  `}
+</CodeBlock>
+
+<h4>Verifying CoreDNS</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl -n in-cloud-coredns rollout status deployment/coredns --timeout=5m
+    kubectl -n in-cloud-coredns get service kube-dns
+    kubectl -n in-cloud-coredns get endpointslice -l kubernetes.io/service-name=kube-dns -o wide
+  `}
+</CodeBlock>
+
+Check that the `kube-dns` Service uses `29.64.0.10` and port `53` over UDP and TCP, and that its EndpointSlice contains a ready CoreDNS Pod address.
