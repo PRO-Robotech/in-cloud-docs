@@ -21,7 +21,6 @@ export const KUBERNETES_ETCD_API_ARGS: TCustomValueItems = {
       listen-metrics-urls: "${ETCD_ARGS.listenMetricsUrls.value}"
       listen-peer-urls: "${ETCD_ARGS.listenPeerUrls.value}"
       logger: "${ETCD_ARGS.logger.value}"
-      max-snapshots: "${ETCD_ARGS.maxSnapshots.value}"
       max-wals: "${ETCD_ARGS.maxWals.value}"
       metrics: "${ETCD_ARGS.metrics.value}"
       peer-cert-file: "${ETCD_ARGS.peerCertFile.value}"
@@ -30,8 +29,8 @@ export const KUBERNETES_ETCD_API_ARGS: TCustomValueItems = {
       peer-trusted-ca-file: "${ETCD_ARGS.peerTrustedCAFile.value}"
       snapshot-count: "${ETCD_ARGS.snapshotCount.value}"
       quota-backend-bytes: "10737418240" # TODO
-      experimental-initial-corrupt-check: "true"
-      experimental-watch-progress-notify-interval: "5s"
+      feature-gates: "InitialCorruptCheck=true"
+      watch-progress-notify-interval: "5s"
       trusted-ca-file: "${ETCD_ARGS.trustedCAFile.value}"
     `,
   },
@@ -314,7 +313,6 @@ export const KUBERNETES_KUBE_CONTROLLER_MANAGER_ARGS: TCustomValueItems = {
       node-monitor-grace-period: "${KUBE_CONTROLLER_MANAGER_ARGS.nodeMonitorGracePeriod.value}"
       node-monitor-period: "${KUBE_CONTROLLER_MANAGER_ARGS.nodeMonitorPeriod.value}"
       node-startup-grace-period: "${KUBE_CONTROLLER_MANAGER_ARGS.nodeStartupGracePeriod.value}"
-      node-sync-period: "${KUBE_CONTROLLER_MANAGER_ARGS.nodeSyncPeriod.value}"
       permit-address-sharing: "${KUBE_CONTROLLER_MANAGER_ARGS.permitAddressSharing.value}"
       permit-port-sharing: "${KUBE_CONTROLLER_MANAGER_ARGS.permitPortSharing.value}"
       profiling: "${KUBE_CONTROLLER_MANAGER_ARGS.profiling.value}"

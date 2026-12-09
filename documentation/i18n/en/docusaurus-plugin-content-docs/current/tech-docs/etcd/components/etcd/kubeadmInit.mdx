@@ -1,7 +1,10 @@
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 
+import KubeadmStaticPodPatch from './_kubeadmStaticPodPatch.mdx'
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
+
+<KubeadmStaticPodPatch />
 
 <h4>Manifest generation</h4>
 <CodeBlock language="bash">
@@ -13,10 +16,7 @@ import dedent from 'ts-dedent'
 
 :::note
 
-<CodeBlock language="bash">
-  {dedent`
-    #### Kube API
-    [etcd] Creating static Pod manifest for local etcd in "${CUSTOM_VALUE.kubernetesBaseFolderPath.value}"
-  `}
+<CodeBlock language="text" title="Expected output">
+  {`[etcd] Creating static Pod manifest for local etcd in "${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/manifests"`}
 </CodeBlock>
 :::

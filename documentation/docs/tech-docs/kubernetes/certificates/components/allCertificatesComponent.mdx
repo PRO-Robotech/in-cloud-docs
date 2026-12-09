@@ -6,6 +6,7 @@ title: "5.2.2.2. Сертификаты"
 import AllCertificatesAppsInitComponent from '@site/docs/tech-docs/kubernetes/certificates/components/allCertificatesAppsInitComponent.mdx'
 import AllCertificatesAppsJoinComponent from '@site/docs/tech-docs/kubernetes/certificates/components/allCertificatesAppsJoinComponent.mdx'
 
+import Link from '@docusaurus/Link'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -15,29 +16,31 @@ import Tabs from '@theme/Tabs'
 
 > В этом разделе формируются сертификаты, необходимые для различных компонентов Kubernetes (API-сервер, kubelet, controller-manager и др.).
 
+<div>
+  <Link id="metrics-proxy-certificates" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+  <Tabs groupId="phase">
+    <TabItem value="init" label="Init">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
+            <p className="obligatory-note-orange">● Обязателен к применению</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsInitComponent />
+      </details>
+    </TabItem>
 
-<Tabs groupId="phase">
-  <TabItem value="init" label="Init">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsInitComponent />
-    </details>
-  </TabItem>
-
-  <TabItem value="join" label="Join">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsJoinComponent />
-    </details>
-  </TabItem>
-</Tabs>
+    <TabItem value="join" label="Join">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Создание сертификатов приложений</p>
+            <p className="obligatory-note-orange">● Обязателен к применению</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsJoinComponent />
+      </details>
+    </TabItem>
+  </Tabs>
+</div>

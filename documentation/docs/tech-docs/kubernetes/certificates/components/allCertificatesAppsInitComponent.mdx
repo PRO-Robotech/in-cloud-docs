@@ -6,13 +6,15 @@ import KubeAPIServerMain from '@site/docs/tech-docs/kubernetes/certificates/comp
 import ETCDClientETCDMain from '@site/docs/tech-docs/etcd/certificates/components/etcdClient/main.mdx'
 import ETCDServerMain from '@site/docs/tech-docs/etcd/certificates/components/etcdServer/main.mdx'
 import ETCDPeerMain from '@site/docs/tech-docs/etcd/certificates/components/etcdPeer/main.mdx'
-import ControllerServerMain from '@site/docs/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/main.mdx'
-import SchedulerServerMain from '@site/docs/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/main.mdx'
 
+import RbacProxyServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyServer/main.mdx'
+import ControllerManagerServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/main.mdx'
+import SchedulerServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/main.mdx'
+import { metricsCertificateTabs } from '@site/src/components/commonBlocks/MetricsCertificateTabs'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-<Tabs groupId="Certs-APPS">
+<Tabs groupId="Certs-APPS" className="application-certificate-tabs">
   <TabItem value="Kubelet Server">
     <details open className="custom-gray-block">
       <summary>
@@ -93,24 +95,15 @@ import Tabs from '@theme/Tabs'
       <ETCDPeerMain />
     </details>
   </TabItem>
-  <TabItem value="Controller server">
+  {metricsCertificateTabs(<ControllerManagerServer />, <SchedulerServer />)}
+  <TabItem value="rbac-proxy-server" label="kube-rbac-proxy server">
     <details open className="custom-gray-block">
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Controller server</p>
+          <p style={{ marginBottom: 0 }}>kube-rbac-proxy server</p>
         </div>
       </summary>
-      <ControllerServerMain />
-    </details>
-  </TabItem>
-  <TabItem value="Scheduler server">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Scheduler server</p>
-        </div>
-      </summary>
-      <SchedulerServerMain />
+      <RbacProxyServer />
     </details>
   </TabItem>
 </Tabs>

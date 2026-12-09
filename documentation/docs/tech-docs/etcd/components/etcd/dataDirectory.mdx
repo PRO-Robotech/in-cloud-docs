@@ -1,0 +1,29 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { ETCD_ARGS } from '@site/src/constants/kubernetes/etcdArgs'
+
+<details id="etcd-data-directory" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Каталог данных etcd</p>
+      <p className="obligatory-note-orange">● Обязателен к применению</p>
+    </div>
+  </summary>
+
+  Выполните на каждом управляющем узле до запуска статического пода etcd.
+
+  <h4>Создание каталога</h4>
+  <CodeBlock language="bash">
+    {dedent`
+      mkdir -p ${ETCD_ARGS.dataDir.value}
+    `}
+  </CodeBlock>
+
+  <h4>Права доступа к каталогу</h4>
+  <CodeBlock language="bash">
+    {dedent`
+      chown -R 65010:65010 ${ETCD_ARGS.dataDir.value}
+      chmod 0700 ${ETCD_ARGS.dataDir.value}
+    `}
+  </CodeBlock>
+</details>

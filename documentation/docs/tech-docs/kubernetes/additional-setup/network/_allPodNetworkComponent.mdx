@@ -1,0 +1,54 @@
+import Details from '@theme/Details'
+import CiliumSetup from '@site/docs/tech-docs/kubernetes/additional-setup/network/_ciliumSetup.mdx'
+import CoreDnsSetup from '@site/docs/tech-docs/kubernetes/additional-setup/network/_coreDnsSetup.mdx'
+import DnsCheck from '@site/docs/tech-docs/kubernetes/additional-setup/network/_dnsCheck.mdx'
+
+> На первом управляющем узле нового IPv4-стенда установите Cilium для сети подов и маршрутизации сервисов, затем CoreDNS для DNS кластера. Выполняйте команды по порядку в одной оболочке до подключения воркеров. Понадобятся Helm 3, `kubectl` и доступ к `super-admin.conf`. Стенд на этом этапе работает без CNI и `kube-proxy`.
+
+<Details
+  id="сеть-подов-и-маршрутизация-services"
+  className="custom-gray-block"
+  style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}
+  summary={
+    <summary>
+      <span style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.25rem 1rem' }}>
+        <span>Установка Cilium</span>
+        <span className="obligatory-note-orange">● Обязателен к применению</span>
+      </span>
+    </summary>
+  }
+>
+  <CiliumSetup />
+</Details>
+
+<Details
+  id="coredns"
+  className="custom-gray-block"
+  style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}
+  summary={
+    <summary>
+      <span style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.25rem 1rem' }}>
+        <span>Установка CoreDNS</span>
+        <span className="obligatory-note-orange">● Обязателен к применению</span>
+      </span>
+    </summary>
+  }
+>
+  <CoreDnsSetup />
+</Details>
+
+<Details
+  id="проверка-из-пода"
+  className="custom-gray-block"
+  style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}
+  summary={
+    <summary>
+      <span style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.25rem 1rem' }}>
+        <span>Проверка DNS из пода</span>
+        <span className="obligatory-note-green">● Не обязателен к применению</span>
+      </span>
+    </summary>
+  }
+>
+  <DnsCheck />
+</Details>

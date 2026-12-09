@@ -16,11 +16,11 @@ This section depends on the following documents:
 
 <h3>Component Systemd Unit configuration</h3>
 
-<SetupSystemdUnit />
+<SetupSystemdUnit controlPlane={props.controlPlane !== false} />
 
 <h3>Custom component configuration</h3>
 
 <details className="custom-gray-block">
   <summary>Kubelet config</summary>
-  <ConfigFiles />
+  <ConfigFiles controlPlane={props.controlPlane !== false} />
 </details>

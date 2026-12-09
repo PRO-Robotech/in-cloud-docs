@@ -43,6 +43,46 @@
   }
 }
 
+.application-certificate-tabs {
+  flex-wrap: wrap;
+}
+
+.static-pod-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.kubeadm-static-pod-patches.alert {
+  --ifm-alert-background-color: #eef0fa;
+  --ifm-alert-foreground-color: var(--ifm-font-color-base);
+  --ifm-alert-border-color: #aaa4cb;
+  --docusaurus-details-decoration-color: #675da2;
+
+  box-shadow: none;
+
+  > summary .obligatory-note-orange {
+    color: #854500;
+  }
+}
+
+[data-theme='dark'] .kubeadm-static-pod-patches.alert {
+  --ifm-alert-background-color: #27243b;
+  --ifm-alert-border-color: #6d6599;
+  --docusaurus-details-decoration-color: #958acd;
+
+  > summary .obligatory-note-orange {
+    color: #ffbf61;
+  }
+}
+
+.kube-api-manifest-command pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .custom-blue-block {
   background-color: rgba(84, 76, 146, 0.4);
 

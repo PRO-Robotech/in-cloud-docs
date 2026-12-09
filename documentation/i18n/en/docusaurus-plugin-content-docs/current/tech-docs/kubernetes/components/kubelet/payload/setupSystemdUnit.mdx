@@ -6,7 +6,11 @@ import Tabs from '@theme/Tabs'
 import DIR from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/payload/dir.mdx'
 import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
 
-> The dropin configuration `10-kubeadm.conf` separates parameters into three levels: `bootstrap-kubeconfig` is used during initial node registration in the cluster (before obtaining a permanent `kubelet.conf`), `kubeadm-flags.env` contains flags that `kubeadm init` / `kubeadm join` generate dynamically during initialization, and `extra-args.env` allows specifying additional arguments (e.g., `--cloud-provider=external` when using Cloud Controller Manager).
+Install this unit and create `config-custom.yaml` on each node before starting kubelet. The unit reads the `--config` argument from `kubeadm-flags.env`. Kubeadm writes that file during init or join. For Hard Way, the startup step writes the same arguments.
+
+Set the CRI socket in `containerRuntimeEndpoint` in `config-custom.yaml`. Use the same value in `nodeRegistration.criSocket` for kubeadm. The containerd configuration sets the Pod sandbox image and selects the `systemd` cgroup driver. Kubelet detects that driver through CRI.
+
+On the control plane, the configuration uses the external cloud provider flag and a node-group label. The lab uses the node’s Linux machine ID as a stable `example:///` provider ID. The IPv4 address supplied by the same lookup as the API advertise address lets kubelet publish an InternalIP in the lab without a cloud controller. Workers use the local profile without a provider ID. Keep each node’s machine ID unique when cloning VMs.
 
 <Tabs groupId="install-type">
 
@@ -42,46 +46,29 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
         # Note: This dropin only works with kubeadm and kubelet v1.11+
         [Service]
         Environment="KUBELET_KUBECONFIG_ARGS=--bootstrap-kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/bootstrap-kubelet.conf --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/kubelet.conf"
-        Environment="KUBELET_CONFIG_ARGS=--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config.yaml"
         # This is a file that "kubeadm init" and "kubeadm join" generates at runtime, populating the KUBELET_KUBEADM_ARGS variable dynamically
         EnvironmentFile=-${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/kubeadm-flags.env
         # This is a file that the user can use for overrides of the kubelet args as a last resort. Preferably, the user should use
         # the .NodeRegistration.KubeletExtraArgs object in the configuration files instead. KUBELET_EXTRA_ARGS should be sourced from this file.
         EnvironmentFile=-/etc/default/kubelet/extra-args.env
         ExecStart=
-        ExecStart=/usr/local/bin/kubelet \\$KUBELET_KUBECONFIG_ARGS \\$KUBELET_CONFIG_ARGS \\$KUBELET_KUBEADM_ARGS \\$KUBELET_EXTRA_ARGS
+        ExecStart=/usr/local/bin/kubelet \\$KUBELET_KUBECONFIG_ARGS \\$KUBELET_KUBEADM_ARGS \\$KUBELET_EXTRA_ARGS
         EOF
       `}
     </CodeBlock>
 
-    <Tabs groupId="ccm">
-
-      <TabItem value="Default">
-        <h4>Systemd Unit ENV</h4>
-        <CodeBlock language="bash">
-          {dedent`
-            cat <<EOF > /etc/default/kubelet/extra-args.env
-            KUBELET_EXTRA_ARGS=""
-            EOF
-          `}
-        </CodeBlock>
-      </TabItem>
-
-      <TabItem value="Cloud Controller Manager">
-        <h4>Systemd Unit ENV</h4>
-        <CodeBlock language="bash">
-          {dedent`
-            cat <<EOF > /etc/default/kubelet/extra-args.env
-            KUBELET_EXTRA_ARGS="--cloud-provider=external"
-            EOF
-          `}
-        </CodeBlock>
-      </TabItem>
-    </Tabs>
+    <h4>Systemd Unit ENV</h4>
+    <CodeBlock language="bash">
+      {dedent`
+        mkdir -p /etc/default/kubelet
+        printf 'KUBELET_EXTRA_ARGS="%s"\\n' "${props.controlPlane !== false ? `--node-ip=${CUSTOM_VALUE.virtualMachineLocalAddress.value} --provider-id=example:///$(cat /etc/machine-id)` : ''}" > /etc/default/kubelet/extra-args.env
+      `}
+    </CodeBlock>
 
     <h3>Add Systemd Unit to autostart</h3>
     <CodeBlock language="bash">
       {dedent`
+        systemctl daemon-reload
         systemctl enable kubelet
       `}
     </CodeBlock>
@@ -126,48 +113,24 @@ import { DOWNLOAD_VERSION } from '@site/src/constants/kubernetes/downloads'
             # Note: This dropin only works with kubeadm and kubelet v1.11+
             [Service]
             Environment="KUBELET_KUBECONFIG_ARGS=--bootstrap-kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/bootstrap-kubelet.conf --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/kubelet.conf"
-            Environment="KUBELET_CONFIG_ARGS=--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config.yaml"
             # This is a file that "kubeadm init" and "kubeadm join" generates at runtime, populating the KUBELET_KUBEADM_ARGS variable dynamically
             EnvironmentFile=-${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/kubeadm-flags.env
             # This is a file that the user can use for overrides of the kubelet args as a last resort. Preferably, the user should use
             # the .NodeRegistration.KubeletExtraArgs object in the configuration files instead. KUBELET_EXTRA_ARGS should be sourced from this file.
             EnvironmentFile=-/etc/default/kubelet/extra-args.env
             ExecStart=
-            ExecStart=/usr/local/bin/kubelet $KUBELET_KUBECONFIG_ARGS $KUBELET_CONFIG_ARGS $KUBELET_KUBEADM_ARGS $KUBELET_EXTRA_ARGS
+            ExecStart=/usr/local/bin/kubelet $KUBELET_KUBECONFIG_ARGS $KUBELET_KUBEADM_ARGS $KUBELET_EXTRA_ARGS
       `}
     </CodeBlock>
-
-    <h4>Systemd Unit Download</h4>
-    <CodeBlock language="yaml">
-      {dedent`
-        # write_files:
-        - path: /etc/default/kubelet/extra-args.env
-          owner: root:root
-          permissions: '0644'
-          content: |
-            KUBELET_EXTRA_ARGS="--cloud-provider=external"
-      `}
-    </CodeBlock>
-
-    <h4>Systemd Unit Custom ENV</h4>
-    :::info Warning
-    This configuration block is applicable **only** when installing Kubernetes manually (using the _"Kubernetes the Hard Way"_ method). When using the **kubeadm** utility, the configuration file will be created automatically based on the specification provided in the `kubeadm-config` file.
-    <CodeBlock language="bash">
-      {dedent`
-        # write_files:
-        - path: ${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/kubeadm-flags.env
-          owner: root:root
-          permissions: '0644'
-          content: |
-            KUBELET_KUBEADM_ARGS="--container-runtime-endpoint=unix://${CUSTOM_VALUE.criEndpoint.value} --pod-infra-container-image=${CUSTOM_VALUE.baseDockerRegistry.value}/${CUSTOM_VALUE.pausedImage.value} --config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
-      `}
-    </CodeBlock>
-    :::
 
     <h3>Add Systemd Unit to autostart</h3>
-    <CodeBlock language="bash">
+    <CodeBlock language="yaml">
       {dedent`
         # runcmd:
+        - |
+          mkdir -p /etc/default/kubelet
+          printf 'KUBELET_EXTRA_ARGS="%s"\\n' "${props.controlPlane !== false ? `--node-ip=${CUSTOM_VALUE.virtualMachineLocalAddress.value} --provider-id=example:///$(cat /etc/machine-id)` : ''}" > /etc/default/kubelet/extra-args.env
+        - systemctl daemon-reload
         - systemctl enable kubelet
       `}
     </CodeBlock>

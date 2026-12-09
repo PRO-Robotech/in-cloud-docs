@@ -14,18 +14,18 @@ import ETCDServerOpenssl from '@site/docs/tech-docs/etcd/certificates/components
 
 import ETCDPeerOpenssl from '@site/docs/tech-docs/etcd/certificates/components/etcdPeer/openssl.mdx'
 
-import KubeControllerManagerOpenssl from '@site/docs/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/openssl.mdx'
-
-import KubeSchedulerOpenssl from '@site/docs/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/openssl.mdx'
-
 import JoinAllCertsGen from '@site/docs/tech-docs/kubernetes/certificates/components/_kubeadm/joinAllCertsGen.mdx'
 
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
+import RbacProxyServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeRbacProxy/rbacProxyServer/main.mdx'
+import ControllerManagerServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/main.mdx'
+import SchedulerServer from '@site/docs/tech-docs/kubernetes/certificates/components/kubeScheduler/kubeSchedulerServer/main.mdx'
+import { metricsCertificateTabs } from '@site/src/components/commonBlocks/MetricsCertificateTabs'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-<Tabs groupId="Certs-APPS">
+<Tabs groupId="Certs-APPS" className="application-certificate-tabs">
   <TabItem value="Kubelet Server">
     <details open className="custom-gray-block">
       <summary>
@@ -178,46 +178,15 @@ import Tabs from '@theme/Tabs'
       </Tabs>
     </details>
   </TabItem>
-  <TabItem value="Controller server">
+  {metricsCertificateTabs(<ControllerManagerServer />, <SchedulerServer />)}
+  <TabItem value="rbac-proxy-server" label="kube-rbac-proxy server">
     <details open className="custom-gray-block">
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Controller server</p>
+          <p style={{ marginBottom: 0 }}>kube-rbac-proxy server</p>
         </div>
       </summary>
-      <Tabs groupId="install-type">
-        <TabItem value="HardWay">
-          <KubeControllerManagerOpenssl />
-          <CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesControllerManagerServer.crtPath} certDisplayName="controller-manager-server" caDisplayName="kubernetes" />
-        </TabItem>
-        <TabItem value="Kubeadm">
-          :::danger
-          Просьба обратить внимание, что kubeadm не управляет данными сертификатами.
-          Используйте HardWay режим
-          :::
-        </TabItem>
-      </Tabs>
-    </details>
-  </TabItem>
-  <TabItem value="Scheduler server">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Scheduler server</p>
-        </div>
-      </summary>
-      <Tabs groupId="install-type">
-        <TabItem value="HardWay">
-          <KubeSchedulerOpenssl />
-          <CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesSchedulerServer.crtPath} certDisplayName="scheduler-server" caDisplayName="kubernetes" />
-        </TabItem>
-        <TabItem value="Kubeadm">
-          :::danger
-          Просьба обратить внимание, что kubeadm не управляет данными сертификатами.
-          Используйте HardWay режим
-          :::
-        </TabItem>
-      </Tabs>
+      <RbacProxyServer />
     </details>
   </TabItem>
 </Tabs>

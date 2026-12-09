@@ -6,6 +6,10 @@ title: "5.2.4.1. Node marking"
 import MarkingInitComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/additional-setup/marking/markingInitComponent.mdx'
 import MarkingJoinComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/additional-setup/marking/markingJoinComponent.mdx'
 
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -37,3 +41,25 @@ import Tabs from '@theme/Tabs'
     </details>
   </TabItem>
 </Tabs>
+
+<details id="initialize-the-node-and-authorize-metrics-access" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Remove the cloud provider initialization taint</p>
+      <p className="obligatory-note-orange">● Required for the lab without a CCM</p>
+    </div>
+  </summary>
+
+  In the lab without a cloud-controller-manager, the kubelet sets `provider-id` from `machine-id`. After labeling the new control-plane nodes, run this command on the first control-plane node before installing Cilium. Repeat it after adding more control-plane nodes.
+
+  <CodeBlock language="bash">
+    {dedent`
+      export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+      kubectl get nodes -l node-role.kubernetes.io/control-plane --no-headers -o custom-columns=NAME:.metadata.name | while read -r node; do
+        if [[ -n $(kubectl get node "$node" -o jsonpath='{.spec.taints[?(@.key=="node.cloudprovider.kubernetes.io/uninitialized")].key}') ]]; then
+          kubectl taint node "$node" node.cloudprovider.kubernetes.io/uninitialized:NoSchedule-
+        fi
+      done
+    `}
+  </CodeBlock>
+</details>

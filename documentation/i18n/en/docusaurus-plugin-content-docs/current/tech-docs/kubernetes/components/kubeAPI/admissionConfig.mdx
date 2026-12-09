@@ -1,0 +1,31 @@
+import dedent from 'ts-dedent'
+import CodeBlock from '@theme/CodeBlock'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import { ADMISSION_CONFIG_FILE } from '@site/docs/tech-docs/kubernetes/components/kubeAPI/admissionConfig.mdx'
+
+> The kube-apiserver loads this Pod Security configuration at startup. The default profile is `restricted`, and `kube-system` is exempt. A namespace can override the default with Pod Security labels.
+
+<h3>Create the working directory</h3>
+<CodeBlock language="bash">
+  {dedent`
+    mkdir -p ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission
+  `}
+</CodeBlock>
+
+<h3>Working directory permissions</h3>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission
+  `}
+</CodeBlock>
+
+<h3>Create the Pod Security configuration</h3>
+<CodeBlock language="bash">{ADMISSION_CONFIG_FILE}</CodeBlock>
+
+<h3>Configuration file permissions</h3>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission/admission-config.yaml
+    chmod 0644 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission/admission-config.yaml
+  `}
+</CodeBlock>

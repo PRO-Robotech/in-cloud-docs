@@ -1,23 +1,21 @@
-
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
 
 <h4>Генерация манифеста</h4>
-<CodeBlock language="bash">
-    {dedent`
-        kubeadm init phase  control-plane apiserver \\
-          --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
-    `}
+
+<CodeBlock language="bash" className="kube-api-manifest-command">
+  {dedent`
+    kubeadm init phase control-plane apiserver \\
+      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+  `}
 </CodeBlock>
 
+:::note Вывод команды
 
-:::note
-<CodeBlock language="bash">
-    {dedent`
-        #### Kube API
-        [control-plane] Creating static Pod manifest for "apiserver"
-    `}
+<CodeBlock language="text" className="kube-api-manifest-command">
+  {'[control-plane] Creating static Pod manifest for "kube-apiserver"'}
 </CodeBlock>
+
 :::

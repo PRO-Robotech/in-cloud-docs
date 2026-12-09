@@ -31,7 +31,7 @@ import Tabs from '@theme/Tabs'
         clusterDNS:
         - 29.64.0.10
         clusterDomain: cluster.local
-        containerRuntimeEndpoint: ""
+        containerRuntimeEndpoint: "unix://${CUSTOM_VALUE.criEndpoint.value}"
         cpuManagerReconcilePeriod: 0s
         evictionPressureTransitionPeriod: 0s
         fileCheckFrequency: 0s
@@ -58,7 +58,6 @@ import Tabs from '@theme/Tabs'
         shutdownGracePeriod: 0s
         shutdownGracePeriodCriticalPods: 0s
         staticPodPath: /etc/kubernetes/manifests
-        streamingConnectionIdleTimeout: 0s
         syncFrequency: 0s
         volumeStatsAggPeriod: 0s
         EOF
@@ -95,7 +94,7 @@ import Tabs from '@theme/Tabs'
             clusterDNS:
             - 29.64.0.10
             clusterDomain: cluster.local
-            containerRuntimeEndpoint: ""
+            containerRuntimeEndpoint: "unix://${CUSTOM_VALUE.criEndpoint.value}"
             cpuManagerReconcilePeriod: 0s
             evictionPressureTransitionPeriod: 0s
             fileCheckFrequency: 0s
@@ -122,7 +121,6 @@ import Tabs from '@theme/Tabs'
             shutdownGracePeriod: 0s
             shutdownGracePeriodCriticalPods: 0s
             staticPodPath: /etc/kubernetes/manifests
-            streamingConnectionIdleTimeout: 0s
             syncFrequency: 0s
             volumeStatsAggPeriod: 0s
       `}

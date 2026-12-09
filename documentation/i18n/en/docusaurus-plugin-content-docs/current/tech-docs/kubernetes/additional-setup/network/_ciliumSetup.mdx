@@ -1,0 +1,112 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
+import { PORTS } from '@site/src/constants/kubernetes/ports'
+
+<h4>Checking IP ranges and API access</h4>
+
+Check that `10.244.0.0/16` and `10.245.0.0/16` are free and do not overlap node networks, VPNs, or the Service range `29.64.0.0/16`. Allow `8472/UDP` between nodes for VXLAN. [Cilium kernel requirements](https://docs.cilium.io/en/stable/operations/system_requirements/)
+
+Set `API_HOST` to your lab's API load balancer hostname. Every node must resolve it through host DNS, and it must appear in the API server certificate's SANs.
+
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    API_HOST=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    API_PORT=${PORTS.kubeAPIServer.portNumber}
+
+    getent ahostsv4 "$API_HOST"
+    kubectl --server="https://$API_HOST:$API_PORT" get --raw=/readyz
+  `}
+</CodeBlock>
+
+<h4>Creating cilium-values.yaml</h4>
+
+In Multi-Pool mode, the Cilium operator assigns `/24` blocks to nodes for Pod IPs. With `dnsPolicy: Default`, Cilium uses host DNS before CoreDNS is installed. [Multi-Pool IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/)
+
+<CodeBlock language="bash">
+  {dedent`
+    cat <<'EOF' > cilium-values.yaml
+    kubeProxyReplacement: true
+    dnsPolicy: Default
+    ipam:
+      mode: multi-pool
+      operator:
+        autoCreateCiliumPodIPPools:
+          default:
+            ipv4:
+              cidrs:
+                - 10.244.0.0/16
+              maskSize: 24
+          dns-test:
+            ipv4:
+              cidrs:
+                - 10.245.0.0/16
+              maskSize: 24
+    routingMode: tunnel
+    tunnelProtocol: vxlan
+    enableIPv4Masquerade: true
+    bpf:
+      masquerade: true
+    operator:
+      replicas: 1
+      dnsPolicy: Default
+    envoy:
+      enabled: false
+    tls:
+      secretsNamespace:
+        name: in-cloud-cilium-secrets
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Creating the namespace</h4>
+
+The Cilium agent needs access to the host network and kernel. The Pod Security label allows privileged workloads in this namespace.
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl apply -f - <<'EOF'
+    apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: in-cloud-cilium
+      labels:
+        pod-security.kubernetes.io/enforce: privileged
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Installing the Helm chart</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    helm upgrade --install cilium cilium \\
+      --repo https://helm.cilium.io/ --version ${COMPONENTS_VERSION.ciliumChart.value} \\
+      --namespace in-cloud-cilium -f cilium-values.yaml \\
+      --set-string k8sServiceHost="$API_HOST" \\
+      --set-string k8sServicePort="$API_PORT"
+  `}
+</CodeBlock>
+
+The chart creates `in-cloud-cilium-secrets` for TLS secrets.
+
+<h4>Verifying Cilium</h4>
+
+If the kubelet is waiting for its serving certificate, [verify and approve the request](#kubelet-serving-csr) before running `kubectl exec`.
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl -n in-cloud-cilium rollout status deployment/cilium-operator --timeout=5m
+    kubectl -n in-cloud-cilium rollout status daemonset/cilium --timeout=5m
+    kubectl -n in-cloud-cilium exec daemonset/cilium -c cilium-agent -- cilium-dbg status
+    kubectl get ciliumpodippools
+    kubectl get ciliumnodes -o 'custom-columns=NODE:.metadata.name,POOL:.spec.ipam.pools.allocated[*].pool,POD-CIDRS:.spec.ipam.pools.allocated[*].cidrs[*]'
+    kubectl get nodes
+  `}
+</CodeBlock>
+
+Check that `KubeProxyReplacement` is enabled, both `default` and `dns-test` exist, and the nodes report `Ready` with CIDRs from `default`. The node running the test Pod gets a block from `dns-test` when the Pod starts. [Kubernetes without kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)
+
+If a Pod fails to start, check its events, the configuration in `/etc/cni/net.d`, and the presence of the `cilium-cni` and `loopback` binaries in `/opt/cni/bin`.

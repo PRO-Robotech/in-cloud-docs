@@ -16,6 +16,13 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
   `}
 </CodeBlock>
 
+<h4>Права на каталоги PKI</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 /etc/kubernetes /etc/kubernetes/pki /etc/kubernetes/pki/etcd
+  `}
+</CodeBlock>
+
 <h4>Переменные окружения</h4>
 
 :::danger Внимание
@@ -116,6 +123,18 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 <CodeBlock language="yaml">
   {dedent`
     ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/openssl/download-certs.sh
+  `}
+</CodeBlock>
+
+<h4>Права на полученные сертификаты и ключи</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65012:65012 /etc/kubernetes/pki/ca.key
+    chmod 0600 /etc/kubernetes/pki/ca.key
+    chown 0:65020 /etc/kubernetes/pki/sa.key
+    chmod 0640 /etc/kubernetes/pki/sa.key
+    chown 0:0 /etc/kubernetes/pki/ca.crt /etc/kubernetes/pki/etcd/ca.crt /etc/kubernetes/pki/front-proxy-ca.crt /etc/kubernetes/pki/sa.pub
+    chmod 0644 /etc/kubernetes/pki/ca.crt /etc/kubernetes/pki/etcd/ca.crt /etc/kubernetes/pki/front-proxy-ca.crt /etc/kubernetes/pki/sa.pub
   `}
 </CodeBlock>
 

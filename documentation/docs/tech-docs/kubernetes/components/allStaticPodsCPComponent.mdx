@@ -1,10 +1,13 @@
 import AllStaticPodsCPInitComponent from '@site/docs/tech-docs/kubernetes/components/_kubeadm/initAllStaticPodsGen.mdx'
 import AllStaticPodsCPJoinComponent from '@site/docs/tech-docs/kubernetes/components/_kubeadm/joinAllStaticPodsGen.mdx'
+import KubeadmStaticPodPatches from '@site/docs/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
 
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-> Этот раздел описывает автоматическую генерацию static pod-манифестов для компонентов управляющего контура Kubernetes с помощью `kubeadm`.
+> Создайте манифесты управляющего контура одной командой `kubeadm`. Если вы уже создали манифесты по отдельности, пропустите этот шаг.
+
+<KubeadmStaticPodPatches includeEtcd={false} />
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">
@@ -12,7 +15,7 @@ import Tabs from '@theme/Tabs'
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Настройка Static Pods</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
+          <p className="obligatory-note-green">● Альтернативный вариант</p>
         </div>
       </summary>
       <AllStaticPodsCPInitComponent />
@@ -23,7 +26,7 @@ import Tabs from '@theme/Tabs'
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Настройка Static Pods</p>
-          <p className="obligatory-note-orange">● Обязателен к применению</p>
+          <p className="obligatory-note-green">● Альтернативный вариант</p>
         </div>
       </summary>
       <AllStaticPodsCPJoinComponent />

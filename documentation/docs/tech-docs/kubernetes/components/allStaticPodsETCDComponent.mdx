@@ -1,10 +1,15 @@
+import EtcdDataDirectory from '@site/docs/tech-docs/etcd/components/etcd/dataDirectory.mdx'
 import SetupInitComponent from '@site/docs/tech-docs/etcd/components/etcd/setupInitComponent.mdx'
 import SetupJoinComponent from '@site/docs/tech-docs/etcd/components/etcd/setupJoinComponent.mdx'
 
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-> В данном разделе описывается ручное создание static pod-манифестов для ETCD.
+> Подготовьте каталог данных и создайте статический под etcd. Kubelet проверяет его состояние на `127.0.0.1:2381`. Удалённый сбор описан в [проверке метрик etcd](/tech-docs/etcd/troubleshooting/check-box#etcd-metrics).
+
+Для первого узла откройте вкладку **Init**, для следующего — **Join**. Полные команды `kubeadm init` и `kubeadm join` создают манифест etcd при запуске.
+
+<EtcdDataDirectory />
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">

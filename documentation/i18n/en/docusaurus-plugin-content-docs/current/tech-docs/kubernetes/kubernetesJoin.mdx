@@ -7,16 +7,18 @@ import Tabs     from '@theme/Tabs'
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import KubeadmStaticPodPatches from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
+import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 # 5.2.3.2. Expansion
 
-> This command performs the expansion of a Kubernetes cluster, including the creation of necessary manifests, certificates, configuration files, starting services, as well as monitoring the cluster state and its post-processing.
+> This command creates the control-plane manifests, starts the kubelet, and joins the node to the Kubernetes cluster.
 
 :::warning Note
 A pre-prepared ```kubeadm``` configuration file with a pre-specified token for future master nodes is used for cluster expansion, which simplifies the installation. In production environments, it is recommended to generate a unique token for each node with a limited lifetime for enhanced security.
 :::
 
-This command includes the following sections:
+Related sections
 - [Node readiness check](/tech-docs/kubernetes/components/all-components-ready).
 - [CA Download](/tech-docs/kubernetes/certificates/center-authority/all-ca).
 - [Certificate Generation](/tech-docs/kubernetes/certificates/components/all-certificates).
@@ -26,17 +28,29 @@ This command includes the following sections:
 - [etcd Expansion](/tech-docs/etcd/components/etcd/setup-join-component).
 - [Node marking](/tech-docs/kubernetes/additional-setup/marking/all-marking).
 
-> This command adds a master node to the Kubernetes cluster, including the creation of necessary manifests, certificates, configuration files, starting services, and adding the node to the etcd cluster.
-
 :::warning Note
   Note: a pre-prepared ```kubeadm``` configuration file with a pre-specified token is used for node expansion. In production environments, it is recommended to generate a unique token for each node with a limited lifetime for enhanced security.
 :::
+
+Prepare the control-plane node before running `kubeadm join`.
+
+1. [Set up the kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) and [create the kube-apiserver policies](/blog/kubernetes-the-hard-way#api-server-policies).
+2. [Download the CA certificates and keys](/blog/kubernetes-the-hard-way#control-plane-ca-files) on the **Join** tab in **Kubeadm** mode.
+3. [Generate the kubeadm certificates](/blog/kubernetes-the-hard-way#kubeadm-certificate-files) on the **Join** tab and set permissions on the resulting files.
+4. [Issue the server TLS certificates for metrics](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) on the **Join** tab.
+5. [Generate the kubeadm kubeconfigs](/blog/kubernetes-the-hard-way#kubeadm-kubeconfig-files) on the **Join** tab and set permissions on the resulting files.
+6. [Issue the client certificate and create the kubeconfig for kube-rbac-proxy](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig) on the **Join** tab.
+7. [Prepare the etcd data directory](/blog/kubernetes-the-hard-way#etcd-data-directory) on the **Join** tab.
+
+Use the same kubeadm configuration file for the preparation phases and the main command. Kubeadm creates the static Pod manifests as part of this join.
+
+<KubeadmStaticPodPatches />
 
 <CodeBlock language="bash">
   {dedent`
     kubeadm join \\
       --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml \\
-      --kubeconfig=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+      --skip-phases=control-plane-prepare/download-certs,control-plane-prepare/certs,control-plane-prepare/kubeconfig
   `}
 </CodeBlock>
 
@@ -51,26 +65,6 @@ This command includes the following sections:
     [preflight] Pulling images required for setting up a Kubernetes cluster
     [preflight] This might take a minute or two, depending on the speed of your internet connection
     [preflight] You can also perform this action in beforehand using 'kubeadm config images pull'
-    [download-certs] Downloading the certificates in Secret "kubeadm-certs" in the "kube-system" Namespace
-    [download-certs] Saving the certificates to the folder: "/etc/kubernetes/pki"
-    [certs] Using certificateDir folder "/etc/kubernetes/pki"
-    [certs] Generating "apiserver" certificate and key
-    [certs] apiserver serving cert is signed for DNS names [api.my-first-cluster.example.com kubernetes kubernetes.default kubernetes.default.svc kubernetes.default.svc.my-first-cluster.example.com master-2.my-first-cluster.example.com] and IPs [29.64.0.1 83.222.26.71 31.129.111.153 127.0.0.1]
-    [certs] Generating "apiserver-kubelet-client" certificate and key
-    [certs] Generating "etcd/server" certificate and key
-    [certs] etcd/server serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com master-2.my-first-cluster.example.com] and IPs [83.222.26.71 127.0.0.1 ::1 31.129.111.153]
-    [certs] Generating "etcd/peer" certificate and key
-    [certs] etcd/peer serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com master-2.my-first-cluster.example.com] and IPs [83.222.26.71 127.0.0.1 ::1 31.129.111.153]
-    [certs] Generating "etcd/healthcheck-client" certificate and key
-    [certs] Generating "apiserver-etcd-client" certificate and key
-    [certs] Generating "front-proxy-client" certificate and key
-    [certs] Valid certificates and keys now exist in "/etc/kubernetes/pki"
-    [certs] Using the existing "sa" key
-    [kubeconfig] Generating kubeconfig files
-    [kubeconfig] Using kubeconfig folder "/etc/kubernetes"
-    [kubeconfig] Writing "admin.conf" kubeconfig file
-    [kubeconfig] Writing "controller-manager.conf" kubeconfig file
-    [kubeconfig] Writing "scheduler.conf" kubeconfig file
     [control-plane] Using manifest folder "/etc/kubernetes/manifests"
     [control-plane] Creating static Pod manifest for "kube-apiserver"
     [control-plane] Creating static Pod manifest for "kube-controller-manager"
@@ -84,12 +78,8 @@ This command includes the following sections:
     [kubelet-start] Waiting for the kubelet to perform the TLS Bootstrap
     [etcd] Announced new etcd member joining to the existing etcd cluster
     [etcd] Creating static Pod manifest for "etcd"
-    {"level":"warn","ts":"2025-02-21T22:27:55.448925Z","logger":"etcd-client","caller":"v3@v3.5.10/retry_interceptor.go:62","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc000ab8c40/31.129.111.153:2379","attempt":0,"error":"rpc error: code = FailedPrecondition desc = etcdserver: can only promote a learner member which is in sync with leader"}
-    {"level":"warn","ts":"2025-02-21T22:27:55.949698Z","logger":"etcd-client","caller":"v3@v3.5.10/retry_interceptor.go:62","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc000ab8c40/31.129.111.153:2379","attempt":0,"error":"rpc error: code = FailedPrecondition desc = etcdserver: can only promote a learner member which is in sync with leader"}
-    {"level":"warn","ts":"2025-02-21T22:27:56.476514Z","logger":"etcd-client","caller":"v3@v3.5.10/retry_interceptor.go:62","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc000ab8c40/31.129.111.153:2379","attempt":0,"error":"rpc error: code = FailedPrecondition desc = etcdserver: can only promote a learner member which is in sync with leader"}
     [etcd] Waiting for the new etcd member to join the cluster. This can take up to 40s
 
-    The 'update-status' phase is deprecated and will be removed in a future release. Currently it performs no operation
     [mark-control-plane] Marking the node master-2.my-first-cluster.example.com as control-plane by adding the labels: [node-role.kubernetes.io/control-plane node.kubernetes.io/exclude-from-external-load-balancers]
     [mark-control-plane] Marking the node master-2.my-first-cluster.example.com as control-plane by adding the taints [node-role.kubernetes.io/control-plane:NoSchedule]
 
@@ -109,3 +99,5 @@ This command includes the following sections:
   `}
 </CodeBlock>
 :::
+
+<VerifyCustomConfig />

@@ -46,8 +46,8 @@ import { getBasePrefix } from '@site/src/utils/getBasePrefix'
     </p>
 
     <p>
-      Пока в кластере нет worker-нод, запускать прикладные поды просто негде. В этой статье добавим{' '}
-      <strong>Worker-ноду</strong> и разберем весь путь от чистой VM до зарегистрированного узла в Kubernetes.
+      В этой статье добавим <strong>Worker-ноду</strong> для прикладных подов и разберем весь путь от чистой VM
+      до зарегистрированного узла в Kubernetes.
     </p>
 
     <p>
@@ -102,6 +102,8 @@ Worker-нода обычно сводится к двум главным час�
     <li>Настроена ролевая модель (RBAC) и загружены конфигурации в кластер</li>
   </ul>
 </div>
+
+Если вы пропустили [настройку сети подов и DNS](/blog/kubernetes-the-hard-way#pod-network-and-dns), установите Cilium и CoreDNS по инструкции из первой части. Узел можно зарегистрировать до установки этих компонентов. Они понадобятся для проверок в конце статьи.
 
 <div style={{position: 'relative', marginTop: '2rem'}}>
 <h4>Главы:</h4>
@@ -349,12 +351,7 @@ Worker-нода обычно сводится к двум главным час�
 
 ### 10. Проверка
 
-<p>
-  После старта `kubelet` проверьте, что нода появилась в кластере. До установки сетевого плагина она может
-  оставаться в состоянии <code>NotReady</code> — это нормально.
-</p>
-
-<p>Выполните на мастер-ноде:</p>
+После запуска `kubelet` проверьте на мастер-ноде, что новый узел зарегистрировался.
 
 <CodeBlock language="bash">
   {dedent`
@@ -362,30 +359,52 @@ Worker-нода обычно сводится к двум главным час�
   `}
 </CodeBlock>
 
-:::info
-  <CodeBlock>
-    {dedent`
-      NAME                                          STATUS     ROLES    AGE   VERSION
-      master-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   master   1d    v1.32.0
-      master-2.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   master   1d    v1.32.0
-      master-3.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   master   1d    v1.32.0
-      worker-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   <none>   30s   v1.32.0
-    `}
-  </CodeBlock>
-:::
+Пока агент Cilium на новом узле настраивает сеть подов, `worker-1` может отображаться со статусом `NotReady`. После завершения настройки ожидаемый статус узла — `Ready`.
 
-:::info Статус NotReady
+Когда узел перейдёт в `Ready` и CoreDNS будет развёрнут, запустите проверку DNS из обычного пода на `worker-1`. Для подключения к поду требуется серверный сертификат kubelet. Если запрос `kubernetes.io/kubelet-serving` ещё ожидает одобрения, сверьте имя и адреса узла в запросе перед одобрением. [Серверные сертификаты kubelet](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/#enabling-signed-kubelet-serving-certificates)
 
-Статус `NotReady` — нормальное поведение до установки сетевого плагина (CNI).
-После развертывания CNI (Calico, Cilium, Flannel и т.д.) статус узлов сменится на `Ready`.
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    WORKER_HOST=worker-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    kubectl apply -f - <<EOF
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: worker-dns-check
+      namespace: default
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: "$WORKER_HOST"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dns
+          image: ${CUSTOM_VALUE.baseDockerRegistry.value}/e2e-test-images/agnhost:2.39
+          command: [nslookup, kubernetes.default.svc.${CUSTOM_VALUE.kubernetesClusterDomain.value}.]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+    EOF
 
-:::
+    kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/worker-dns-check --timeout=2m
+    kubectl -n default logs worker-dns-check
+    kubectl -n default delete pod worker-dns-check
+  `}
+</CodeBlock>
+
+В ответе DNS должен быть указан ClusterIP сервиса `kubernetes` (<code>{CUSTOM_VALUE.kubernetesDefaultInternalAddress.value}</code> в примере).
 
 ---
 
 ## Вывод
 
-Worker-нода добавлена в кластер. Теперь control plane можно использовать по назначению: он может принимать реальные нагрузки.
+Worker-нода добавлена в кластер. Когда узел перешел в `Ready` и проверка DNS прошла, на нем можно запускать прикладные поды.
 
 По пути мы:
 
@@ -393,10 +412,3 @@ Worker-нода добавлена в кластер. Теперь control plane
 - Установили `containerd`, `kubelet` и сопутствующие утилиты
 - Подключили ноду вручную через bootstrap token и CSR API или через `kubeadm`
 - Запустили `kubelet` и проверили регистрацию узла
-
-Следующий логичный шаг — поставить CNI, поднять DNS внутри кластера и только потом переходить к первым прикладным подам.
-
-:::note
-Если вы дошли до этого места, у вас уже есть вручную собранный control plane и первый worker-узел.
-Дальше можно переходить к сетевому плагину и превращать заготовку кластера в рабочую среду.
-:::

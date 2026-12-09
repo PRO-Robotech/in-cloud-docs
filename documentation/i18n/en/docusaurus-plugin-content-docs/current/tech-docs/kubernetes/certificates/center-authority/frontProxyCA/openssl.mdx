@@ -27,6 +27,7 @@ import dedent           from 'ts-dedent'
       [v3_ca]
       keyUsage = critical, keyCertSign, keyEncipherment, digitalSignature
       basicConstraints = critical,CA:TRUE
+      subjectAltName = DNS:${CERTIFICATES.frontProxyCA.cname}
       EOF
     `}
 </CodeBlock>
@@ -37,6 +38,14 @@ import dedent           from 'ts-dedent'
     openssl genrsa \\
       -out ${CERTIFICATES.frontProxyCA.keyPath} ${CERTIFICATES.frontProxyCA.keySize}
     `}
+</CodeBlock>
+
+<h4>Private Key Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.frontProxyCA.keyPath}
+    chmod 0600 ${CERTIFICATES.frontProxyCA.keyPath}
+  `}
 </CodeBlock>
 
 <h4>Public key generation</h4>
@@ -52,6 +61,14 @@ import dedent           from 'ts-dedent'
       -out ${CERTIFICATES.frontProxyCA.crtPath} \\
       -config ${CERTIFICATES.frontProxyCA.crtConf}
     `}
+</CodeBlock>
+
+<h4>Certificate Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.frontProxyCA.crtPath}
+    chmod 0644 ${CERTIFICATES.frontProxyCA.crtPath}
+  `}
 </CodeBlock>
 
 <details className="custom-blue-block">

@@ -1,0 +1,9 @@
+import { formatKubeadmPatchCommand } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+
+import CodeBlock from '@theme/CodeBlock'
+
+<h4>Патч статического пода etcd</h4>
+
+Выполните команду с правами root на управляющем узле до запуска kubeadm.
+
+<CodeBlock language="bash">{formatKubeadmPatchCommand('etcd')}</CodeBlock>

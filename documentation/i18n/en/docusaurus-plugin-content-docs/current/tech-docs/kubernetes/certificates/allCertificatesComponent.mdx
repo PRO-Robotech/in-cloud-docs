@@ -6,8 +6,10 @@ import Tabs from '@theme/Tabs'
 > This section describes the generation of all certificates.
 
 :::caution
-If you **have not performed manual certificate generation**, use this block to automatically create the necessary files.
+Run this kubeadm phase to generate certificates together. It is also required before running the full kubeadm command in this guide.
 :::
+
+#### Kubeadm certificates {#kubeadm-certificate-files}
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">
@@ -15,10 +17,12 @@ If you **have not performed manual certificate generation**, use this block to a
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Generation of all certificates</p>
-          <p className="obligatory-note-green">● Optional</p>
+          <p className="obligatory-note-green">● For kubeadm</p>
         </div>
       </summary>
       <InitCertsGen />
+
+      After running the phase, [issue the server TLS certificates for metrics](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) on the tab for the same phase.
     </details>
   </TabItem>
 
@@ -27,7 +31,7 @@ If you **have not performed manual certificate generation**, use this block to a
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Generation of all certificates</p>
-          <p className="obligatory-note-green">● Optional</p>
+          <p className="obligatory-note-green">● For kubeadm</p>
         </div>
       </summary>
       :::warning Note
@@ -36,6 +40,8 @@ If you **have not performed manual certificate generation**, use this block to a
       - [CA Download](/tech-docs/kubernetes/certificates/center-authority/all-ca).
       :::
       <JoinCertsGen />
+
+      After running the phase, [issue the server TLS certificates for metrics](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) on the tab for the same phase.
     </details>
   </TabItem>
 </Tabs>

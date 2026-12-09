@@ -1,6 +1,7 @@
 import dedent                   from 'ts-dedent'
 import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import { formatKubeletFlags } from '@site/src/constants/kubernetes/kubeletConfigData'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 import StatusSystemdUnit from '@site/docs/tech-docs/kubernetes/components/kubelet/checks/statusSystemdUnitRunning.mdx'
@@ -8,29 +9,28 @@ import StatusSystemdUnit from '@site/docs/tech-docs/kubernetes/components/kubele
 <h4>Переменные окружения</h4>
 
 :::warning Обратите внимание
-Данный блок конфигурации применим **только** при установке Kubernetes вручную (методом _«Kubernetes the Hard Way»_). При использовании утилиты **kubeadm** конфигурационный файл будет создан автоматически на основе спецификации, указанной в файле `kubeadm-config`.
+Этот шаг нужен для Hard Way. Kubeadm записывает тот же файл при запуске kubelet из `kubeletExtraArgs` и собственных параметров.
 
 <Tabs groupId="install-type">
 
   <TabItem value='Bash'>
     <CodeBlock language="bash">
         {dedent`
-          cat <<EOF > ${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/kubeadm-flags.env
-          KUBELET_KUBEADM_ARGS="--container-runtime-endpoint=unix://${CUSTOM_VALUE.criEndpoint.value} --pod-infra-container-image=${CUSTOM_VALUE.baseDockerRegistry.value}/${CUSTOM_VALUE.pausedImage.value} --config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml --cluster-domain=${CUSTOM_VALUE.kubernetesClusterDomain.value} --cluster-dns=${CUSTOM_VALUE.kubernetesDNSAddress.value}
-          "
+          cat <<'EOF' > ${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/kubeadm-flags.env
+          KUBELET_KUBEADM_ARGS="${formatKubeletFlags(props.controlPlane !== false)}"
           EOF
         `}
     </CodeBlock>
   </TabItem>
 
   <TabItem value='Cloud-init'>
-      <CodeBlock language="bash">
+      <CodeBlock language="yaml">
         {dedent`
           - path: ${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/kubeadm-flags.env
             owner: root:root
             permissions: '0644'
             content: |
-              KUBELET_KUBEADM_ARGS="--container-runtime-endpoint=unix://${CUSTOM_VALUE.criEndpoint.value} --pod-infra-container-image=${CUSTOM_VALUE.baseDockerRegistry.value}/${CUSTOM_VALUE.pausedImage.value} --config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml --cluster-domain=${CUSTOM_VALUE.kubernetesClusterDomain.value} --cluster-dns=${CUSTOM_VALUE.kubernetesDNSAddress.value}                "
+              KUBELET_KUBEADM_ARGS="${formatKubeletFlags(props.controlPlane !== false)}"
         `}
       </CodeBlock>
   </TabItem>

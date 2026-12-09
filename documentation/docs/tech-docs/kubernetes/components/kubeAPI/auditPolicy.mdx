@@ -1,28 +1,39 @@
 import dedent from 'ts-dedent'
 import CodeBlock from '@theme/CodeBlock'
-import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
-import {YANDEX_KUBERNETES_AUDIT_POLICY} from '@site/src/constants/kubernetes/kubernetesAudit'
+import { YANDEX_KUBERNETES_AUDIT_POLICY } from '@site/src/constants/kubernetes/kubernetesAudit'
+
+export const AUDIT_POLICY_FILE = dedent`
+  cat <<'EOF' > ${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}
+  ${YANDEX_KUBERNETES_AUDIT_POLICY.data.value}
+  EOF
+`
 
 > Политика аудита определяет, какие запросы к API Server логируются и с какой детализацией. Файл загружается при старте kube-apiserver через `--audit-policy-file`; изменения требуют перезапуска.
-
-<h3>Этапы настройки компонента</h3>
-
-- Создание рабочей директории
-- Подготовка политики аудита
 
 <h3>Создание рабочей директории</h3>
 <CodeBlock language="bash">
   {dedent`
-    mkdir -p /var/log/kubernetes/audit
+    mkdir -p /etc/kubernetes /var/log/kubernetes/audit
+  `}
+</CodeBlock>
+
+<h3>Права на рабочие директории</h3>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 /etc/kubernetes
+    chown -R 65011:65011 /var/log/kubernetes/audit
+    chmod 0750 /var/log/kubernetes/audit
   `}
 </CodeBlock>
 
 <h3>Подготовка политики аудита</h3>
+<CodeBlock language="bash">{AUDIT_POLICY_FILE}</CodeBlock>
+
+<h3>Права на файл политики аудита</h3>
 <CodeBlock language="bash">
-    {dedent`
-      cat <<EOF > ${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}
-      ${YANDEX_KUBERNETES_AUDIT_POLICY.data.value}
-      EOF
-    `}
+  {dedent`
+    chown 0:0 ${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}
+    chmod 0644 ${CUSTOM_VALUE.kubernetesAPIAuditPolicyPath.value}
+  `}
 </CodeBlock>

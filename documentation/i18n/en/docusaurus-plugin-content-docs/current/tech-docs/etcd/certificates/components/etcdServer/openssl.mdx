@@ -38,8 +38,7 @@ import dedent from 'ts-dedent'
 
     [ alt_names ]
     DNS.1 = localhost
-    DNS.2 = $\{HOST_NAME}
-    DNS.3 = $\{FULL_HOST_NAME}
+    DNS.2 = $\{FULL_HOST_NAME}
     IP.1  = 127.0.0.1
     IP.2  = 0:0:0:0:0:0:0:1
     IP.3  = $\{MACHINE_LOCAL_ADDRESS}
@@ -49,8 +48,8 @@ import dedent from 'ts-dedent'
 
     [ v3_ext ]
     authorityKeyIdentifier=keyid,issuer:always
-    basicConstraints=CA:FALSE
-    keyUsage=keyEncipherment,dataEncipherment
+    basicConstraints=critical,CA:FALSE
+    keyUsage=critical,digitalSignature,keyEncipherment
     extendedKeyUsage=serverAuth,clientAuth
     subjectAltName=@alt_names
     EOF
@@ -63,6 +62,14 @@ import dedent from 'ts-dedent'
     openssl genrsa \\
       -out ${CERTIFICATES.etcdServer.keyPath} ${CERTIFICATES.etcdServer.keySize}
     `}
+</CodeBlock>
+
+<h4>Private Key Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65010:65010 ${CERTIFICATES.etcdServer.keyPath}
+    chmod 0600 ${CERTIFICATES.etcdServer.keyPath}
+  `}
 </CodeBlock>
 
 <h4>CSR generation</h4>
@@ -91,4 +98,12 @@ import dedent from 'ts-dedent'
       -extensions v3_ext \\
       -extfile ${CERTIFICATES.etcdServer.crtConf}
     `}
+</CodeBlock>
+
+<h4>Certificate Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.etcdServer.crtPath}
+    chmod 0644 ${CERTIFICATES.etcdServer.crtPath}
+  `}
 </CodeBlock>

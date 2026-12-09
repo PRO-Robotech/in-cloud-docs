@@ -1,22 +1,7 @@
-import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import KubeadmStaticPodPatch from './_kubeadmStaticPodPatch.mdx'
 
-import CodeBlock from '@theme/CodeBlock'
-import dedent from 'ts-dedent'
+<KubeadmStaticPodPatch />
 
-<h4>Manifest generation</h4>
-<CodeBlock language="bash">
-  {dedent`
-    kubeadm join phase control-plane-join etcd \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
-  `}
-</CodeBlock>
+<h4>Join the local etcd member</h4>
 
-:::note
-
-<CodeBlock language="bash">
-  {dedent`
-    #### Kube API
-    [etcd] Creating static Pod manifest for local etcd in "${CUSTOM_VALUE.kubernetesBaseFolderPath.value}"
-  `}
-</CodeBlock>
-:::
+A complete control-plane join starts kubelet, adds the local etcd member, and then waits for kubelet TLS bootstrap through the new node’s API server. The default local mode runs `etcd-join` and `kubelet-wait-bootstrap` internally. Run [the complete control-plane join](/tech-docs/kubernetes/k8s-join) after preparing the node and its kubeadm configuration.

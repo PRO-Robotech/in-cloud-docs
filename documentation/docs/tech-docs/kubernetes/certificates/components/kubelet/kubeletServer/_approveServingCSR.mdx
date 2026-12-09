@@ -1,0 +1,28 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+
+После регистрации узла найдите его запрос со статусом `Pending` и подписантом `kubernetes.io/kubelet-serving`. Укажите имя запроса и имя узла и сверьте отправителя `system:node:<имя-узла>` и запрошенные DNS-имена и IP-адреса в SAN с адресами этого узла. Если адреса назначает Cloud Controller Manager, дождитесь их появления в объекте `Node`.
+
+<CodeBlock language="bash">
+  {dedent`
+    CSR_KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr
+
+    CSR_NAME='csr-xxxxx'
+    NODE_NAME='worker-1'
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME" -o wide
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME" -o jsonpath='{.spec.request}' |
+      base64 -d | openssl req -noout -text
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get node "$NODE_NAME" -o jsonpath='{.status.addresses}'
+  `}
+</CodeBlock>
+
+Одобрите проверенный запрос и дождитесь выдачи сертификата. При ротации kubelet создаст новый запрос. Встроенный механизм одобрения kubeadm оставляет серверные запросы на ручное одобрение. [Серверные сертификаты kubelet](https://v1-34.docs.kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/#enabling-signed-kubelet-serving-certificates)
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl --kubeconfig="$CSR_KUBECONFIG" certificate approve "$CSR_NAME"
+    kubectl --kubeconfig="$CSR_KUBECONFIG" get csr "$CSR_NAME"
+  `}
+</CodeBlock>

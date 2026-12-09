@@ -1,6 +1,6 @@
 ---
 title: 'Kubernetes The Hard Way'
-description: 'Step-by-step manual deployment of a Kubernetes cluster without kubeadm: certificates, static pods, kubeconfig, and full control plane setup.'
+description: 'Manual Kubernetes deployment without kubeadm, including the control plane, certificates, kubeconfig, Cilium networking, and CoreDNS.'
 date: 2025-03-23
 slug: kubernetes-the-hard-way
 authors: [dlputilin]
@@ -19,6 +19,7 @@ import {
   AllComponentsKubeconfigsComponent,
   AllSysctlsComponent,
   AllMarkingComponent,
+  AllPodNetworkComponent,
   AllUploadCA,
   AllUploadConfigs,
   AllUploadRbac,
@@ -34,6 +35,7 @@ import {
   AllBaseOSSetupComponent,
   AllServiceStartComponent,
   KubernetesStatusReady,
+  ApproveKubeletServingCSR,
   AboutAllCertificates,
 } from '@site/src/blog-components-en'
 import { getBasePrefix } from '@site/src/utils/getBasePrefix'
@@ -66,9 +68,8 @@ import { AaaBug } from '@site/src/components/AaaBug'
     </p>
 
     <p>
-      All configuration provided below exactly replicates the behavior of
-      <code>kubeadm</code>. As a result, the final cluster is hard to distinguish — whether
-      it was assembled using <code>kubeadm</code> or manually.
+      The base control-plane setup follows the steps performed by <code>kubeadm</code>.
+      After the API is up, we configure Cilium Pod networking and CoreDNS separately.
     </p>
 
   </div>
@@ -248,7 +249,10 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
     <a href="#27-labeling-and-tainting-nodes">27. Labeling and Tainting Nodes</a>
   </li>
   <li>
-    <a href="#28-adding-worker-nodes">28. Adding Worker Nodes</a>
+    <a href="#pod-network-and-dns">28. Pod Networking and CoreDNS</a>
+  </li>
+  <li>
+    <a href="#28-adding-worker-nodes">29. Adding Worker Nodes</a>
   </li>
 </ul>
 
@@ -273,9 +277,9 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
 <h4>Component Layer</h4>
 
 <figure style={{ textAlign: 'center', display: 'contents' }}>
-  <FancyboxImage src={`${getBasePrefix()}img/components/pie.svg`} style={{ width: '100%', maxWidth: 'none' }} />
+  <FancyboxImage src={`${getBasePrefix()}img/components/pie.svg`} alt="Kubernetes on three control-plane nodes with local etcd, Cilium and CoreDNS" style={{ width: '100%', maxWidth: 'none' }} />
   <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
-    Technology layer.
+    Kubernetes components, pod networking, and DNS.
   </figcaption>
 </figure>
 
@@ -365,10 +369,11 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
 <figure style={{ textAlign: 'center', display: 'contents' }}>
   <FancyboxImage
     src={`${getBasePrefix()}img/control-plane/transport.svg`}
+    alt="Control-plane traffic, Cilium VXLAN, pod DNS and metrics endpoints"
     style={{ width: '100%', maxWidth: 'none' }}
   />
   <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
-    Network deployment diagram.
+    Control-plane and pod network traffic.
   </figcaption>
 </figure>
 
@@ -436,10 +441,11 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
 <figure style={{ textAlign: 'center', display: 'contents' }}>
   <FancyboxImage
     src={`${getBasePrefix()}img/control-plane/load-balancer.svg`}
+    alt="A DNS record points to the load balancer, which passes through API TLS to three control-plane nodes"
     style={{ width: '100%', maxWidth: 'none' }}
   />
   <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
-    Technology layer.
+    DNS and TCP load balancing for the Kubernetes API.
   </figcaption>
 </figure>
 
@@ -702,6 +708,16 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
   <KubernetesStatusReady />
 </details>
 
+<details id="kubelet-serving-csr" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Approve the kubelet serving certificate</p>
+      <p className="obligatory-note-orange">● Required for pending requests</p>
+    </div>
+  </summary>
+  <ApproveKubeletServingCSR />
+</details>
+
 ---
 
 ### 24. Configuring the Role Model
@@ -722,16 +738,21 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
 
 ---
 
-### 27 Labeling and Tainting Nodes
+### 27. Labeling and Tainting Nodes
 
 <AllMarkingComponent />
 
 ---
 
-### 28. Adding Worker Nodes
+### 28. Pod Networking and CoreDNS {#pod-network-and-dns}
 
-> Control plane setup is complete. The cluster is running but has no worker nodes for executing workloads.
-> The next step is expanding the cluster with Worker nodes.
+<AllPodNetworkComponent />
+
+---
+
+### 29. Adding Worker Nodes {#28-adding-worker-nodes}
+
+> After Cilium and CoreDNS start, configure `/var/lib/kubelet/config-custom.yaml` on each worker and join it to the cluster. Cilium starts its agent on the node automatically. Then repeat the [DNS check from a Pod](#verify-dns-from-a-pod) on the new node.
 >
 > A detailed step-by-step guide for adding Worker nodes is available in a separate article:
 > **[Kubernetes THW: Workers](/blog/kubernetes-the-hard-way-workers)**

@@ -6,6 +6,7 @@ title: "5.2.2.2. Certificates"
 import AllCertificatesAppsInitComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/allCertificatesAppsInitComponent.mdx'
 import AllCertificatesAppsJoinComponent from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/allCertificatesAppsJoinComponent.mdx'
 
+import Link from '@docusaurus/Link'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
@@ -15,29 +16,31 @@ import Tabs from '@theme/Tabs'
 
 > This section generates the certificates required for various Kubernetes components (API server, kubelet, controller-manager, etc.).
 
+<div>
+  <Link id="metrics-proxy-certificates" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+  <Tabs groupId="phase">
+    <TabItem value="init" label="Init">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Creating application certificates</p>
+            <p className="obligatory-note-orange">● Required</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsInitComponent />
+      </details>
+    </TabItem>
 
-<Tabs groupId="phase">
-  <TabItem value="init" label="Init">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Creating application certificates</p>
-          <p className="obligatory-note-orange">● Required</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsInitComponent />
-    </details>
-  </TabItem>
-
-  <TabItem value="join" label="Join">
-    <details>
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Creating application certificates</p>
-          <p className="obligatory-note-orange">● Required</p>
-        </div>
-      </summary>
-      <AllCertificatesAppsJoinComponent />
-    </details>
-  </TabItem>
-</Tabs>
+    <TabItem value="join" label="Join">
+      <details>
+        <summary>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <p style={{ marginBottom: 0 }}>Creating application certificates</p>
+            <p className="obligatory-note-orange">● Required</p>
+          </div>
+        </summary>
+        <AllCertificatesAppsJoinComponent />
+      </details>
+    </TabItem>
+  </Tabs>
+</div>

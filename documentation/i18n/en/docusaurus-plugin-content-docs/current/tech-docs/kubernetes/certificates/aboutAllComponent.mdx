@@ -12,6 +12,7 @@ import { getBasePrefix } from '@site/src/utils/getBasePrefix'
     <figure style={{ textAlign: 'center', display: 'contents' }}>
       <FancyboxImage
         src={`${getBasePrefix()}img/certificates/certificates-masters.svg`}
+        alt="Control-plane certificates and their CAs, including both kube-rbac-proxy certificates issued by the Kubernetes CA"
         style={{ width: '100%', maxWidth: 'none' }}
       />
       <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
@@ -22,6 +23,7 @@ import { getBasePrefix } from '@site/src/utils/getBasePrefix'
     <figure style={{ textAlign: 'center', display: 'contents' }}>
       <FancyboxImage
         src={`${getBasePrefix()}img/certificates/certificates-masters-transport.svg`}
+        alt="TLS paths between the API server, etcd, kubelet and metrics proxies"
         style={{ width: '100%', maxWidth: 'none' }}
       />
       <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
@@ -35,6 +37,7 @@ import { getBasePrefix } from '@site/src/utils/getBasePrefix'
     <figure style={{ textAlign: 'center', display: 'contents' }}>
       <FancyboxImage
         src={`${getBasePrefix()}img/certificates/certificates-workers.svg`}
+        alt="Worker kubelet bootstrap, client certificates, and serving certificates"
         style={{ width: '100%', maxWidth: 'none' }}
       />
       <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
@@ -45,6 +48,7 @@ import { getBasePrefix } from '@site/src/utils/getBasePrefix'
     <figure style={{ textAlign: 'center', display: 'contents' }}>
       <FancyboxImage
         src={`${getBasePrefix()}img/certificates/certificates-workers-transport.svg`}
+        alt="Worker registration, requests to the API server, and connections to the kubelet HTTPS port"
         style={{ width: '100%', maxWidth: 'none' }}
       />
       <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>

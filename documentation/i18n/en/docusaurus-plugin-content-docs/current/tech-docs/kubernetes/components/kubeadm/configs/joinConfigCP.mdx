@@ -3,27 +3,43 @@ import {KUBE_API_ARGS}          from '@site/src/constants/kubernetes/kubeAPIArgs
 import dedent                   from 'ts-dedent'
 import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
 import { PORTS }                from '@site/src/constants/kubernetes/ports'
+import { CONTROL_PLANE_KUBELET_ARGS } from '@site/src/constants/kubernetes/kubeletConfigData'
+import { formatKubeadmArgs } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
 
 
 <details>
 <summary>Kubeadm configuration for joining a master node to the cluster</summary>
+
+Create the same control plane patches on the joining node before kubeadm generates its static Pod manifests.
+
+  On a working control-plane node, run `kubeadm token create --kubeconfig=/etc/kubernetes/super-admin.conf --print-join-command`. Enter the token after `--token` and the CA public key hash after `--discovery-token-ca-cert-hash`, including the `sha256:` prefix. Use the certificate key printed by the upload-certs phase.
 
   <h4>Environment variables for configuration file template</h4>
   <CodeBlock language="bash">
       {dedent`
         export MACHINE_LOCAL_ADDRESS="${CUSTOM_VALUE.virtualMachineLocalAddress.value}"
         export CLUSTER_API_ENDPOINT=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
-        export CERTIFICATE_UPLOAD_KEY=0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
-        export BOOTSTRAP_TOKEN=${CUSTOM_VALUE.bootstrapToken.value}
+        read -r -p "Certificate upload key: " CERTIFICATE_UPLOAD_KEY
+        read -r -p "Bootstrap token: " BOOTSTRAP_TOKEN
+        read -r -p "CA public key hash (sha256:...): " CA_CERT_HASH
 
       `}
   </CodeBlock>
 
   <h4>Kubeadm configuration file for joining a master to the cluster</h4>
-  <CodeBlock>
-    {dedent`cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+  <CodeBlock language="bash">
+    {dedent`
+      install -m 0600 /dev/null ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
       ---
-      apiVersion: kubeadm.k8s.io/v1beta3
+      apiVersion: kubeadm.k8s.io/v1beta4
+      kind: JoinConfiguration
+      patches:
+        directory: ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/patches
+      nodeRegistration:
+        criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
+        kubeletExtraArgs:
+          ${formatKubeadmArgs(CONTROL_PLANE_KUBELET_ARGS)}
       controlPlane:
         localAPIEndpoint:
           advertiseAddress: $\{MACHINE_LOCAL_ADDRESS}
@@ -32,9 +48,9 @@ import { PORTS }                from '@site/src/constants/kubernetes/ports'
       discovery:
         bootstrapToken:
           apiServerEndpoint: $\{CLUSTER_API_ENDPOINT}:${KUBE_API_ARGS.securePort.value}
-          unsafeSkipCAVerification: true
+          caCertHashes:
+            - "$\{CA_CERT_HASH}"
           token: "$\{BOOTSTRAP_TOKEN}"
-      kind: JoinConfiguration
       EOF
     `}
   </CodeBlock>

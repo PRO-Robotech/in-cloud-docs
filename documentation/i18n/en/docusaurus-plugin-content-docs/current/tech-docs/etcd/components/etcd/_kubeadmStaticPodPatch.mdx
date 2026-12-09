@@ -1,0 +1,9 @@
+import { formatKubeadmPatchCommand } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+
+import CodeBlock from '@theme/CodeBlock'
+
+<h4>etcd static Pod patch</h4>
+
+Run the command as root on the control-plane node before running kubeadm.
+
+<CodeBlock language="bash">{formatKubeadmPatchCommand('etcd')}</CodeBlock>

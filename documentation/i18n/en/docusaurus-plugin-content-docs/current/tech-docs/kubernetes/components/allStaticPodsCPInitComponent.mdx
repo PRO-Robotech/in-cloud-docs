@@ -1,43 +1,34 @@
-import KubeApiSetup from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeAPI/setupInitComponent.mdx'
-import KubeControllerManagerSetup from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/controllerManager/setupInitComponent.mdx'
-import KubeSchedulerSetup from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/scheduler/setupInitComponent.mdx'
+import HardWayAPIServer from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeAPI/staticPod.mdx'
+import HardWayControllerManager from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/controllerManager/staticPod.mdx'
+import HardWayScheduler from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/scheduler/staticPod.mdx'
+import KubeadmStaticPodPatches from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
+import KubeadmAPIServer from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubeAPI/kubeadm.mdx'
+import KubeadmControllerManager from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/controllerManager/kubeadm.mdx'
+import KubeadmScheduler from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/scheduler/kubeadm.mdx'
+import { StaticPodComponentTabs } from '@site/src/components/commonBlocks/StaticPodComponentTabs'
+
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
-> This section describes the manual creation of static pod manifests for Kubernetes control plane components.
+<Tabs groupId="install-type" queryString="static-pod-mode">
+  <TabItem value="HardWay" label="Hard Way">
+    <StaticPodComponentTabs
+      locale="en"
+      apiServer={<HardWayAPIServer />}
+      controllerManager={<HardWayControllerManager />}
+      scheduler={<HardWayScheduler />}
+    />
+  </TabItem>
+  <TabItem value="Kubeadm" label="kubeadm">
+    Install the patches first. Then run the manifest phase for the component you are setting up.
 
-<Tabs groupId="component">
-  <TabItem value="Kube-API">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Kube-API setup</p>
-          <p className="obligatory-note-orange">● Required</p>
-        </div>
-      </summary>
-      <KubeApiSetup />
-    </details>
-  </TabItem>
-  <TabItem value="Kube Controller Manager">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Kube Controller Manager setup</p>
-          <p className="obligatory-note-orange">● Required</p>
-        </div>
-      </summary>
-      <KubeControllerManagerSetup />
-    </details>
-  </TabItem>
-  <TabItem value="Kube Scheduler">
-    <details open className="custom-gray-block">
-      <summary>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <p style={{ marginBottom: 0 }}>Kube Scheduler setup</p>
-          <p className="obligatory-note-orange">● Required</p>
-        </div>
-      </summary>
-      <KubeSchedulerSetup />
-    </details>
+    <KubeadmStaticPodPatches includeEtcd={false} />
+
+    <StaticPodComponentTabs
+      locale="en"
+      apiServer={<KubeadmAPIServer />}
+      controllerManager={<KubeadmControllerManager />}
+      scheduler={<KubeadmScheduler />}
+    />
   </TabItem>
 </Tabs>

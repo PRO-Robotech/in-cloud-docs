@@ -5,6 +5,7 @@ export { default as AllComponentsCertificatesComponent } from '@site/docs/tech-d
 export { default as AllComponentsKubeconfigsComponent } from '@site/docs/tech-docs/kubernetes/certificates/components/allKubeconfigsComponent.mdx'
 export { default as AllSysctlsComponent } from '@site/docs/tech-docs/kubernetes/setup-environments/sysctls/allSysctlsComponent.mdx'
 export { default as AllMarkingComponent } from '@site/docs/tech-docs/kubernetes/additional-setup/marking/allMarkingComponent.mdx'
+export { default as AllPodNetworkComponent } from '@site/docs/tech-docs/kubernetes/additional-setup/network/_allPodNetworkComponent.mdx'
 export { default as AllUploadCA } from '@site/docs/tech-docs/kubernetes/additional-setup/upload-ca/allUploadCAComponent.mdx'
 export { default as AllUploadConfigs } from '@site/docs/tech-docs/kubernetes/additional-setup/upload-configs/allUploadConfigsComponent.mdx'
 export { default as AllUploadRbac } from '@site/docs/tech-docs/kubernetes/additional-setup/upload-rbac/allUploadRbacComponent.mdx'
@@ -20,6 +21,7 @@ export { default as AllModprobeComponent } from '@site/docs/tech-docs/kubernetes
 export { default as AllBaseOSSetupComponent } from '@site/docs/tech-docs/kubernetes/setup-environments/base-os/allBaseOSSetupComponentCP.mdx'
 export { default as AllServiceStartComponent } from '@site/docs/tech-docs/kubernetes/components/kubelet/allServiceStartComponent.mdx'
 export { default as KubernetesStatusReady } from '@site/docs/tech-docs/kubernetes/statusCluster.mdx'
+export { default as ApproveKubeletServingCSR } from '@site/docs/tech-docs/kubernetes/certificates/components/kubelet/kubeletServer/_approveServingCSR.mdx'
 export { default as AboutAllCertificates } from '@site/docs/tech-docs/kubernetes/certificates/aboutAllComponent.mdx'
 
 export { default as AllBaseOSSetupComponentDP } from '@site/docs/tech-docs/kubernetes/setup-environments/base-os/allBaseOSSetupComponentDP.mdx'

@@ -1,12 +1,14 @@
 import dedent                   from 'ts-dedent'
 import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
+import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 > Данная команда запускает сервис Kubelet в рамках выделенной фазы утилиты Kubeadm.
 
 :::warning Обратите внимание
 Данный раздел зависит от следующих разделов:
 - [Kubeadm Configs](/tech-docs/kubernetes/components/kubeadm/lifecycleSettings.mdx).
+- [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings).
 :::
 
 <h4>Запуск kubelet</h4>
@@ -26,3 +28,7 @@ import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue
   `}
 </CodeBlock>
 :::
+
+<VerifyCustomConfig />
+
+После запуска API переходите к [настройке RBAC и ротации клиентского сертификата kubelet](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).

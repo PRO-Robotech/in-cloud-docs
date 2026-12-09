@@ -46,8 +46,8 @@ import { getBasePrefix } from '@site/src/utils/getBasePrefix'
     </p>
 
     <p>
-      Without worker nodes there is nowhere to run application pods. In this article we will add a{' '}
-      <strong>Worker node</strong> and walk through the entire path from a bare VM to a registered Kubernetes node.
+      In this article we will add a <strong>Worker node</strong> for application pods and walk through the entire
+      path from a bare VM to a registered Kubernetes node.
     </p>
 
     <p>
@@ -102,6 +102,8 @@ This makes the machine setup simpler, but introduces a separate bootstrap challe
     <li>RBAC is configured and cluster configurations are loaded</li>
   </ul>
 </div>
+
+If you skipped [pod network and DNS setup](/blog/kubernetes-the-hard-way#pod-network-and-dns), follow the first article to install Cilium and CoreDNS. The node can register before those components are installed. You'll need both to complete the checks at the end of this guide.
 
 <div style={{position: 'relative', marginTop: '2rem'}}>
 <h4>Chapters:</h4>
@@ -352,12 +354,7 @@ This makes the machine setup simpler, but introduces a separate bootstrap challe
 
 ### 10. Verification
 
-<p>
-  After starting <code>kubelet</code>, verify the node has appeared in the cluster. Until a network plugin
-  is installed, it may remain in <code>NotReady</code> state — this is expected.
-</p>
-
-<p>Run on a master node:</p>
+After starting `kubelet`, verify from a master node that the new worker has registered.
 
 <CodeBlock language="bash">
   {dedent`
@@ -365,30 +362,52 @@ This makes the machine setup simpler, but introduces a separate bootstrap challe
   `}
 </CodeBlock>
 
-:::info
-  <CodeBlock>
-    {dedent`
-      NAME                                          STATUS     ROLES    AGE   VERSION
-      master-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   master   1d    v1.32.0
-      master-2.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   master   1d    v1.32.0
-      master-3.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   master   1d    v1.32.0
-      worker-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}         NotReady   <none>   30s   v1.32.0
-    `}
-  </CodeBlock>
-:::
+While the Cilium agent configures pod networking on the new node, `worker-1` may report `NotReady`. The expected status after networking is initialized is `Ready`.
 
-:::info NotReady Status
+Once the worker is `Ready` and CoreDNS is deployed, check DNS from a regular pod on `worker-1`. Attaching to the pod requires a kubelet serving certificate. If the `kubernetes.io/kubelet-serving` request is still pending, verify the node name and addresses in the request before approving it. [Kubelet serving certificates](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/#enabling-signed-kubelet-serving-certificates)
 
-The `NotReady` status is normal behavior until a network plugin (CNI) is installed.
-After deploying a CNI (Calico, Cilium, Flannel, etc.) the node status will change to `Ready`.
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    WORKER_HOST=worker-1.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    kubectl apply -f - <<EOF
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: worker-dns-check
+      namespace: default
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: "$WORKER_HOST"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dns
+          image: ${CUSTOM_VALUE.baseDockerRegistry.value}/e2e-test-images/agnhost:2.39
+          command: [nslookup, kubernetes.default.svc.${CUSTOM_VALUE.kubernetesClusterDomain.value}.]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+    EOF
 
-:::
+    kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/worker-dns-check --timeout=2m
+    kubectl -n default logs worker-dns-check
+    kubectl -n default delete pod worker-dns-check
+  `}
+</CodeBlock>
+
+The DNS response should contain the ClusterIP of the `kubernetes` Service (<code>{CUSTOM_VALUE.kubernetesDefaultInternalAddress.value}</code> in this example).
 
 ---
 
 ## Conclusion
 
-The worker node has been added to the cluster. Now the control plane can be used as intended — it can accept real workloads.
+The worker node has joined the cluster. Once it is `Ready` and the DNS check passes, it can run application pods.
 
 Along the way we:
 
@@ -396,10 +415,3 @@ Along the way we:
 - Installed `containerd`, `kubelet`, and supporting utilities
 - Connected the node manually via bootstrap token and CSR API, or via `kubeadm`
 - Started `kubelet` and verified node registration
-
-The next logical step is to install a CNI plugin, set up in-cluster DNS, and only then move on to deploying application workloads.
-
-:::note
-If you've made it this far, you already have a manually assembled control plane and your first worker node.
-From here you can proceed to the network plugin and turn the cluster skeleton into a working environment.
-:::

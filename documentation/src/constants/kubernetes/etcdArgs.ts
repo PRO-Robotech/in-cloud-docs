@@ -50,7 +50,7 @@ export const ETCD_ARGS: TCustomValueItems = {
     value: `https://0.0.0.0:${PORTS.etcdPeer.portNumber}`,
   },
   listenMetricsUrls: {
-    value: `http://0.0.0.0:${PORTS.etcdMetricServer.portNumber}`,
+    value: `http://127.0.0.1:${PORTS.etcdMetricServer.portNumber}`,
   },
 
   dataDir: {
@@ -67,9 +67,6 @@ export const ETCD_ARGS: TCustomValueItems = {
   },
   electionTimeout: {
     value: '1500',
-  },
-  maxSnapshots: {
-    value: '10',
   },
   maxWals: {
     value: '10',
@@ -96,11 +93,5 @@ export const ETCD_ARGS: TCustomValueItems = {
 
   snapshotCount: {
     value: '10000',
-  },
-  experimentalInitialCorruptCheck: {
-    value: 'true',
-  },
-  experimentalWatchProgressNotifyInterval: {
-    value: '5s',
   },
 }

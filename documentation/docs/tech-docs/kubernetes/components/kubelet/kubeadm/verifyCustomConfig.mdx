@@ -1,0 +1,14 @@
+import dedent from 'ts-dedent'
+import CodeBlock from '@theme/CodeBlock'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+
+После запуска kubelet проверьте аргументы работающего процесса. Наличие сгенерированного kubeadm файла `config.yaml` не показывает, какой файл читает сервис.
+
+<CodeBlock language="bash">
+  {dedent`
+    KUBELET_PID=$(systemctl show --property=MainPID --value kubelet)
+    test "$KUBELET_PID" -gt 0 &&
+      test "$(tr '\\0' '\\n' < "/proc/$KUBELET_PID/cmdline" | grep '^--config=')" \\
+        = "--config=${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml"
+  `}
+</CodeBlock>

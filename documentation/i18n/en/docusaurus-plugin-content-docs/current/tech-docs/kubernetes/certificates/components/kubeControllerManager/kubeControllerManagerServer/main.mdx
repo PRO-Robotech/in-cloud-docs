@@ -1,23 +1,10 @@
-import TabItem from '@theme/TabItem'
-import Tabs from '@theme/Tabs'
 import Openssl from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubeControllerManager/kubeControllerManagerServer/openssl.mdx'
 import { CertificateStatusCheck } from '@site/src/components/commonBlocks/CertificateStatusCheck'
 import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
 
-> **Purpose:** kube-controller-manager server certificate for TLS on the metrics port and healthz endpoints. Signed by **kubernetes-ca**. Note: kubeadm does not manage this certificate — it is only created in HardWay mode.
+> **Purpose.** The server certificate provides TLS for kube-controller-manager HTTPS endpoints, including metrics.
 
-<Tabs groupId="install-type">
+In Hard Way and kubeadm, run these commands as root on every control-plane node after creating or downloading the Kubernetes CA.
 
-  <TabItem value="HardWay">
-    <Openssl />
-    <CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesControllerManagerServer.crtPath} certDisplayName="controller-manager-server" caDisplayName="kubernetes" />
-  </TabItem>
-
-  <TabItem value="Kubeadm">
-    :::danger
-    Please note that kubeadm does not manage these certificates.
-    Use HardWay mode
-    :::
-  </TabItem>
-
-</Tabs>
+<Openssl />
+<CertificateStatusCheck method="openssl" certPath={CERTIFICATES.kubernetesControllerManagerServer.crtPath} certDisplayName="controller-manager-server" caDisplayName="kubernetes" />

@@ -1,0 +1,74 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+
+<h4>Создание проверочного пода</h4>
+
+Проверочный под использует `ClusterFirst` и получает адрес из пула `dns-test`. Благодаря toleration он может запуститься на управляющем узле.
+
+Чтобы проверить конкретный рабочий узел после присоединения, добавьте в `spec.nodeSelector` ключ `kubernetes.io/hostname` со значением одноимённой метки этого узла.
+
+<CodeBlock language="bash">
+  {dedent`
+    export KUBECONFIG=${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/super-admin.conf
+    kubectl apply -f - <<'EOF'
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: dns-check
+      namespace: default
+      annotations:
+        ipam.cilium.io/ip-pool: dns-test
+        ipam.cilium.io/require-pool-match: "true"
+    spec:
+      dnsPolicy: ClusterFirst
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: dns
+          image: ${CUSTOM_VALUE.baseDockerRegistry.value}/e2e-test-images/agnhost:2.39
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+    EOF
+  `}
+</CodeBlock>
+
+<h4>Проверка DNS-запросов</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl -n default wait --for=condition=Ready pod/dns-check --timeout=2m
+    kubectl -n default get pod dns-check -o wide
+    kubectl -n default exec dns-check -- cat /etc/resolv.conf
+    kubectl -n default exec dns-check -- nslookup kubernetes.default.svc.cluster.local.
+    kubectl -n default exec dns-check -- dig +tcp +short kubernetes.default.svc.cluster.local.
+    kubectl -n default exec dns-check -- nslookup kube-dns.in-cloud-coredns.svc.cluster.local.
+    kubectl -n default exec dns-check -- nslookup example.org.
+  `}
+</CodeBlock>
+
+- IP проверочного пода входит в `10.245.0.0/16`, а IP пода CoreDNS — в `10.244.0.0/16`.
+- В `/etc/resolv.conf` указан `nameserver 29.64.0.10`.
+- Запросы к `kubernetes.default.svc.cluster.local.` по UDP и TCP возвращают `29.64.0.1`.
+- Запрос к `kube-dns.in-cloud-coredns.svc.cluster.local.` возвращает `29.64.0.10`.
+- Запрос к `example.org.` проходит, если стенду доступен внешний DNS.
+
+[Диагностика DNS в Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)
+
+<h4>Удаление проверочного пода</h4>
+
+<CodeBlock language="bash">
+  {dedent`
+    kubectl -n default delete pod dns-check
+  `}
+</CodeBlock>

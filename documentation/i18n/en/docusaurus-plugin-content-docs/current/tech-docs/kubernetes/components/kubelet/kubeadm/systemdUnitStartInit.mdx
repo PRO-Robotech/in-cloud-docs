@@ -1,12 +1,14 @@
 import dedent                   from 'ts-dedent'
 import CodeBlock                from '@theme/CodeBlock'
 import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
+import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 > This command starts the Kubelet service as part of a dedicated Kubeadm utility phase.
 
 :::warning Note
 This section depends on the following sections:
 - [Kubeadm Configs](/tech-docs/kubernetes/components/kubeadm/lifecycleSettings.mdx).
+- [Kubelet Setup](/tech-docs/kubernetes/components/kubelet/lifecycleSettings).
 :::
 
 <h4>Start kubelet</h4>
@@ -26,3 +28,7 @@ This section depends on the following sections:
   `}
 </CodeBlock>
 :::
+
+<VerifyCustomConfig />
+
+Continue with [RBAC and the kubelet client certificate rotation](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac) once the API is available.

@@ -6,7 +6,6 @@ title: "5.2.3.3. Kubelet Start"
 import KubeletInitSystemdUnitStartKubeadm from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/systemdUnitStartInit.mdx'
 import KubeletJoinSystemdUnitStartKubeadm from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/systemdUnitStartJoin.mdx'
 import KubeletSystemdUnitStart from '@site/docs/tech-docs/kubernetes/components/kubelet/systemdUnitStart.mdx'
-import KubeletConfigFilesDefault from '@site/docs/tech-docs/kubernetes/components/kubelet/payload/configFilesDefault.mdx'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 import dedent                     from 'ts-dedent'
@@ -26,11 +25,7 @@ import { CUSTOM_VALUE }           from '@site/src/constants/kubernetes/customVal
       </summary>
       <Tabs groupId="install-type">
         <TabItem value="HardWay">
-          > Данный конфигурационный файл требуется, что бы запустился `Kubelet`.
-          <details className="custom-gray-block">
-            <summary>Kubelet default config</summary>
-            <KubeletConfigFilesDefault />
-          </details>
+
           <KubeletSystemdUnitStart />
         </TabItem>
         <TabItem value="Kubeadm">
@@ -49,11 +44,7 @@ import { CUSTOM_VALUE }           from '@site/src/constants/kubernetes/customVal
       </summary>
       <Tabs groupId="install-type">
         <TabItem value="HardWay">
-          > Данный конфигурационный файл требуется для запуска `Kubelet`.
-          <details className="custom-gray-block">
-            <summary>Kubelet default config</summary>
-            <KubeletConfigFilesDefault />
-          </details>
+
           <CodeBlock language="bash">
             {dedent`
               export BOOTSTRAP_TOKEN=${CUSTOM_VALUE.bootstrapToken.value}

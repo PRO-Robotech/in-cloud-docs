@@ -29,7 +29,6 @@ import dedent           from 'ts-dedent'
   {dedent`
     cat <<EOF > ${CERTIFICATES.kubeletServer.crtConf}
     [ req ]
-    default_bits        = ${CERTIFICATES.kubeletServer.keySize}
     prompt              = no
     default_md          = sha256
     distinguished_name  = dn
@@ -39,21 +38,17 @@ import dedent           from 'ts-dedent'
     subjectAltName = @alt_names
 
     [ alt_names ]
-    DNS.1 = localhost
-    DNS.2 = $\{HOST_NAME}
-    DNS.3 = $\{FULL_HOST_NAME}
-    IP.1  = 127.0.0.1
-    IP.2  = 0:0:0:0:0:0:0:1
-    IP.3  = $\{MACHINE_LOCAL_ADDRESS}
+    DNS.1 = $\{FULL_HOST_NAME}
+    IP.1  = $\{MACHINE_LOCAL_ADDRESS}
 
     [ dn ]
-    CN = "system:node:$\{FULL_HOST_NAME}
-    O  = "system:nodes"
+    CN = system:node:$\{FULL_HOST_NAME}
+    O  = system:nodes
 
     [ v3_ext ]
     authorityKeyIdentifier=keyid,issuer:always
-    basicConstraints=CA:FALSE
-    keyUsage=keyEncipherment,dataEncipherment
+    basicConstraints=critical,CA:FALSE
+    keyUsage=critical,digitalSignature
     extendedKeyUsage=serverAuth
     subjectAltName=@alt_names
     EOF
@@ -63,8 +58,8 @@ import dedent           from 'ts-dedent'
 <h4>Private key generation</h4>
 <CodeBlock language="bash">
   {dedent`
-    openssl genrsa \\
-      -out ${CERTIFICATES.kubeletServer.keyPath} ${CERTIFICATES.kubeletServer.keySize}
+    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1 \\
+      -out ${CERTIFICATES.kubeletServer.keyPath}
   `}
 </CodeBlock>
 
@@ -100,7 +95,8 @@ import dedent           from 'ts-dedent'
 
 <CodeBlock language="bash">
   {dedent`
-    cat ${CERTIFICATES.kubeletServer.crtPath} ${CERTIFICATES.kubeletServer.keyPath} >> ${CERTIFICATES.kubeletNowServer.crtPath}
-    ln -s ${CERTIFICATES.kubeletNowServer.crtPath} ${CERTIFICATES.kubeletCurrentServer.crtPath}
+    KUBELET_CERT_FILE="${CERTIFICATES.kubeletNowServer.crtPath}"
+    cat ${CERTIFICATES.kubeletServer.crtPath} ${CERTIFICATES.kubeletServer.keyPath} >> "$KUBELET_CERT_FILE"
+    ln -s "$KUBELET_CERT_FILE" ${CERTIFICATES.kubeletCurrentServer.crtPath}
   `}
 </CodeBlock>

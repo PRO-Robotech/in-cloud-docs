@@ -1,6 +1,6 @@
 ---
 title: 'Kubernetes The Hard Way'
-description: 'Пошаговое ручное развертывание Kubernetes-кластера без kubeadm: сертификаты, static pod-ы, kubeconfig и полная настройка управляющего контура.'
+description: 'Ручное развертывание Kubernetes без kubeadm: управляющий контур, сертификаты, kubeconfig, сеть подов на Cilium и DNS на CoreDNS.'
 date: 2025-03-23
 slug: kubernetes-the-hard-way
 authors: [dlputilin]
@@ -19,6 +19,7 @@ import {
   AllComponentsKubeconfigsComponent,
   AllSysctlsComponent,
   AllMarkingComponent,
+  AllPodNetworkComponent,
   AllUploadCA,
   AllUploadConfigs,
   AllUploadRbac,
@@ -34,6 +35,7 @@ import {
   AllBaseOSSetupComponent,
   AllServiceStartComponent,
   KubernetesStatusReady,
+  ApproveKubeletServingCSR,
   AboutAllCertificates,
 } from '@site/src/blog-components'
 import { getBasePrefix } from '@site/src/utils/getBasePrefix'
@@ -66,9 +68,8 @@ import { AaaBug } from '@site/src/components/AaaBug'
     </p>
 
     <p>
-      Вся конфигурация, приведенная далее, в точности повторяет поведение
-      <code>kubeadm</code>. В результате, итоговый кластер сложно отличить — собран
-      ли он с помощью <code>kubeadm</code> или вручную.
+      Базовая конфигурация управляющего контура повторяет шаги <code>kubeadm</code>.
+      Сеть подов на Cilium и CoreDNS настраиваем отдельно после запуска API.
     </p>
 
   </div>
@@ -248,7 +249,10 @@ import { AaaBug } from '@site/src/components/AaaBug'
     <a href="#27-маркировка-и-ограничение-узлов">27. Маркировка и ограничение узлов</a>
   </li>
   <li>
-    <a href="#28-добавление-worker-нод">28. Добавление Worker-нод</a>
+    <a href="#pod-network-and-dns">28. Сеть подов и CoreDNS</a>
+  </li>
+  <li>
+    <a href="#28-добавление-worker-нод">29. Добавление Worker-нод</a>
   </li>
 </ul>
 
@@ -273,9 +277,9 @@ import { AaaBug } from '@site/src/components/AaaBug'
 <h4>Уровень компонентов</h4>
 
 <figure style={{ textAlign: 'center', display: 'contents' }}>
-  <FancyboxImage src={`${getBasePrefix()}img/components/pie.svg`} style={{ width: '100%', maxWidth: 'none' }} />
+  <FancyboxImage src={`${getBasePrefix()}img/components/pie.svg`} alt="Kubernetes на трёх управляющих узлах с локальным etcd, Cilium и CoreDNS" style={{ width: '100%', maxWidth: 'none' }} />
   <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
-    Технологический слой.
+    Компоненты Kubernetes, сеть подов и DNS.
   </figcaption>
 </figure>
 
@@ -365,10 +369,11 @@ import { AaaBug } from '@site/src/components/AaaBug'
 <figure style={{ textAlign: 'center', display: 'contents' }}>
   <FancyboxImage
     src={`${getBasePrefix()}img/control-plane/transport.svg`}
+    alt="Трафик управляющего контура, VXLAN Cilium, DNS подов и порты метрик"
     style={{ width: '100%', maxWidth: 'none' }}
   />
   <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
-    Сетевая диаграмма развертывания.
+    Трафик управляющего контура и сети подов.
   </figcaption>
 </figure>
 
@@ -436,10 +441,11 @@ import { AaaBug } from '@site/src/components/AaaBug'
 <figure style={{ textAlign: 'center', display: 'contents' }}>
   <FancyboxImage
     src={`${getBasePrefix()}img/control-plane/load-balancer.svg`}
+    alt="Запись DNS указывает на балансировщик, который передаёт TLS-трафик API трём управляющим узлам"
     style={{ width: '100%', maxWidth: 'none' }}
   />
   <figcaption style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#666', textAlign: 'center' }}>
-    Технологический слой.
+    DNS и балансировка TCP для Kubernetes API.
   </figcaption>
 </figure>
 
@@ -702,6 +708,16 @@ import { AaaBug } from '@site/src/components/AaaBug'
   <KubernetesStatusReady />
 </details>
 
+<details id="kubelet-serving-csr" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>
+    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <p style={{ marginBottom: 0 }}>Одобрение серверного сертификата kubelet</p>
+      <p className="obligatory-note-orange">● При наличии запроса</p>
+    </div>
+  </summary>
+  <ApproveKubeletServingCSR />
+</details>
+
 ---
 
 ### 24. Настройка ролевой модели
@@ -722,16 +738,21 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 ---
 
-### 27 Маркировка и ограничение узлов
+### 27. Маркировка и ограничение узлов
 
 <AllMarkingComponent />
 
 ---
 
-### 28. Добавление Worker-нод
+### 28. Сеть подов и CoreDNS {#pod-network-and-dns}
 
-> Настройка управляющего контура завершена. Кластер работает, но пока не имеет рабочих узлов для выполнения нагрузок.
-> Следующий шаг — расширение кластера Worker-нодами.
+<AllPodNetworkComponent />
+
+---
+
+### 29. Добавление Worker-нод {#28-добавление-worker-нод}
+
+> После запуска Cilium и CoreDNS настройте `/var/lib/kubelet/config-custom.yaml` на каждом рабочем узле и присоедините его к кластеру. Cilium запустит агент на узле автоматически. Затем повторите [проверку DNS из пода](#проверка-из-пода) на новом узле.
 >
 > Подробное пошаговое руководство по добавлению Worker-нод доступно в отдельной статье:
 > **[Kubernetes THW: Workers](/blog/kubernetes-the-hard-way-workers)**

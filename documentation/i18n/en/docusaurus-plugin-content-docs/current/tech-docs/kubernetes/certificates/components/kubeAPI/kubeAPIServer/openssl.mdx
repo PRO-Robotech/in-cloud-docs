@@ -44,6 +44,9 @@ import dedent from 'ts-dedent'
     DNS.4 = kubernetes.default.svc.$\{CLUSTER_DOMAIN}
     DNS.5 = $\{FULL_HOST_NAME}
     DNS.6 = $\{CLUSTER_API_ENDPOINT}
+    DNS.7 = api-int.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
+    DNS.8 = api.${CUSTOM_VALUE.clusterName.value}.internal
+    DNS.9 = api-int.${CUSTOM_VALUE.clusterName.value}.internal
     IP.1  = ${CUSTOM_VALUE.virtualMachineLocalAddress.value}
     IP.2  = 127.0.0.1
     IP.3  = ${CUSTOM_VALUE.kubernetesDefaultInternalAddress.value}
@@ -53,8 +56,8 @@ import dedent from 'ts-dedent'
 
     [ v3_ext ]
     authorityKeyIdentifier=keyid,issuer:always
-    basicConstraints=CA:FALSE
-    keyUsage=keyEncipherment,dataEncipherment
+    basicConstraints=critical,CA:FALSE
+    keyUsage=critical,digitalSignature,keyEncipherment
     extendedKeyUsage=serverAuth
     subjectAltName=@alt_names
     EOF
@@ -66,6 +69,14 @@ import dedent from 'ts-dedent'
   {dedent`
     openssl genrsa \\
       -out ${CERTIFICATES.kubernetesServer.keyPath} ${CERTIFICATES.kubernetesServer.keySize}
+  `}
+</CodeBlock>
+
+<h4>Private Key Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65011:65011 ${CERTIFICATES.kubernetesServer.keyPath}
+    chmod 0600 ${CERTIFICATES.kubernetesServer.keyPath}
   `}
 </CodeBlock>
 
@@ -94,5 +105,13 @@ import dedent from 'ts-dedent'
       -out ${CERTIFICATES.kubernetesServer.crtPath} \\
       -extensions v3_ext \\
       -extfile ${CERTIFICATES.kubernetesServer.crtConf}
+  `}
+</CodeBlock>
+
+<h4>Certificate Permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.kubernetesServer.crtPath}
+    chmod 0644 ${CERTIFICATES.kubernetesServer.crtPath}
   `}
 </CodeBlock>

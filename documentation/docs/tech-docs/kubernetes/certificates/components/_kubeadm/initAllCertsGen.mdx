@@ -13,6 +13,53 @@ import dedent from 'ts-dedent'
   `}
 </CodeBlock>
 
+<h4>Права доступа к сертификатам и ключам</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 /etc/kubernetes /etc/kubernetes/pki /etc/kubernetes/pki/etcd
+    chown 65012:65012 /etc/kubernetes/pki/ca.key
+    chmod 0600 /etc/kubernetes/pki/ca.key
+    chown 0:0 \\
+      /etc/kubernetes/pki/apiserver.crt \\
+      /etc/kubernetes/pki/apiserver-etcd-client.crt \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.crt \\
+      /etc/kubernetes/pki/front-proxy-client.crt \\
+      /etc/kubernetes/pki/etcd/server.crt \\
+      /etc/kubernetes/pki/etcd/peer.crt \\
+      /etc/kubernetes/pki/etcd/healthcheck-client.crt \\
+      /etc/kubernetes/pki/ca.crt \\
+      /etc/kubernetes/pki/front-proxy-ca.crt \\
+      /etc/kubernetes/pki/etcd/ca.crt \\
+      /etc/kubernetes/pki/sa.pub
+    chmod 0644 \\
+      /etc/kubernetes/pki/apiserver.crt \\
+      /etc/kubernetes/pki/apiserver-etcd-client.crt \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.crt \\
+      /etc/kubernetes/pki/front-proxy-client.crt \\
+      /etc/kubernetes/pki/etcd/server.crt \\
+      /etc/kubernetes/pki/etcd/peer.crt \\
+      /etc/kubernetes/pki/etcd/healthcheck-client.crt \\
+      /etc/kubernetes/pki/ca.crt \\
+      /etc/kubernetes/pki/front-proxy-ca.crt \\
+      /etc/kubernetes/pki/etcd/ca.crt \\
+      /etc/kubernetes/pki/sa.pub
+    chown 65011:65011 \\
+      /etc/kubernetes/pki/apiserver.key \\
+      /etc/kubernetes/pki/apiserver-etcd-client.key \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.key \\
+      /etc/kubernetes/pki/front-proxy-client.key
+    chmod 0600 \\
+      /etc/kubernetes/pki/apiserver.key \\
+      /etc/kubernetes/pki/apiserver-etcd-client.key \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.key \\
+      /etc/kubernetes/pki/front-proxy-client.key
+    chown 65010:65010 /etc/kubernetes/pki/etcd/server.key /etc/kubernetes/pki/etcd/peer.key
+    chmod 0600 /etc/kubernetes/pki/etcd/server.key /etc/kubernetes/pki/etcd/peer.key
+    chown 0:65020 /etc/kubernetes/pki/sa.key
+    chmod 0640 /etc/kubernetes/pki/sa.key
+  `}
+</CodeBlock>
+
 :::note
 <CodeBlock language="bash">
   {dedent`

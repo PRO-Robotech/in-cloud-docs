@@ -3,13 +3,13 @@ id: all-kubelet-start-dp
 title: "5.3.3. Kubelet Start"
 ---
 
-import KubeletConfigFilesDefault from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/payload/configFilesDefault.mdx'
 import KubeletSystemdUnitStart from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/systemdUnitStart.mdx'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 import dedent from 'ts-dedent'
 import CodeBlock from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import VerifyCustomConfig from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 > This section describes connecting a worker node to a Kubernetes cluster and starting Kubelet.
 > For manual installation (Hard Way), you need to create a bootstrap kubeconfig with an authentication token,
@@ -26,12 +26,8 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
   <Tabs groupId="install-type">
     <TabItem value="HardWay">
 
-      > This configuration file is required to start `Kubelet`.
 
-      <details className="custom-gray-block">
-        <summary>Kubelet default config</summary>
-        <KubeletConfigFilesDefault />
-      </details>
+
 
       :::warning Prerequisites
       Before starting kubelet, complete the steps in [5.3.2. Authentication](/tech-docs/kubernetes/certificates/authentication-dp):
@@ -39,7 +35,7 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
       - Create `bootstrap-kubelet.conf` (or generate certificates manually)
       :::
 
-      <KubeletSystemdUnitStart />
+      <KubeletSystemdUnitStart controlPlane={false} />
     </TabItem>
     <TabItem value="Kubeadm">
 
@@ -49,6 +45,7 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
       :::warning Note
       This section depends on the following documents:
       - [Software Config (DP)](/tech-docs/kubernetes/components/all-setup-dp).
+      Install the kubelet unit and create `config-custom.yaml` before joining.
       :::
 
       <CodeBlock language="bash">
@@ -79,6 +76,8 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
         `}
       </CodeBlock>
       :::
+
+      <VerifyCustomConfig />
 
     </TabItem>
   </Tabs>

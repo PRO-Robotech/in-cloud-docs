@@ -2,29 +2,41 @@ import CodeBlock                from '@theme/CodeBlock'
 import {KUBE_API_ARGS}          from '@site/src/constants/kubernetes/kubeAPIArgs'
 import dedent                   from 'ts-dedent'
 import { CUSTOM_VALUE }         from '@site/src/constants/kubernetes/customValue'
+import { WORKER_KUBELET_ARGS } from '@site/src/constants/kubernetes/kubeletConfigData'
+import { formatKubeadmArgs } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
 
 <details>
 <summary>Конфигурация Kubeadm для подключения worker ноды к кластеру</summary>
+
+  На работающем управляющем узле выполните `kubeadm token create --kubeconfig=/etc/kubernetes/super-admin.conf --print-join-command`. Возьмите токен из аргумента `--token`, а хеш публичного ключа CA — из `--discovery-token-ca-cert-hash`, вместе с префиксом `sha256:`.
 
   <h4>Переменные окружения для шаблона конфигурационного файла</h4>
   <CodeBlock language="bash">
       {dedent`
         export CLUSTER_API_ENDPOINT=api.${CUSTOM_VALUE.clusterName.value}.${CUSTOM_VALUE.kubernetesBaseDomain.value}
-        export BOOTSTRAP_TOKEN=${CUSTOM_VALUE.bootstrapToken.value}
+        read -r -p "Bootstrap token: " BOOTSTRAP_TOKEN
+        read -r -p "CA public key hash (sha256:...): " CA_CERT_HASH
       `}
   </CodeBlock>
 
   <h4>Конфигурационный файл kubeadm для подключения воркера к кластеру</h4>
-  <CodeBlock>
-    {dedent`cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+  <CodeBlock language="bash">
+    {dedent`
+      install -m 0600 /dev/null ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
+      cat <<EOF > ${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
       ---
-      apiVersion: kubeadm.k8s.io/v1beta3
+      apiVersion: kubeadm.k8s.io/v1beta4
+      kind: JoinConfiguration
+      nodeRegistration:
+        criSocket: "unix://${CUSTOM_VALUE.criEndpoint.value}"
+        kubeletExtraArgs:
+          ${formatKubeadmArgs(WORKER_KUBELET_ARGS)}
       discovery:
         bootstrapToken:
           apiServerEndpoint: $\{CLUSTER_API_ENDPOINT}:${KUBE_API_ARGS.securePort.value}
-          unsafeSkipCAVerification: true
+          caCertHashes:
+            - "$\{CA_CERT_HASH}"
           token: "$\{BOOTSTRAP_TOKEN}"
-      kind: JoinConfiguration
       EOF
     `}
   </CodeBlock>

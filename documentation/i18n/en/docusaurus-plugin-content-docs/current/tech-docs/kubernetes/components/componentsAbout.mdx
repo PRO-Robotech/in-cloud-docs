@@ -50,3 +50,44 @@ import ETCDbrctlAbout               from '@site/i18n/en/docusaurus-plugin-conten
 
 ## 4.5. Crictl
 <CrictlAbout/>
+
+## 4.6. Networking and DNS
+
+### Cilium
+
+**Cilium** connects Pods to the Kubernetes network and enforces network policies. It can also take over from `kube-proxy` and load-balance traffic for Kubernetes Services across their endpoints.
+
+#### How it works
+
+- When a Pod is created or deleted, the container runtime invokes the `cilium-cni` plugin. The plugin calls the Cilium agent on the same node to set up or remove the Pod's network connection.
+- The agent watches resources through the Kubernetes API and manages the eBPF programs that process traffic in the Linux kernel.
+
+#### Where it runs
+
+The `cilium-agent` usually runs as a DaemonSet on the nodes where Cilium manages networking. The `cilium-operator` runs as a separate Deployment and handles cluster-wide tasks. In some IP address management (IPAM) modes, it allocates Pod IP ranges to nodes.
+
+### CoreDNS
+
+**CoreDNS** is the cluster DNS server that lets applications find Services by name.
+
+#### How it works
+
+- The `kubernetes` plugin watches Services and EndpointSlices through the Kubernetes API and builds DNS records for the cluster zone. It resolves a Service with a cluster IP to that address and a headless Service to the addresses of its endpoints.
+- CoreDNS usually forwards queries for external domains to the DNS resolvers specified in its configuration.
+
+<span id="47-infra-clusterclass-profile-components" />
+
+## 4.7. Metrics access
+
+### kube-rbac-proxy
+
+**kube-rbac-proxy** is an HTTP proxy that restricts access to component metrics. It can protect metrics from etcd, `kube-controller-manager`, and `kube-scheduler`.
+
+#### How it works
+
+- The proxy accepts an HTTPS request and authenticates the client. It validates a bearer token through a Kubernetes API `TokenReview` or verifies a client TLS certificate against a configured certificate authority.
+- The proxy asks the Kubernetes API to authorize the request with a `SubjectAccessReview` and forwards the request to the metrics endpoint if access is granted.
+
+#### Where it runs
+
+The proxy usually runs as a sidecar in the same Pod as the component. The metrics endpoint can listen on the Pod's loopback interface while the monitoring system connects to the proxy.

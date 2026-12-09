@@ -1,0 +1,53 @@
+import dedent from 'ts-dedent'
+import CodeBlock from '@theme/CodeBlock'
+import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+
+export const ADMISSION_CONFIG_FILE = dedent`
+  cat <<'EOF' > ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission/admission-config.yaml
+  apiVersion: apiserver.config.k8s.io/v1
+  kind: AdmissionConfiguration
+  plugins:
+    - name: PodSecurity
+      configuration:
+        apiVersion: pod-security.admission.config.k8s.io/v1
+        kind: PodSecurityConfiguration
+        defaults:
+          enforce: restricted
+          enforce-version: latest
+          audit: restricted
+          audit-version: latest
+          warn: restricted
+          warn-version: latest
+        exemptions:
+          usernames: []
+          runtimeClasses: []
+          namespaces: [kube-system]
+  EOF
+`
+
+> kube-apiserver загружает конфигурацию Pod Security при запуске. По умолчанию действует профиль `restricted`, а `kube-system` исключён из проверок. Профиль для конкретного пространства имён можно задать метками Pod Security.
+
+<h3>Создание рабочей директории</h3>
+<CodeBlock language="bash">
+  {dedent`
+    mkdir -p ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission
+  `}
+</CodeBlock>
+
+<h3>Права на рабочую директорию</h3>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission
+  `}
+</CodeBlock>
+
+<h3>Создание конфигурации Pod Security</h3>
+<CodeBlock language="bash">{ADMISSION_CONFIG_FILE}</CodeBlock>
+
+<h3>Права на файл конфигурации</h3>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission/admission-config.yaml
+    chmod 0644 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/admission/admission-config.yaml
+  `}
+</CodeBlock>

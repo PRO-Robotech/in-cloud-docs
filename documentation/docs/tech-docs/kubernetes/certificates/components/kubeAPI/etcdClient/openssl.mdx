@@ -28,8 +28,8 @@ import dedent           from 'ts-dedent'
 
       [ v3_ext ]
       authorityKeyIdentifier=keyid,issuer:always
-      basicConstraints=CA:FALSE
-      keyUsage=keyEncipherment,dataEncipherment
+      basicConstraints=critical,CA:FALSE
+      keyUsage=critical,digitalSignature,keyEncipherment
       extendedKeyUsage=clientAuth
       EOF
     `}
@@ -40,6 +40,14 @@ import dedent           from 'ts-dedent'
   {dedent`
     openssl genrsa \\
       -out ${CERTIFICATES.kubernetesEtcdClient.keyPath} ${CERTIFICATES.kubernetesEtcdClient.keySize}
+  `}
+</CodeBlock>
+
+<h4>Права на приватный ключ</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 65011:65011 ${CERTIFICATES.kubernetesEtcdClient.keyPath}
+    chmod 0600 ${CERTIFICATES.kubernetesEtcdClient.keyPath}
   `}
 </CodeBlock>
 
@@ -68,5 +76,13 @@ import dedent           from 'ts-dedent'
       -out ${CERTIFICATES.kubernetesEtcdClient.crtPath} \\
       -extensions v3_ext \\
       -extfile ${CERTIFICATES.kubernetesEtcdClient.crtConf}
+  `}
+</CodeBlock>
+
+<h4>Права на сертификат</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.kubernetesEtcdClient.crtPath}
+    chmod 0644 ${CERTIFICATES.kubernetesEtcdClient.crtPath}
   `}
 </CodeBlock>

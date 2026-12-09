@@ -16,12 +16,20 @@ import KubeadmCheckComponent from '@site/docs/tech-docs/kubernetes/components/ku
 import KubeadmLifecycleSettingsComponent from '@site/docs/tech-docs/kubernetes/components/kubeadm/lifecycleSettingsComponentCP.mdx'
 
 import KubernetesAPIAuditPolicy from '@site/docs/tech-docs/kubernetes/components/kubeAPI/auditPolicy.mdx'
+import KubernetesAPIAdmissionConfig from '@site/docs/tech-docs/kubernetes/components/kubeAPI/admissionConfig.mdx'
 
 
+import Link from '@docusaurus/Link'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
 > В этом разделе описан процесс настройка и конфигурация компонентов Kubernetes, которые обеспечивают корректную работу кластера.
+
+<Link id="api-server-policies" style={{ display: 'block', scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }} />
+
+<p>
+  На каждом управляющем узле выполните настройки из вкладок <strong>Kubernetes Audit</strong> и <strong>Pod Security</strong>.
+</p>
 
 <Tabs groupId="component">
   <TabItem value="containerd">
@@ -78,10 +86,21 @@ import Tabs from '@theme/Tabs'
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Настройка Kubernetes Audit</p>
-          <p className="obligatory-note-green">● Не обязателен к применению</p>
+          <p className="obligatory-note-orange">● Обязателен к применению</p>
         </div>
       </summary>
       <KubernetesAPIAuditPolicy />
+    </details>
+  </TabItem>
+  <TabItem value="Pod Security">
+    <details>
+      <summary>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <p style={{ marginBottom: 0 }}>Настройка Pod Security</p>
+          <p className="obligatory-note-orange">● Обязателен к применению</p>
+        </div>
+      </summary>
+      <KubernetesAPIAdmissionConfig />
     </details>
   </TabItem>
 </Tabs>

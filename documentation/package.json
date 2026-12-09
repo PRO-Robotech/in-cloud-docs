@@ -39,7 +39,8 @@
     "react-modal": "^3.16.3",
     "react-zoom-pan-pinch": "3.4.2",
     "stylelint-scss": "6.1.0",
-    "swagger-ui-react": "5.11.6"
+    "swagger-ui-react": "5.11.6",
+    "yaml": "^2.8.1"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.5.2",

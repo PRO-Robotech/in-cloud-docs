@@ -15,6 +15,40 @@ Please note: during the Join phase, you cannot choose which certificates to gene
   `}
 </CodeBlock>
 
+<h4>Certificate and key permissions</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 \\
+      /etc/kubernetes/pki/apiserver.crt \\
+      /etc/kubernetes/pki/apiserver-etcd-client.crt \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.crt \\
+      /etc/kubernetes/pki/front-proxy-client.crt \\
+      /etc/kubernetes/pki/etcd/server.crt \\
+      /etc/kubernetes/pki/etcd/peer.crt \\
+      /etc/kubernetes/pki/etcd/healthcheck-client.crt
+    chmod 0644 \\
+      /etc/kubernetes/pki/apiserver.crt \\
+      /etc/kubernetes/pki/apiserver-etcd-client.crt \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.crt \\
+      /etc/kubernetes/pki/front-proxy-client.crt \\
+      /etc/kubernetes/pki/etcd/server.crt \\
+      /etc/kubernetes/pki/etcd/peer.crt \\
+      /etc/kubernetes/pki/etcd/healthcheck-client.crt
+    chown 65011:65011 \\
+      /etc/kubernetes/pki/apiserver.key \\
+      /etc/kubernetes/pki/apiserver-etcd-client.key \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.key \\
+      /etc/kubernetes/pki/front-proxy-client.key
+    chmod 0600 \\
+      /etc/kubernetes/pki/apiserver.key \\
+      /etc/kubernetes/pki/apiserver-etcd-client.key \\
+      /etc/kubernetes/pki/apiserver-kubelet-client.key \\
+      /etc/kubernetes/pki/front-proxy-client.key
+    chown 65010:65010 /etc/kubernetes/pki/etcd/server.key /etc/kubernetes/pki/etcd/peer.key
+    chmod 0600 /etc/kubernetes/pki/etcd/server.key /etc/kubernetes/pki/etcd/peer.key
+  `}
+</CodeBlock>
+
 :::note
 
 <CodeBlock language="bash">

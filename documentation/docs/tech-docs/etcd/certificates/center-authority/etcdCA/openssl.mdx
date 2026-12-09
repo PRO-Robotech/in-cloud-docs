@@ -12,6 +12,13 @@ import dedent           from 'ts-dedent'
     `}
 </CodeBlock>
 
+<h4>Права на каталог сертификатов etcd</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chmod 0755 ${CUSTOM_VALUE.kubernetesBaseFolderPath.value}/pki/etcd
+  `}
+</CodeBlock>
+
 <h4>Конфигурация</h4>
 <CodeBlock language="bash">
     {dedent`
@@ -27,6 +34,7 @@ import dedent           from 'ts-dedent'
       [v3_ca]
       keyUsage = critical, keyCertSign, keyEncipherment, digitalSignature
       basicConstraints = critical,CA:TRUE
+      subjectAltName = DNS:${CERTIFICATES.etcdCA.cname}
       EOF
     `}
 </CodeBlock>
@@ -38,6 +46,14 @@ import dedent           from 'ts-dedent'
       openssl genrsa \\
         -out ${CERTIFICATES.etcdCA.keyPath} ${CERTIFICATES.etcdCA.keySize}
     `}
+</CodeBlock>
+
+<h4>Права на приватный ключ</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.etcdCA.keyPath}
+    chmod 0600 ${CERTIFICATES.etcdCA.keyPath}
+  `}
 </CodeBlock>
 
 <h4>Генерация публичного ключа</h4>
@@ -53,6 +69,14 @@ import dedent           from 'ts-dedent'
         -out ${CERTIFICATES.etcdCA.crtPath} \\
         -config ${CERTIFICATES.etcdCA.crtConf}
     `}
+</CodeBlock>
+
+<h4>Права на сертификат</h4>
+<CodeBlock language="bash">
+  {dedent`
+    chown 0:0 ${CERTIFICATES.etcdCA.crtPath}
+    chmod 0644 ${CERTIFICATES.etcdCA.crtPath}
+  `}
 </CodeBlock>
 
 

@@ -1,0 +1,44 @@
+import { formatKubeadmPatchCommand } from '@site/src/constants/kubernetes/infraControlPlaneArgs'
+
+import CodeBlock from '@theme/CodeBlock'
+import Details from '@theme/Details'
+import TabItem from '@theme/TabItem'
+import Tabs from '@theme/Tabs'
+
+<Details
+  className="kubeadm-static-pod-patches"
+  summary={
+    <summary>
+      <span className="static-pod-summary">
+        <span>Static Pod patches for kubeadm</span>
+        <span className="obligatory-note-orange">● Required for kubeadm</span>
+      </span>
+    </summary>
+  }
+>
+
+  On each control-plane node, run the commands in every tab as root before generating the static Pod manifests.
+
+  :::warning Updating from a previous revision
+
+  If you are updating from the previous revision, move `kube-apiserver+strategic.yaml`, `kube-controller-manager+strategic.yaml`, and `kube-scheduler+strategic.yaml` out of `/etc/kubernetes/patches`. Kubeadm applies all patches in this directory.
+
+  :::
+
+  <Tabs>
+    <TabItem value="kube-apiserver">
+      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-apiserver')}</CodeBlock>
+    </TabItem>
+    <TabItem value="kube-controller-manager">
+      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-controller-manager')}</CodeBlock>
+    </TabItem>
+    <TabItem value="kube-scheduler">
+      <CodeBlock language="bash">{formatKubeadmPatchCommand('kube-scheduler')}</CodeBlock>
+    </TabItem>
+    {props.includeEtcd !== false && (
+      <TabItem value="etcd">
+        <CodeBlock language="bash">{formatKubeadmPatchCommand('etcd')}</CodeBlock>
+      </TabItem>
+    )}
+  </Tabs>
+</Details>

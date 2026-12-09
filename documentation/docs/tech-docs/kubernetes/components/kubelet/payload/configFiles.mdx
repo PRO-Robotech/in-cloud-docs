@@ -1,20 +1,32 @@
 import dedent from 'ts-dedent'
 import CodeBlock from '@theme/CodeBlock'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
-import { KUBELET_CONFIG_DATA } from '@site/src/constants/kubernetes/kubeletConfigData'
+import { formatKubeletConfig, KUBELET_KERNEL_DEFAULTS } from '@site/src/constants/kubernetes/kubeletConfigData'
 import TabItem from '@theme/TabItem'
 import Tabs from '@theme/Tabs'
 
 <Tabs groupId="install-type">
 
     <TabItem value='Bash'>
+      {props.controlPlane !== false && <>
+        <p>Профиль управляющего узла требует cgroup v2. При запуске kubelet проверяет перечисленные ниже параметры ядра.</p>
+        <CodeBlock language="bash">
+          {dedent`
+            cat <<'EOF' > /etc/sysctl.d/99-kubelet.conf
+            ${KUBELET_KERNEL_DEFAULTS}
+            EOF
+            sysctl -p /etc/sysctl.d/99-kubelet.conf
+          `}
+        </CodeBlock>
+      </>}
+
       <h4>Кастомный конфигурационный файл kubelet</h4>
 
       <CodeBlock language="bash">
       {dedent`
         cat <<EOF > ${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml
         ---
-        ${KUBELET_CONFIG_DATA.data.value}
+        ${formatKubeletConfig(props.controlPlane !== false)}
         EOF
       `}
       </CodeBlock>
@@ -23,15 +35,35 @@ import Tabs from '@theme/Tabs'
 
     <TabItem value='Cloud-init'>
 
+      {props.controlPlane !== false && <>
+        <p>Профиль управляющего узла требует cgroup v2. При запуске kubelet проверяет перечисленные ниже параметры ядра.</p>
+        <CodeBlock language="yaml">
+          {dedent`
+            # write_files:
+            - path: /etc/sysctl.d/99-kubelet.conf
+              owner: root:root
+              permissions: '0644'
+              content: |
+                ${KUBELET_KERNEL_DEFAULTS}
+          `}
+        </CodeBlock>
+        <CodeBlock language="yaml">
+          {dedent`
+            # runcmd (before kubelet starts):
+            - sysctl -p /etc/sysctl.d/99-kubelet.conf
+          `}
+        </CodeBlock>
+      </>}
+
       <h4>Кастомный конфигурационный файл kubelet</h4>
-      <CodeBlock language="bash">
+      <CodeBlock language="yaml">
       {dedent`
         - path: ${CUSTOM_VALUE.kuberneteKubeletFolderPath.value}/config-custom.yaml
           owner: root:root
           permissions: '0644'
           content: |
             ---
-            ${KUBELET_CONFIG_DATA.data.value}
+            ${formatKubeletConfig(props.controlPlane !== false)}
       `}
       </CodeBlock>
 

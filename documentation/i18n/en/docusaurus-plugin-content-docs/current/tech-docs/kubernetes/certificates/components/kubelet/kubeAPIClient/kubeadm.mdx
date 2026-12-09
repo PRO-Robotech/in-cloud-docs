@@ -21,21 +21,4 @@ After executing the commands, we get the following output.
 </CodeBlock>
 :::
 
-<h4>Certificate rotation</h4>
-<CodeBlock language="bash">
-  {dedent`
-    kubeadm init phase kubelet-finalize experimental-cert-rotation \\
-      --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml
-  `}
-</CodeBlock>
-
-:::note
-After executing the commands, we get the following output.
-
-<CodeBlock language="bash">
-  {dedent`
-    #### Certificate rotation
-    [kubelet-finalize] Updating "/etc/kubernetes/kubelet.conf" to point to a rotatable kubelet client certificate and key
-  `}
-</CodeBlock>
-:::
+At this step, kubeadm generates the initial kubelet client kubeconfig. Finish enabling rotation after the initial control plane starts and the kubelet acquires its rotatable client certificate. [Starting kubelet and enabling client certificate rotation](/tech-docs/kubernetes/components/kubelet/all-kubelet-start)

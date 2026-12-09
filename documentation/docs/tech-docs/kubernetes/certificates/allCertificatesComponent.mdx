@@ -6,8 +6,10 @@ import Tabs from '@theme/Tabs'
 > Этот раздел описывает генерацию всех сертификатов.
 
 :::caution
-Если вы **не проходили ручную генерацию сертификатов**, используйте данный блок для автоматического создания необходимых файлов.
+Выполните эту фазу kubeadm, если выбрали пакетную генерацию сертификатов. Она также нужна перед полным запуском kubeadm по этой инструкции.
 :::
+
+#### Сертификаты kubeadm {#kubeadm-certificate-files}
 
 <Tabs groupId="phase">
   <TabItem value="init" label="Init">
@@ -15,10 +17,12 @@ import Tabs from '@theme/Tabs'
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Генерация всех сертификатов</p>
-          <p className="obligatory-note-green">● Не обязателен к применению</p>
+          <p className="obligatory-note-green">● Для kubeadm</p>
         </div>
       </summary>
       <InitCertsGen />
+
+      После выполнения фазы [выпустите серверные TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) во вкладке той же фазы.
     </details>
   </TabItem>
 
@@ -27,7 +31,7 @@ import Tabs from '@theme/Tabs'
       <summary>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <p style={{ marginBottom: 0 }}>Генерация всех сертификатов</p>
-          <p className="obligatory-note-green">● Не обязателен к применению</p>
+          <p className="obligatory-note-green">● Для kubeadm</p>
         </div>
       </summary>
       :::warning Обратите внимание
@@ -36,6 +40,8 @@ import Tabs from '@theme/Tabs'
       - [CA Download](/tech-docs/kubernetes/certificates/center-authority/all-ca).
       :::
       <JoinCertsGen />
+
+      После выполнения фазы [выпустите серверные TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) во вкладке той же фазы.
     </details>
   </TabItem>
 </Tabs>

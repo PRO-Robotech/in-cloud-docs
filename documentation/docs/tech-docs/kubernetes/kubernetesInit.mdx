@@ -4,18 +4,21 @@ id: k8s-init
 
 import CodeBlock from '@theme/CodeBlock'
 import dedent from 'ts-dedent'
+import { COMPONENTS_VERSION } from '@site/src/constants/kubernetes/componentsVersion'
 import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
+import KubeadmStaticPodPatches from '@site/docs/tech-docs/kubernetes/components/kubeadmStaticPodPatches.mdx'
+import VerifyCustomConfig from '@site/docs/tech-docs/kubernetes/components/kubelet/kubeadm/verifyCustomConfig.mdx'
 
 
 # 5.2.3.1. Инициализация
 
-> Данная команда выполняет инициализацию кластера Kubernetes, включая создание необходимых манифестов, сертификатов, конфигурационных файлов, запуск сервисов, а также мониторинг состояния кластера и его постобработку.
+> Данная команда создаёт манифесты управляющего узла, запускает kubelet и ждёт готовности кластера Kubernetes.
 
 :::warning Обратите внимание
 Для инициализации кластера используется заранее подготовленный конфигурационный файл ```kubeadm``` с предуказанным токеном для будущих мастер-нод, что упрощает установку. В промышленной эксплуатации рекомендуется генерировать уникальный токен для каждого узла с ограниченным временем жизни для повышения безопасности.
 :::
 
-Данная команда впитывает в себя разделы:
+Связанные разделы
 - [Проверка готовности узла](/tech-docs/kubernetes/components/all-components-ready).
 - [Генерация ЦА](/tech-docs/kubernetes/certificates/center-authority/all-ca).
 - [Генерация Сертификатов](/tech-docs/kubernetes/certificates/components/all-certificates).
@@ -28,10 +31,24 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 - [Создание токенов для подключения и ролевой модели](/tech-docs/kubernetes/additional-setup/upload-rbac/all-rbac).
 
 
+Перед запуском `kubeadm init` подготовьте управляющий узел.
+
+1. [Настройте kubelet](/tech-docs/kubernetes/components/kubelet/lifecycleSettings) и [создайте политики kube-apiserver](/blog/kubernetes-the-hard-way#api-server-policies).
+2. [Выпустите сертификаты kubeadm](/blog/kubernetes-the-hard-way#kubeadm-certificate-files) во вкладке **Init** и установите права на созданные файлы.
+3. [Выпустите серверные TLS-сертификаты для метрик](/blog/kubernetes-the-hard-way#metrics-proxy-certificates) во вкладке **Init**.
+4. [Создайте kubeconfig через kubeadm](/blog/kubernetes-the-hard-way#kubeadm-kubeconfig-files) во вкладке **Init** и установите права на созданные файлы.
+5. [Выпустите клиентский сертификат и создайте kubeconfig для kube-rbac-proxy](/blog/kubernetes-the-hard-way#rbac-proxy-kubeconfig) во вкладке **Init**.
+6. [Подготовьте каталог данных etcd](/blog/kubernetes-the-hard-way#etcd-data-directory) и установите патчи ниже.
+
+Выполняйте подготовительные фазы и основную команду с одним файлом конфигурации kubeadm.
+
+<KubeadmStaticPodPatches />
+
 <CodeBlock language="bash">
   {dedent`
     kubeadm init \\
       --config=${CUSTOM_VALUE.kubeadmBaseConfigPath.value}/kubeadm.yaml \\
+      --skip-phases=addon,certs,kubeconfig \\
       --upload-certs
   `}
 </CodeBlock>
@@ -39,32 +56,11 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
 :::note Вывод команды
 <CodeBlock language="bash">
     {dedent`
-      [init] Using Kubernetes version: v1.30.4
+      [init] Using Kubernetes version: ${COMPONENTS_VERSION.kubernetes.value}
       [preflight] Running pre-flight checks
       [preflight] Pulling images required for setting up a Kubernetes cluster
       [preflight] This might take a minute or two, depending on the speed of your internet connection
       [preflight] You can also perform this action in beforehand using 'kubeadm config images pull'
-      [certs] Using certificateDir folder "/etc/kubernetes/pki"
-      [certs] Generating "ca" certificate and key
-      [certs] Generating "apiserver" certificate and key
-      [certs] apiserver serving cert is signed for DNS names [api.my-first-cluster.example.com kubernetes kubernetes.default kubernetes.default.svc kubernetes.default.svc.my-first-cluster.example.com master-1.my-first-cluster.example.com] and IPs [29.64.0.1 212.67.15.21 127.0.0.1]
-      [certs] Generating "apiserver-kubelet-client" certificate and key
-      [certs] Generating "front-proxy-ca" certificate and key
-      [certs] Generating "front-proxy-client" certificate and key
-      [certs] Generating "etcd/ca" certificate and key
-      [certs] Generating "etcd/server" certificate and key
-      [certs] etcd/server serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com] and IPs [212.67.15.21 127.0.0.1 ::1]
-      [certs] Generating "etcd/peer" certificate and key
-      [certs] etcd/peer serving cert is signed for DNS names [localhost master-1.my-first-cluster.example.com] and IPs [212.67.15.21 127.0.0.1 ::1]
-      [certs] Generating "etcd/healthcheck-client" certificate and key
-      [certs] Generating "apiserver-etcd-client" certificate and key
-      [certs] Generating "sa" key and public key
-      [kubeconfig] Using kubeconfig folder "/etc/kubernetes"
-      [kubeconfig] Writing "admin.conf" kubeconfig file
-      [kubeconfig] Writing "super-admin.conf" kubeconfig file
-      [kubeconfig] Writing "kubelet.conf" kubeconfig file
-      [kubeconfig] Writing "controller-manager.conf" kubeconfig file
-      [kubeconfig] Writing "scheduler.conf" kubeconfig file
       [etcd] Creating static Pod manifest for local etcd in "/etc/kubernetes/manifests"
       [control-plane] Using manifest folder "/etc/kubernetes/manifests"
       [control-plane] Creating static Pod manifest for "kube-apiserver"
@@ -81,10 +77,10 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
       [upload-config] Storing the configuration used in ConfigMap "kubeadm-config" in the "kube-system" Namespace
       [kubelet] Creating a ConfigMap "kubelet-config" in namespace kube-system with the configuration for the kubelets in the cluster
       [upload-certs] Storing the ./certificates in Secret "kubeadm-certs" in the "kube-system" Namespace
-      [upload-certs] Using certificate key: 0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
+      [upload-certs] Using certificate key: <certificate-key>
       [mark-control-plane] Marking the node master-1.my-first-cluster.example.com as control-plane by adding the labels: [node-role.kubernetes.io/control-plane node.kubernetes.io/exclude-from-external-load-balancers]
       [mark-control-plane] Marking the node master-1.my-first-cluster.example.com as control-plane by adding the taints [node-role.kubernetes.io/control-plane:NoSchedule]
-      [bootstrap-token] Using token: ${CUSTOM_VALUE.bootstrapToken.value}
+      [bootstrap-token] Using token: <bootstrap-token>
       [bootstrap-token] Configuring bootstrap tokens, cluster-info ConfigMap, RBAC Roles
       [bootstrap-token] Configured RBAC rules to allow Node Bootstrap tokens to get nodes
       [bootstrap-token] Configured RBAC rules to allow Node Bootstrap tokens to post CSRs in order for nodes to get long term certificate credentials
@@ -109,17 +105,14 @@ import { CUSTOM_VALUE } from '@site/src/constants/kubernetes/customValue'
       Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
         https://kubernetes.io/docs/concepts/cluster-administration/addons/
 
-      You can now join any number of control-plane nodes by copying certificate authorities
-      and service account keys on each node and then running the following as root:
-
-        kubeadm join api.my-first-cluster.example.com:6443 --token ${CUSTOM_VALUE.bootstrapToken.value} \\
-        --discovery-token-ca-cert-hash sha256:d0a2cf44fc8c8f4e5b9b021243434d303e1dc690b51a23efed0ba056647c87f6 \\
-        --control-plane --certificate-key 0c00c2fd5c67c37656c00d78a9d7e1f2eb794ef8e4fc3e2a4b532eb14323cd59
-
-      Then you can join any number of worker nodes by running the following on each as root:
+      You can join any number of worker nodes by running the following on each as root:
 
       kubeadm join api.my-first-cluster.example.com:6443 --token ${CUSTOM_VALUE.bootstrapToken.value} \\
-        --discovery-token-ca-cert-hash sha256:d0a2cf44fc8c8f4e5b9b021243434d303e1dc690b51a23efed0ba056647c87f6
+        --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
     `}
 </CodeBlock>
 :::
+
+Для дополнительного управляющего узла используйте [подготовку и присоединение](/tech-docs/kubernetes/k8s-join).
+
+<VerifyCustomConfig />
