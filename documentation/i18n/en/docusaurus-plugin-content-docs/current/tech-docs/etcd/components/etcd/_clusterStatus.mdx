@@ -1,0 +1,25 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
+import { PORTS } from '@site/src/constants/kubernetes/ports'
+
+After the second and third control plane nodes have joined, run these commands once as `root` on the first control plane node. `etcdctl` connects to the local etcd instance over TLS using the `healthcheck-client.crt` client certificate. With `--cluster`, it checks all advertised client URLs from the member list.
+
+<CodeBlock language="bash">
+  {dedent`
+    (
+      export ETCDCTL_ENDPOINTS="https://127.0.0.1:${PORTS.etcdServer.portNumber}"
+      export ETCDCTL_CACERT="${CERTIFICATES.etcdCA.crtPath}"
+      export ETCDCTL_CERT="${CERTIFICATES.etcdClient.crtPath}"
+      export ETCDCTL_KEY="${CERTIFICATES.etcdClient.keyPath}"
+
+      etcdctl member list -w table
+      etcdctl endpoint health --cluster
+      etcdctl endpoint status --cluster -w table
+    )
+  `}
+</CodeBlock>
+
+- `member list` shows the three expected nodes with `STATUS` set to `started` and `IS LEARNER` set to `false`. All three members can vote.
+- `endpoint health` reports `is healthy` for all three addresses.
+- `endpoint status` shows three rows, with `IS LEADER` set to `true` in exactly one row.

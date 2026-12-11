@@ -1,0 +1,25 @@
+import CodeBlock from '@theme/CodeBlock'
+import dedent from 'ts-dedent'
+import { CERTIFICATES } from '@site/src/constants/kubernetes/certs'
+import { PORTS } from '@site/src/constants/kubernetes/ports'
+
+После присоединения второй и третьей нод управляющего контура выполните команды один раз на первой ноде от имени `root`. `etcdctl` подключится к локальному etcd по TLS с клиентским сертификатом `healthcheck-client.crt`. С флагом `--cluster` он проверит клиентские адреса всех участников из списка кластера.
+
+<CodeBlock language="bash">
+  {dedent`
+    (
+      export ETCDCTL_ENDPOINTS="https://127.0.0.1:${PORTS.etcdServer.portNumber}"
+      export ETCDCTL_CACERT="${CERTIFICATES.etcdCA.crtPath}"
+      export ETCDCTL_CERT="${CERTIFICATES.etcdClient.crtPath}"
+      export ETCDCTL_KEY="${CERTIFICATES.etcdClient.keyPath}"
+
+      etcdctl member list -w table
+      etcdctl endpoint health --cluster
+      etcdctl endpoint status --cluster -w table
+    )
+  `}
+</CodeBlock>
+
+- В `member list` должны быть три ожидаемые ноды с `STATUS` равным `started` и `IS LEARNER` равным `false`. Все три участника имеют право голоса.
+- В `endpoint health` каждый из трёх адресов должен быть отмечен как `is healthy`.
+- В `endpoint status` должны быть три строки, ровно одна из них с `IS LEADER` равным `true`.

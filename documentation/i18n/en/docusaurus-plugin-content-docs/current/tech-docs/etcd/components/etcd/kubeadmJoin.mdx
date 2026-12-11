@@ -4,4 +4,4 @@ import KubeadmStaticPodPatch from './_kubeadmStaticPodPatch.mdx'
 
 <h4>Join the local etcd member</h4>
 
-A complete control-plane join starts kubelet, adds the local etcd member, and then waits for kubelet TLS bootstrap through the new node’s API server. The default local mode runs `etcd-join` and `kubelet-wait-bootstrap` internally. Run [the complete control-plane join](/tech-docs/kubernetes/k8s-join) after preparing the node and its kubeadm configuration.
+In Kubernetes 1.36, a complete `kubeadm join` for a control-plane node starts kubelet, then adds the local etcd member in the `etcd-join` phase. The `kubelet-wait-bootstrap` phase waits for kubelet TLS bootstrap through the new node’s API server. Run [the complete control-plane join](/tech-docs/kubernetes/k8s-join) after preparing the node and its kubeadm configuration.

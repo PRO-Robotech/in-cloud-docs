@@ -35,6 +35,7 @@ import {
   AllBaseOSSetupComponent,
   AllServiceStartComponent,
   KubernetesStatusReady,
+  EtcdClusterStatus,
   ApproveKubeletServingCSR,
   AboutAllCertificates,
 } from '@site/src/blog-components'
@@ -684,6 +685,15 @@ import { AaaBug } from '@site/src/components/AaaBug'
 
 ### 21. Создание static pod-ов ETCD кластера
 
+:::important Порядок запуска управляющих узлов
+
+1. Выполните **Init** только на `master-1`. Затем выполните [шаг запуска kubelet](#22-запуск-службы-kubelet) для выбранного режима.
+2. Когда API станет доступен, на `master-1` примените [правила RBAC из шага 24](#24-настройка-ролевой-модели). Перед присоединением других узлов убедитесь, что в кластер загружены [конфигурация из шага 25](#25-загрузка-конфигурации-в-кластер) и [корневые сертификаты из шага 26](#26-загрузка-корневых-сертификатов-в-кластер).
+3. Подготовьте `master-2` и выполните **Join**. В режиме **HardWay** после запуска kubelet вернитесь к команде повышения etcd-участника в той же оболочке. Когда `master-2` станет голосующим участником, повторите **Join** для `master-3`.
+4. После обоих присоединений [проверьте все три участника etcd](#etcd-cluster-check).
+
+:::
+
 <AllStaticPodsETCDComponent />
 
 ---
@@ -706,6 +716,12 @@ import { AaaBug } from '@site/src/components/AaaBug'
     </div>
   </summary>
   <KubernetesStatusReady />
+</details>
+
+<details id="etcd-cluster-check" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>Проверка трёх участников etcd</summary>
+
+  <EtcdClusterStatus />
 </details>
 
 <details id="kubelet-serving-csr" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
