@@ -1,15 +1,19 @@
-For the default `ControlPlaneKubeletLocalMode` in Kubernetes 1.34, the complete workflow runs `etcd-join` followed by `kubelet-wait-bootstrap` after `kubelet-start`. These two phases run inside the full command in Kubernetes 1.34. The legacy `control-plane-join etcd` subphase applies when local mode is disabled.
+In Kubernetes 1.36, kubelet on a joining control plane node connects to the local kube-apiserver. This behavior became stable in 1.35, and Kubernetes 1.36 removed the `ControlPlaneKubeletLocalMode` feature gate.
+
+During a full control plane join with stacked etcd, kubeadm checks the health of the existing etcd cluster in the internal `check-etcd` phase before starting kubelet. After `kubelet-start`, kubeadm runs `etcd-join`, then `kubelet-wait-bootstrap`.
 
 ```text
-root@compute:/home/user# kubeadm join phase
+root@compute:/home/user# kubeadm join phase --help
 
 *****
 Available Commands:
-  control-plane-join    Join a machine as a control plane instance
-  control-plane-prepare Prepare the machine for serving a control plane
-  kubelet-start         Write kubelet settings, certificates and (re)start the kubelet
-  preflight             Run join pre-flight checks
-  wait-control-plane    EXPERIMENTAL: Wait for the control plane to start
+  control-plane-join     Join a machine as a control plane instance
+  control-plane-prepare  Prepare the machine for serving a control plane
+  etcd-join              Join etcd for control plane nodes
+  kubelet-start          Write kubelet settings, certificates and (re)start the kubelet
+  kubelet-wait-bootstrap Wait for the kubelet to bootstrap itself
+  preflight              Run join pre-flight checks
+  wait-control-plane     Wait for the control plane to start
 ```
 
 <div className="scrollable-x">
@@ -23,11 +27,7 @@ Available Commands:
     <tbody>
       <tr>
         <td>`$control-plane-join.all`</td>
-        <td>Performs all steps for joining a node to the control plane</td>
-      </tr>
-      <tr>
-        <td>`$control-plane-join.etcd`</td>
-        <td>Registers a new node as an etcd cluster member</td>
+        <td>Runs all `control-plane-join` subphases</td>
       </tr>
       <tr>
         <td>`$control-plane-join.mark-control-plane`</td>
@@ -54,12 +54,24 @@ Available Commands:
         <td>Generates kubeconfig files for the joining control plane</td>
       </tr>
       <tr>
-        <td>`$kubelet-start` </td>
+        <td>`$etcd-join`</td>
+        <td>Adds a local member to the stacked etcd cluster and creates its static Pod manifest</td>
+      </tr>
+      <tr>
+        <td>`$kubelet-start`</td>
         <td>Configures and restarts kubelet</td>
+      </tr>
+      <tr>
+        <td>`$kubelet-wait-bootstrap`</td>
+        <td>Waits for kubelet to start and complete its TLS bootstrap</td>
       </tr>
       <tr>
         <td>`$preflight`</td>
         <td>Runs pre-flight checks before joining</td>
+      </tr>
+      <tr>
+        <td>`$wait-control-plane`</td>
+        <td>Waits for the control plane components on the joining node to become healthy</td>
       </tr>
     </tbody>
   </table>

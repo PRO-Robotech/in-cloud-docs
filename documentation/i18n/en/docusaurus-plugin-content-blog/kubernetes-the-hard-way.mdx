@@ -35,6 +35,7 @@ import {
   AllBaseOSSetupComponent,
   AllServiceStartComponent,
   KubernetesStatusReady,
+  EtcdClusterStatus,
   ApproveKubeletServingCSR,
   AboutAllCertificates,
 } from '@site/src/blog-components-en'
@@ -684,6 +685,15 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
 
 ### 21. Creating ETCD Cluster Static Pods
 
+:::important Control-plane startup order
+
+1. Run **Init** only on `master-1`. Then follow the [kubelet startup step](#22-starting-the-kubelet-service) for your chosen mode.
+2. Once the API is ready, apply the [RBAC rules from step 24](#24-configuring-the-role-model) on `master-1`. Before joining other nodes, make sure the [configuration from step 25](#25-uploading-configuration-to-the-cluster) and [root certificates from step 26](#26-uploading-root-certificates-to-the-cluster) are in the cluster.
+3. Prepare `master-2` and run **Join**. In **HardWay** mode, start kubelet, then return to the etcd member promotion command in the same shell. Once `master-2` becomes a voting member, repeat **Join** on `master-3`.
+4. After both nodes join, [verify all three etcd members](#etcd-cluster-check).
+
+:::
+
 <AllStaticPodsETCDComponent />
 
 ---
@@ -706,6 +716,12 @@ This is exactly why tools and utilities like <code>kubeadm</code> exist — they
     </div>
   </summary>
   <KubernetesStatusReady />
+</details>
+
+<details id="etcd-cluster-check" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>
+  <summary>Verify all three etcd members</summary>
+
+  <EtcdClusterStatus />
 </details>
 
 <details id="kubelet-serving-csr" style={{ scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)' }}>

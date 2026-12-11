@@ -21,6 +21,7 @@ export { default as AllModprobeComponent } from '@site/i18n/en/docusaurus-plugin
 export { default as AllBaseOSSetupComponent } from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/setup-environments/base-os/allBaseOSSetupComponentCP.mdx'
 export { default as AllServiceStartComponent } from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/components/kubelet/allServiceStartComponent.mdx'
 export { default as KubernetesStatusReady } from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/statusCluster.mdx'
+export { default as EtcdClusterStatus } from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/etcd/components/etcd/_clusterStatus.mdx'
 export { default as ApproveKubeletServingCSR } from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/components/kubelet/kubeletServer/_approveServingCSR.mdx'
 export { default as AboutAllCertificates } from '@site/i18n/en/docusaurus-plugin-content-docs/current/tech-docs/kubernetes/certificates/aboutAllComponent.mdx'
 

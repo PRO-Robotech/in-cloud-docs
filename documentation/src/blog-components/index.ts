@@ -21,6 +21,7 @@ export { default as AllModprobeComponent } from '@site/docs/tech-docs/kubernetes
 export { default as AllBaseOSSetupComponent } from '@site/docs/tech-docs/kubernetes/setup-environments/base-os/allBaseOSSetupComponentCP.mdx'
 export { default as AllServiceStartComponent } from '@site/docs/tech-docs/kubernetes/components/kubelet/allServiceStartComponent.mdx'
 export { default as KubernetesStatusReady } from '@site/docs/tech-docs/kubernetes/statusCluster.mdx'
+export { default as EtcdClusterStatus } from '@site/docs/tech-docs/etcd/components/etcd/_clusterStatus.mdx'
 export { default as ApproveKubeletServingCSR } from '@site/docs/tech-docs/kubernetes/certificates/components/kubelet/kubeletServer/_approveServingCSR.mdx'
 export { default as AboutAllCertificates } from '@site/docs/tech-docs/kubernetes/certificates/aboutAllComponent.mdx'
 
